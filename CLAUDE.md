@@ -127,5 +127,5 @@ venv's `.pth` files get the macOS hidden flag, and Python skips hidden `.pth` fi
 - Batched VP reads (public and true) for shaping and metrics.
 
 Compute: no SLURM. Runs are started by hand on a workstation (now an RTX 4070 12 GB, 24 threads,
-~55 GB free disk), so trainers (`--resume`) and hpsearch (`--search`) survive crashes. Don't edit
+~900 GB free disk), so trainers (`--resume`) and hpsearch (`--search`) survive crashes. Don't edit
 the .py files while a search runs: every trial process imports them fresh.

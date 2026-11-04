@@ -108,7 +108,7 @@ def summarize(paths, name):
     for key, rows in (("offer_terms_by_lead", offers), ("trade_terms_by_lead", trades)):
         out[key] = {d: round(sum(r[2] for r in rows if r[1] == d) / max(1, sum(r[3] for r in rows if r[1] == d)), 3)
                     for d in LEADS}  # cards the proposer gives per card it asks for
-    rec = np.array([a["reciprocal"] for a in answers])
+    rec = np.array([a["reciprocal"] for a in answers], bool)  # bool even when no offer was answered
     out["reciprocity"] = dict(after_partner_accepted=rate(int(yes[rec].sum()), int(rec.sum())),
                               otherwise=rate(int(yes[~rec].sum()), int((~rec).sum())))
     pairs = defaultdict(lambda: [0, 0])
