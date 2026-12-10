@@ -404,6 +404,27 @@ def test_metrics_stage_and_common_threat_slopes(tmp_path):
     assert np.allclose(metrics.logistic(keys[:, 1:], np.bincount(inv.ravel(), y) / n, n), full)
 
 
+def test_metrics_choice_sets_are_offers_whose_acceptors_differ_in_lead(tmp_path):
+    import metrics
+
+    F = {k: v[0] for k, v in fc.EVENT_FIELDS.items()}
+    rows, vp = [], np.array([5, 5, 3, 0])  # leads: seats 0 and 1 tie at 0, seat 2 is at -2; seat 3 proposes
+    for k, (a, b) in enumerate([(0, 1)] * 30 + [(0, 2)] * 25):  # 30 sets without information, 25 with
+        row = np.zeros(fc.EVENT_INTS, np.int32)
+        row[F["env_idx"]], row[F["turn"]], row[F["proposer"]] = k, 0, 3
+        row[F["give"]], row[F["want"] + 1] = 1, 1
+        row[F["public_vp"]: F["public_vp"] + 4] = row[F["true_vp"]: F["true_vp"] + 4] = vp
+        for kind, actor in ((fc.log.TRADE_OPEN, 3), (fc.log.TRADE_ACCEPT, a), (fc.log.TRADE_ACCEPT, b),
+                            (fc.log.TRADE_CONFIRM, 3)):
+            row[F["event_type"]], row[F["actor"]] = kind, actor
+            row[F["partner"]] = (a if k % 3 else b) if kind == fc.log.TRADE_CONFIRM else 0
+            rows.append(row.copy())
+    with fc.events.EventWriter(tmp_path / "c.fcev", agents=["x"] * 4, meta=dict(trades=[True] * 4)) as writer:
+        writer.write(np.array(rows))
+    out = metrics.summarize([tmp_path / "c.fcev"], "c")
+    assert out["choice_sets"] == out["choice_sets_true"] == 25
+    assert out["partner_choice_slope"] is not None
+
 def test_robber_reads_the_observation_and_finds_no_bias_in_a_uniform_choice():
     import robber
     from alphabeta import HEX_NODES
@@ -431,6 +452,9 @@ def test_robber_reads_the_observation_and_finds_no_bias_in_a_uniform_choice():
     assert all(len(s) >= 2 and 0 <= c < len(s) for _, s, c in steals)
     out = robber.summarize(steals, moves, 256)
     assert out["choice_sets"] > 300 and abs(out["victim_slope"][0]) < 0.1
+    tied = robber.summarize(steals + [(10**6, [1, 1], 0)] * 50, moves, 256)  # victims with the same lead
+    assert tied["steals"] == out["steals"] + 50 and tied["choice_sets"] == out["choice_sets"] <= out["steals"]
+    assert tied["victim_slope"] == out["victim_slope"]  # sets without information are left out of the fit
     assert out["tile_share"]["moves"] > 1000 and abs(out["tile_share"]["difference"][0]) < 0.03
 
 

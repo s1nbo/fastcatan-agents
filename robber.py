@@ -11,8 +11,9 @@ SEED + b, whatever the number of workers). Before every step, in every game:
   building of at least one of the mover's opponents. A move into C is recorded: hit = L has a building on the
   chosen hex, expected = the share of C with a building of L (the hit rate of a uniform choice in C).
 Everything is read from the mover's own observation, as alphabeta.value reads it.
-victim_slope: conditional logit of the chosen victim on the victims' leads (predicted > 0), with the number of
-choice sets (below 300: underpowered). tile_share: observed and expected share of hits and their difference.
+victim_slope: conditional logit of the chosen victim on the victims' leads (predicted > 0), fitted on the steals
+whose victims differ in lead (the others carry no information), with their number as choice_sets (below 300:
+underpowered); steals counts every steal choice. tile_share: observed and expected share of hits and their difference.
 Both [estimate, 95% low, 95% high, p, se] from a bootstrap over games. Rows go to results/robber.jsonl.
 """
 
@@ -90,12 +91,14 @@ def part(spec, batches, games, k):
 
 
 def summarize(steals, moves, games):
-    out = dict(choice_sets=len(steals), underpowered=len(steals) < 300, victim_slope=None,
-               victims_per_set=round(float(np.mean([len(s) for _, s, _ in steals])), 3) if steals else None)
-    sets, chosen = [np.array(s) for _, s, _ in steals], [c for *_, c in steals]
-    if len(steals) >= 20 and any(len(set(s)) > 1 for s in sets):
+    informative = [x for x in steals if len(set(x[1])) > 1]  # victims that differ in lead
+    out = dict(steals=len(steals), choice_sets=len(informative), underpowered=len(informative) < 300,
+               victim_slope=None,
+               victims_per_set=round(float(np.mean([len(s) for _, s, _ in informative])), 3) if informative else None)
+    sets, chosen = [np.array(s) for _, s, _ in informative], [c for *_, c in informative]
+    if len(informative) >= 20:
         full = choice_logit(sets, chosen)
-        out["victim_slope"] = boot_test(np.array([g for g, *_ in steals]),
+        out["victim_slope"] = boot_test(np.array([g for g, *_ in informative]),
                                         lambda w: choice_logit(sets, chosen, w, full, iters=6))
     out["tile_share"] = None
     if moves:
@@ -123,15 +126,15 @@ def main():
                                         for k in range(args.workers)])
         steals, moves = (sum((x[j] for x in parts), []) for j in (0, 1))
     out = summarize(steals, moves, args.games)
-    print(f"{args.agent}: {args.games} games, {out['choice_sets']} steal choices"
-          f"{' (underpowered: < 300)' if out['underpowered'] else ''}, {out['victims_per_set']} victims each")
+    print(f"{args.agent}: {args.games} games, {out['steals']} steal choices, {out['choice_sets']} with victims that "
+          f"differ in lead{' (underpowered: < 300)' if out['underpowered'] else ''}, {out['victims_per_set']} victims each")
     print(f"victim_slope (conditional logit on the victims' leads, predicted > 0): {out['victim_slope']}"
           "  [estimate, 95% CI, p, se]")
     print(f"tile_share (robber onto a tile of the sole leader): {out['tile_share']}")
     (ROOT / "results").mkdir(exist_ok=True)
     with open(ROOT / "results" / "robber.jsonl", "a") as f:
         f.write(json.dumps(dict(agent=args.agent, games=args.games, workers=args.workers, seed=SEED, batch=BATCH,
-                                **out)) + "\n")
+                                fastcatan=fc.__version__, **out)) + "\n")
 
 
 if __name__ == "__main__":

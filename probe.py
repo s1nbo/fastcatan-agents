@@ -403,8 +403,8 @@ def main():
 
     (ROOT / "results").mkdir(exist_ok=True)
     with open(ROOT / "results" / "probe.jsonl", "a") as f:
-        f.write(json.dumps(dict(agent=args.agent, states=len(base), edits=edits, third_states=len({r["state"] for r in third}),
-                                third_edits=third_edits, value_slope=value_slope,
+        f.write(json.dumps(dict(agent=args.agent, fastcatan=fc.__version__, states=len(base), edits=edits,
+                                third_states=len({r["state"] for r in third}), third_edits=third_edits, value_slope=value_slope,
                                 searches=SEARCHES if search else None, by_budget=by_budget)) + "\n")
 
 if __name__ == "__main__":

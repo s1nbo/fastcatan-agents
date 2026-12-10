@@ -6,12 +6,13 @@ Spec: `EXPERIMENTS.md` (repo root, 2026-12-10). It replaces `PLAN.md`. Deviation
 
 | Change | Status |
 | --- | --- |
-| C1 `metrics.py`: `gap_p`, `gap_o`, `stage`; `split_slope_*`, `stage_slope` (H5), `*_per_turn_by_stage`; H5 in `--verdicts`, `--control` removed; B3 and B_AB descriptive | done 2026-12-10, test `test_metrics_stage_and_common_threat_slopes` |
+| C1 `metrics.py`: `gap_p`, `gap_o`, `stage`; `split_slope_*`, `stage_slope` (H4), `*_per_turn_by_stage`; H4 in `--verdicts`, `--control` removed; B3 and B_AB descriptive | done 2026-12-10, test `test_metrics_stage_and_common_threat_slopes` |
 | C2 `probe.py`: army swap never touches R; `stage`, `by_stage`; third-player probe (`city_up_bytes`, `third_*`) | done 2026-12-10, tests `test_probe_lead_edits_...` (updated) and `test_probe_city_up_bytes_is_the_engine_city` |
 | C3 `robber.py` | done 2026-12-10 (user: "do the p2 code now as well"), test `test_robber_reads_the_observation_and_finds_no_bias_in_a_uniform_choice`; `--workers` added for AZ (section 4: AZ commands add `--workers 12`) |
 | C4 `CLAUDE.md` | done (the az_long2_s1 pick entered by the selection's session; the final AZ model after az_big_s1) |
 | `counterfactual.py` rollouts (user, 2026-12-10): no offer in either branch for the rest of the trade's turn, the same seeds in both branches of a pair (common random numbers), several trades per batch; PPO and DQN 1,000 trades x 40 pairs; intervals resample games (DEVIATIONS 5) | done 2026-12-10, tests `test_rollouts_trade_no_more_that_turn_and_pair_their_seeds`, `test_counterfactual_intervals_resample_games` |
 | AZ search settings: `AZAgent.load` (alphazero.py) sets TOP_K, C_PUCT, C_VISIT, C_SCALE from the checkpoint's run `config.json`, so `evaluate.py`, `probe.py`, `counterfactual.py` and `robber.py` all search with TOP_K 8 | done 2026-12-10 13:41 (user asked to do it now), test `test_az_checkpoints_search_with_their_runs_settings` |
+| After the freeze (user-approved, DEVIATIONS 7): H4 = stage slope, H5 = consistency, as in the thesis; choice sets only where the leads differ (`metrics.py`, `robber.py`); `fastcatan` version in probe, counterfactual and robber rows | done 2026-12-10, test `test_metrics_choice_sets_are_offers_whose_acceptors_differ_in_lead`, robber test extended; pytest 22 of 23 (`test_ppo_resume_after_a_crash` fails under az_big_s1's load as before) |
 
 `pytest -q test_core.py` on 2026-12-10 04:10: 17 of 18 pass. `test_ppo_resume_after_a_crash` failed on
 `state["snapshots"] > 0`: no game finished in its 0.006 h budget while the AZ selection held ~20 cores

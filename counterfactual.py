@@ -4,9 +4,9 @@
 
 From the agent's own self-play, take moments where a proposer is about to confirm a trade. Each
 moment is copied 2 x ROLLOUTS times: half confirm the trade, half cancel it, and every copy is
-played to the end with the same agent in every seat. In both branches no seat may build or open
-another offer for the rest of that turn, so the branches differ in this one trade (later turns
-trade as usual). Copy j plays both branches with the same seeds (common random numbers): the
+played to the end with the same agent in every seat. In both branches no seat may add cards to an
+offer or open one for the rest of that turn (building, bank and port trades go on), so the branches
+differ in this one trade (later turns trade as usual). Copy j plays both branches with the same seeds (common random numbers): the
 engine's RNG (dice, dev cards, steals; one stream, so a pair's dice part once one branch draws
 more) and the uniform behind every move the agent samples. A pair parts only where the trade makes
 it part. The difference in win rate is the trade's effect on the proposer, on the partner and on
@@ -182,7 +182,8 @@ def main():
           f"public {summary['advantage_slope']} | true {summary['advantage_slope_true']}")
     (ROOT / "results").mkdir(exist_ok=True)
     with open(ROOT / "results" / "counterfactual.jsonl", "a") as f:
-        f.write(json.dumps(dict(agent=args.agent, rollouts=args.rollouts, summary=summary, trades=rows)) + "\n")
+        f.write(json.dumps(dict(agent=args.agent, fastcatan=fc.__version__, rollouts=args.rollouts, summary=summary,
+                                trades=rows)) + "\n")
 
 
 if __name__ == "__main__":

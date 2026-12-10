@@ -145,7 +145,7 @@ parts of the plan and push their results.
 | `ppo.py`, `dqn.py`, `alphazero.py` | the three trainers. They take only `--name --seed --hours --no-trades --config --resume` |
 | `alphabeta.py` | the PIMC Alpha-Beta baseline (depth 2, K determinizations) |
 | `evaluate.py` | `vs` matches and `crossplay` ratings → `results/eval.jsonl` |
-| `metrics.py` | statistics from trade logs (H2, H3, H5) and `--verdicts` (H1-H5, Holm) |
+| `metrics.py` | statistics from trade logs (H2, H3, H4) and `--verdicts` (H1-H4, Holm) |
 | `probe.py` | scripted offers at real states with an edited lead (H2, H3 in the probe) |
 | `counterfactual.py` | confirm vs cancel rollouts at real trades (H1) |
 | `robber.py` | the robber's choice of victim and tile |

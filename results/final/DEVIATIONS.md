@@ -26,8 +26,8 @@ Whatever was run differently from `EXPERIMENTS.md`: what, why, the command used.
 5. **`counterfactual.py` rollouts (user, 2026-12-10, before any `rollouts` run).** Two flaws the spec froze in:
    after a cancel the proposer could open another offer in the same turn, so the no-trade branch could still hold a
    trade (random agents in 640 rollout games: 120 offers and 21 confirmed trades in that turn), and the two branches
-   ran on independent seeds. Now (a) in both branches no seat may build or open an offer for the rest of that turn
-   (the agent-side offer counter is set to its cap; later turns trade as usual), so the branches differ in this one
+   ran on independent seeds. Now (a) in both branches no seat may add cards to an offer or open one for the rest of that
+   turn (the agent-side offer counter is set to its cap; building, bank and port trades go on; later turns trade as usual), so the branches differ in this one
    trade; (b) pair j of a trade plays both branches with the same seeds: the engine's RNG and the uniform behind each
    move the agent samples (`Paired` over `agent.probs`, the agent's own distribution). Test
    `test_rollouts_trade_no_more_that_turn_and_pair_their_seeds`. (c) PPO and DQN: 1,000 trades x 40 rollout pairs
@@ -54,3 +54,13 @@ Whatever was run differently from `EXPERIMENTS.md`: what, why, the command used.
    `runs/`). Consequence: PPO samples its actions on the CPU from another random stream than on the GPU, so the games
    differ from those a workstation run would play, with the same distribution. DQN (greedy) and the random agents
    can differ only through floating-point ties. Machine and versions: `runlogs/env.txt`.
+7. **Changes after the freeze, user-approved as an exception to C1-C4 (2026-12-10, before any final run).**
+   (a) Hypothesis numbers follow the thesis: H4 = the stage slope (end of the game), H5 = consistency across learners
+   (`metrics.py` labels, `PREDICTED`, `--verdicts` rows, `CLAUDE.md`, `EXPERIMENTS.md`, `README.md`). Statistics
+   unchanged. (b) Choice sets are only those whose members differ in (clipped) lead, as the thesis defines them:
+   `metrics.py` `choice_sets` / `choice_sets_true` (partner choice) and `robber.py` `choice_sets` (steals; `steals`
+   keeps the count of all), and the 300-set "underpowered" mark uses them. Sets with equal leads add nothing to a
+   conditional logit, so the estimates are the same; the bootstrap no longer draws games that hold only such sets.
+   (c) `probe.jsonl`, `counterfactual.jsonl` and `robber.jsonl` rows record `fastcatan` (the version), as
+   `eval.jsonl` does. Tests `test_metrics_choice_sets_are_offers_whose_acceptors_differ_in_lead` and the extended
+   robber test.
