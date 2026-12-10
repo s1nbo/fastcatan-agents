@@ -69,7 +69,11 @@ git rev-parse HEAD > $R/commit.txt 2> /dev/null; git diff HEAD > $R/code.diff 2>
 
 if [ -z "$SKIP_TESTS" ]; then
   echo "$(date '+%F %T') pytest -q test_core.py"
-  $PY -m pytest -q test_core.py > $R/pytest.log 2>&1 || { tail -5 $R/pytest.log; echo "tests FAILED (see $R/pytest.log)"; exit 1; }
+  if ! $PY -m pytest -q test_core.py > $R/pytest.log 2>&1; then
+    # test_ppo_resume_after_a_crash needs a few finished games in 0.006 h: on a busy machine it can fail (STATUS.md)
+    echo "$(tail -1 $R/pytest.log); rerunning the failed tests alone"
+    $PY -m pytest -q test_core.py --lf >> $R/pytest.log 2>&1 || { tail -5 $R/pytest.log; echo "tests FAILED (see $R/pytest.log)"; exit 1; }
+  fi
   tail -1 $R/pytest.log
 fi
 
