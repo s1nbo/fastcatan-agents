@@ -1,0 +1,10 @@
+      3   8076 wins  runs/ppo_long_s1/ckpt_003000000000.pt
+      3   8089 wins  runs/ppo_long_s1/ckpt_003500000000.pt
+      5   8139 wins  runs/ppo_long_s1/ckpt_004000000000.pt
+     27   8707 wins  runs/ppo_long_s1/ckpt_004500000000.pt
+     -1   7986 wins  runs/ppo_long_s1/ckpt_005000000000.pt
+    -17   7567 wins  runs/ppo_long_s1/ckpt_005500000000.pt
+     14   8350 wins  runs/ppo_long_s1/ckpt_006000000000.pt
+    -20   7487 wins  runs/ppo_long_s1/ckpt_006500000000.pt
+    -16   7599 wins  runs/ppo_long_s1/ckpt_007000000000.pt
+intransitive triples (A>B>C>A): 7

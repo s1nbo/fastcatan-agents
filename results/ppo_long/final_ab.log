@@ -1,0 +1,14 @@
+2026-11-27 11:34:37 runs/ppo_long_s1/ckpt_004500000000.pt vs ab:1
+A per-seat win rate 0.142 [0.135, 0.149] (chance 0.250, 2v2) | A 1139 B 2861 truncated 0 of 4000 games
+2026-11-27 11:40:03 runs/ppo_long_s1/ckpt_006000000000.pt vs ab:1
+A per-seat win rate 0.121 [0.115, 0.128] (chance 0.250, 2v2) | A 972 B 3028 truncated 0 of 4000 games
+2026-11-27 11:45:38 runs/ppo_long_s1/ckpt_004000000000.pt vs ab:1
+A per-seat win rate 0.126 [0.120, 0.133] (chance 0.250, 2v2) | A 1009 B 2991 truncated 0 of 4000 games
+2026-11-27 11:51:11 runs/ppo_long_s1/ckpt_005000000000.pt vs ab:1
+A per-seat win rate 0.131 [0.124, 0.138] (chance 0.250, 2v2) | A 1046 B 2954 truncated 0 of 4000 games
+best vs ab:1: runs/ppo_long_s1/ckpt_004500000000.pt
+2026-11-27 11:56:42 runs/ppo_long_s1/ckpt_004500000000.pt vs ab (K=8)
+A per-seat win rate 0.143 [0.129, 0.157] (chance 0.250, 2v2) | A 286 B 714 truncated 0 of 1000 games
+2026-11-27 12:05:42 runs/hp_ppo_s2_01/ckpt_000626786304.pt vs ab (K=8)
+A per-seat win rate 0.119 [0.106, 0.133] (chance 0.250, 2v2) | A 238 B 762 truncated 0 of 1000 games
+2026-11-27 12:15:24 done

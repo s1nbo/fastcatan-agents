@@ -29,7 +29,8 @@ stops after `--hours` of wall-clock time:
 - `--no-trades` blocks player trades for every seat.
 - `--config file.json` overrides the constants at the top of the file.
 - AlphaZero runs `ACTORS` self-play processes (one CPU core each) that share the GPU with
-  the learner. Set `ACTORS` to about the number of free cores.
+  the learner. Set `ACTORS` to about the number of physical cores: 12 on the workstation
+  (fastest; 16 and 20 were slower).
 - `--resume` continues `runs/<name>/` after a crash from its `resume.pt` (written every 10
   minutes), with the run's own settings, or starts the run if it is new. With `--hours` it
   sets a new total, so a finished run can also be trained longer. For long runs:
@@ -66,6 +67,8 @@ until .venv/bin/python hpsearch.py ppo --search s2 --sizes --hours 2; do sleep 6
 - Every trial trains for the same hours with the same seed, one at a time. Its final checkpoint
   then plays 400 games (2v2, seats swapped, same boards) against trial 00 (the ranking score),
   Alpha-Beta K=1 with trades off, and random; 200 games against itself measure its trading.
+- AZ searches every move in Python, so its evaluations are split over 10 processes (one core
+  each), on boards that are the same for every AZ trial but differ from the PPO and DQN ones.
 - A search is resumable: rerun the same command after a crash (the `until` loop does it).
 - Everything for the write-up is in `results/hpsearch_<algo>_<search>/`: `plan.json` (protocol,
   configs, versions, machine, `code.diff` if uncommitted), `trials.jsonl` (one row per trial),
@@ -82,6 +85,8 @@ until .venv/bin/python hpsearch.py ppo --search s2 --sizes --hours 2; do sleep 6
 .venv/bin/python evaluate.py vs runs/a/ckpt_X.pt ab --seats 1v3 --trades-a off --trades-b off
 # benefit: traders against trade-masked clones of the same checkpoint
 .venv/bin/python evaluate.py vs runs/a/ckpt_X.pt runs/a/ckpt_X.pt --trades-a on --trades-b off
+# AZ searches every move in Python: split its matches over processes
+.venv/bin/python evaluate.py vs runs/az/ckpt_X.pt runs/az/ckpt_X.pt --trades-a on --trades-b off --games 2400 --workers 12
 # willingness, terms, reciprocity from a logged self-play match
 .venv/bin/python evaluate.py vs runs/a/ckpt_X.pt runs/a/ckpt_X.pt --events results/a.fcev
 .venv/bin/python metrics.py results/a.A*.fcev --name a

@@ -1,0 +1,7 @@
+2026-12-10 01:16:35 start (az_long2_s1 exited)
+2026-12-10 01:37:54 done
+==> results/az_long/trade_check/on.log <==
+A per-seat win rate 0.896 [0.876, 0.913] (chance 0.250, 1v3) | A 896 B 104 truncated 0 of 1000 games
+
+==> results/az_long/trade_check/off.log <==
+A per-seat win rate 0.908 [0.888, 0.924] (chance 0.250, 1v3) | A 908 B 92 truncated 0 of 1000 games

@@ -1,0 +1,658 @@
+{
+ "results/benefit/logs/hp_ppo_s2_01_s626786304_2v2_Aon_10000.fcev": {
+  "games": 10000,
+  "offers_per_game": 66.43,
+  "trades_per_game": 2.29,
+  "accept_rate": [
+   0.038,
+   0.038,
+   0.039
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s2_03_s439744512_2v2_Aon_10000.fcev": {
+  "games": 10000,
+  "offers_per_game": 1.84,
+  "trades_per_game": 0.12,
+  "accept_rate": [
+   0.102,
+   0.098,
+   0.107
+  ]
+ },
+ "results/benefit/logs/random_2v2_Aon_10000.fcev": {
+  "games": 10000,
+  "offers_per_game": 35.38,
+  "trades_per_game": 2.49,
+  "accept_rate": [
+   0.141,
+   0.14,
+   0.142
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s2_01_s626786304_1v3_Aoff_10000.fcev": {
+  "games": 10000,
+  "offers_per_game": 95.16,
+  "trades_per_game": 5.96,
+  "accept_rate": [
+   0.039,
+   0.038,
+   0.039
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s2_03_s439744512_1v3_Aoff_10000.fcev": {
+  "games": 10000,
+  "offers_per_game": 2.53,
+  "trades_per_game": 0.3,
+  "accept_rate": [
+   0.102,
+   0.1,
+   0.105
+  ]
+ },
+ "results/benefit/logs/random_1v3_Aoff_10000.fcev": {
+  "games": 10000,
+  "offers_per_game": 51.93,
+  "trades_per_game": 6.71,
+  "accept_rate": [
+   0.14,
+   0.139,
+   0.14
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s1_00_s207355904_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 62.3,
+  "trades_per_game": 3.67,
+  "accept_rate": [
+   0.059,
+   0.058,
+   0.06
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s1_01_s308084736_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 10.49,
+  "trades_per_game": 0.0,
+  "accept_rate": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s1_02_s207355904_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 60.64,
+  "trades_per_game": 4.29,
+  "accept_rate": [
+   0.071,
+   0.069,
+   0.072
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s1_03_s114950144_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 57.44,
+  "trades_per_game": 5.85,
+  "accept_rate": [
+   0.117,
+   0.115,
+   0.119
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s1_04_s348651520_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 0.0,
+  "trades_per_game": 0.0,
+  "accept_rate": null
+ },
+ "results/benefit/logs/hp_ppo_s1_05_s305725440_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 7.88,
+  "trades_per_game": 0.0,
+  "accept_rate": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s1_06_s215744512_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 74.18,
+  "trades_per_game": 3.05,
+  "accept_rate": [
+   0.045,
+   0.044,
+   0.046
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s1_07_s117702656_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 46.13,
+  "trades_per_game": 4.31,
+  "accept_rate": [
+   0.121,
+   0.119,
+   0.123
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s1_08_s192282624_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 79.94,
+  "trades_per_game": 1.95,
+  "accept_rate": [
+   0.024,
+   0.024,
+   0.025
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s1_09_s215744512_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 38.24,
+  "trades_per_game": 3.71,
+  "accept_rate": [
+   0.145,
+   0.143,
+   0.148
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s1_10_s114556928_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 64.52,
+  "trades_per_game": 4.01,
+  "accept_rate": [
+   0.079,
+   0.077,
+   0.08
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s1_11_s346554368_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 1.04,
+  "trades_per_game": 0.0,
+  "accept_rate": [
+   0.0,
+   -0.0,
+   0.002
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s1_12_s305659904_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 9.68,
+  "trades_per_game": 0.0,
+  "accept_rate": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s1_13_s115081216_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 82.55,
+  "trades_per_game": 5.15,
+  "accept_rate": [
+   0.073,
+   0.071,
+   0.074
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s1_14_s110493696_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 45.03,
+  "trades_per_game": 5.19,
+  "accept_rate": [
+   0.16,
+   0.157,
+   0.162
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s1_15_s373293056_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 12.19,
+  "trades_per_game": 0.0,
+  "accept_rate": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s2_00_s421003264_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 63.89,
+  "trades_per_game": 2.8,
+  "accept_rate": [
+   0.049,
+   0.048,
+   0.05
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s2_01_s626786304_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 67.32,
+  "trades_per_game": 2.27,
+  "accept_rate": [
+   0.038,
+   0.037,
+   0.039
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s2_02_s316407808_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 52.33,
+  "trades_per_game": 2.31,
+  "accept_rate": [
+   0.053,
+   0.052,
+   0.055
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s2_03_s274202624_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 72.56,
+  "trades_per_game": 4.29,
+  "accept_rate": [
+   0.065,
+   0.064,
+   0.066
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s2_04_s159383552_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 67.25,
+  "trades_per_game": 3.1,
+  "accept_rate": [
+   0.05,
+   0.049,
+   0.051
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s2_05_s112197632_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 59.17,
+  "trades_per_game": 3.76,
+  "accept_rate": [
+   0.065,
+   0.063,
+   0.066
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s1_00_s258033664_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 16.43,
+  "trades_per_game": 0.19,
+  "accept_rate": [
+   0.124,
+   0.12,
+   0.127
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s1_01_s239751168_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 6.97,
+  "trades_per_game": 0.01,
+  "accept_rate": [
+   0.099,
+   0.094,
+   0.104
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s1_02_s272992256_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 10.59,
+  "trades_per_game": 0.11,
+  "accept_rate": [
+   0.379,
+   0.373,
+   0.386
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s1_03_s146650624_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 8.82,
+  "trades_per_game": 0.15,
+  "accept_rate": [
+   0.051,
+   0.048,
+   0.055
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s1_04_s147072000_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 0.81,
+  "trades_per_game": 0.02,
+  "accept_rate": [
+   0.186,
+   0.168,
+   0.206
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s1_05_s257667584_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 1.46,
+  "trades_per_game": 0.01,
+  "accept_rate": [
+   0.196,
+   0.182,
+   0.211
+  ]
+ },
+ "results/benefit/logs/az_long_s1_s158627840_2v2_Aon_2400.fcev": {
+  "games": 2400,
+  "offers_per_game": 4.55,
+  "trades_per_game": 0.36,
+  "accept_rate": [
+   0.118,
+   0.112,
+   0.124
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s1_06_s266042880_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 10.33,
+  "trades_per_game": 0.74,
+  "accept_rate": [
+   0.331,
+   0.324,
+   0.337
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s1_07_s272087040_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 6.12,
+  "trades_per_game": 0.1,
+  "accept_rate": [
+   0.148,
+   0.142,
+   0.154
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s1_08_s212025344_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 1.91,
+  "trades_per_game": 0.06,
+  "accept_rate": [
+   0.346,
+   0.331,
+   0.361
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s1_09_s198272512_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 0.44,
+  "trades_per_game": 0.01,
+  "accept_rate": [
+   0.077,
+   0.061,
+   0.096
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s1_10_s259458560_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 0.93,
+  "trades_per_game": 0.01,
+  "accept_rate": [
+   0.206,
+   0.188,
+   0.225
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s1_11_s261201920_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 1.63,
+  "trades_per_game": 0.06,
+  "accept_rate": [
+   0.245,
+   0.231,
+   0.261
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s1_12_s209503744_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 3.37,
+  "trades_per_game": 0.0,
+  "accept_rate": [
+   0.13,
+   0.123,
+   0.139
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s1_13_s244664320_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 41.48,
+  "trades_per_game": 0.59,
+  "accept_rate": [
+   0.208,
+   0.205,
+   0.21
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s1_14_s197996032_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 1.98,
+  "trades_per_game": 0.01,
+  "accept_rate": [
+   0.341,
+   0.327,
+   0.356
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s1_15_s146274304_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 12.57,
+  "trades_per_game": 0.28,
+  "accept_rate": [
+   0.263,
+   0.258,
+   0.269
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s2_00_s472551936_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 9.46,
+  "trades_per_game": 0.57,
+  "accept_rate": [
+   0.345,
+   0.338,
+   0.352
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s2_01_s520771584_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 2.37,
+  "trades_per_game": 0.11,
+  "accept_rate": [
+   0.25,
+   0.238,
+   0.262
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s2_02_s441761792_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 5.81,
+  "trades_per_game": 0.68,
+  "accept_rate": [
+   0.242,
+   0.235,
+   0.25
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s2_03_s439744512_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 1.87,
+  "trades_per_game": 0.12,
+  "accept_rate": [
+   0.095,
+   0.086,
+   0.105
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s2_04_s355212288_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 8.79,
+  "trades_per_game": 0.09,
+  "accept_rate": [
+   0.152,
+   0.147,
+   0.158
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s2_05_s309481472_2v2_Aon_2000.fcev": {
+  "games": 2000,
+  "offers_per_game": 4.54,
+  "trades_per_game": 0.08,
+  "accept_rate": [
+   0.16,
+   0.152,
+   0.167
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s2_03_s0_2v2_Aon_4000.fcev": {
+  "games": 4000,
+  "offers_per_game": 14.95,
+  "trades_per_game": 0.29,
+  "accept_rate": [
+   0.03,
+   0.029,
+   0.031
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s2_03_s100000000_2v2_Aon_4000.fcev": {
+  "games": 4000,
+  "offers_per_game": 8.16,
+  "trades_per_game": 0.13,
+  "accept_rate": [
+   0.216,
+   0.212,
+   0.221
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s2_03_s200000000_2v2_Aon_4000.fcev": {
+  "games": 4000,
+  "offers_per_game": 6.4,
+  "trades_per_game": 0.02,
+  "accept_rate": [
+   0.347,
+   0.341,
+   0.353
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s2_03_s300000000_2v2_Aon_4000.fcev": {
+  "games": 4000,
+  "offers_per_game": 18.85,
+  "trades_per_game": 0.83,
+  "accept_rate": [
+   0.212,
+   0.21,
+   0.215
+  ]
+ },
+ "results/benefit/logs/hp_dqn_s2_03_s400000000_2v2_Aon_4000.fcev": {
+  "games": 4000,
+  "offers_per_game": 4.36,
+  "trades_per_game": 0.16,
+  "accept_rate": [
+   0.22,
+   0.214,
+   0.226
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s2_01_s0_2v2_Aon_4000.fcev": {
+  "games": 4000,
+  "offers_per_game": 30.46,
+  "trades_per_game": 1.83,
+  "accept_rate": [
+   0.1,
+   0.098,
+   0.102
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s2_01_s100000000_2v2_Aon_4000.fcev": {
+  "games": 4000,
+  "offers_per_game": 63.61,
+  "trades_per_game": 10.95,
+  "accept_rate": [
+   0.174,
+   0.172,
+   0.175
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s2_01_s200000000_2v2_Aon_4000.fcev": {
+  "games": 4000,
+  "offers_per_game": 61.19,
+  "trades_per_game": 5.11,
+  "accept_rate": [
+   0.084,
+   0.083,
+   0.085
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s2_01_s300000000_2v2_Aon_4000.fcev": {
+  "games": 4000,
+  "offers_per_game": 55.95,
+  "trades_per_game": 3.57,
+  "accept_rate": [
+   0.07,
+   0.069,
+   0.072
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s2_01_s400000000_2v2_Aon_4000.fcev": {
+  "games": 4000,
+  "offers_per_game": 64.01,
+  "trades_per_game": 2.49,
+  "accept_rate": [
+   0.044,
+   0.043,
+   0.045
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s2_01_s500000000_2v2_Aon_4000.fcev": {
+  "games": 4000,
+  "offers_per_game": 60.47,
+  "trades_per_game": 2.7,
+  "accept_rate": [
+   0.05,
+   0.049,
+   0.051
+  ]
+ },
+ "results/benefit/logs/hp_ppo_s2_01_s600000000_2v2_Aon_4000.fcev": {
+  "games": 4000,
+  "offers_per_game": 56.11,
+  "trades_per_game": 2.62,
+  "accept_rate": [
+   0.054,
+   0.053,
+   0.055
+  ]
+ },
+ "results/benefit/logs/az_long_s1_s158627840_1v3_Aoff_2400.fcev": {
+  "games": 2400,
+  "offers_per_game": 7.36,
+  "trades_per_game": 1.23,
+  "accept_rate": [
+   0.13,
+   0.126,
+   0.133
+  ]
+ },
+ "results/benefit/logs/az_long_s1_s100000000_2v2_Aon_1200.fcev": {
+  "games": 1200,
+  "offers_per_game": 5.35,
+  "trades_per_game": 0.41,
+  "accept_rate": [
+   0.117,
+   0.109,
+   0.125
+  ]
+ },
+ "results/benefit/logs/hp_az_s2_00_s19787776_2v2_Aon_1200.fcev": {
+  "games": 1200,
+  "offers_per_game": 21.87,
+  "trades_per_game": 1.18,
+  "accept_rate": [
+   0.114,
+   0.111,
+   0.118
+  ]
+ }
+}

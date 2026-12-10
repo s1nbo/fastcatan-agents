@@ -1,0 +1,132 @@
+{
+  "algo": "ppo",
+  "search": "s2",
+  "stage": 2,
+  "hours": 2.0,
+  "trials": 6,
+  "configs": [
+    {
+      "LR": 0.00013314067864061608,
+      "ENT_COEF": 0.00810958122465847,
+      "GAMMA": 0.9995,
+      "LAMBDA": 0.98,
+      "CLIP": 0.2,
+      "EPOCHS": 4,
+      "NUM_ENVS": 2048,
+      "WIDTH": 1024,
+      "DEPTH": 5
+    },
+    {
+      "LR": 0.00013314067864061608,
+      "ENT_COEF": 0.00810958122465847,
+      "GAMMA": 0.9995,
+      "LAMBDA": 0.98,
+      "CLIP": 0.2,
+      "EPOCHS": 4,
+      "NUM_ENVS": 2048,
+      "WIDTH": 1024,
+      "DEPTH": 3
+    },
+    {
+      "LR": 0.00013314067864061608,
+      "ENT_COEF": 0.00810958122465847,
+      "GAMMA": 0.9995,
+      "LAMBDA": 0.98,
+      "CLIP": 0.2,
+      "EPOCHS": 4,
+      "NUM_ENVS": 2048,
+      "WIDTH": 1024,
+      "DEPTH": 7
+    },
+    {
+      "LR": 0.00013314067864061608,
+      "ENT_COEF": 0.00810958122465847,
+      "GAMMA": 0.9995,
+      "LAMBDA": 0.98,
+      "CLIP": 0.2,
+      "EPOCHS": 4,
+      "NUM_ENVS": 2048,
+      "WIDTH": 2048,
+      "DEPTH": 3
+    },
+    {
+      "LR": 0.00013314067864061608,
+      "ENT_COEF": 0.00810958122465847,
+      "GAMMA": 0.9995,
+      "LAMBDA": 0.98,
+      "CLIP": 0.2,
+      "EPOCHS": 4,
+      "NUM_ENVS": 2048,
+      "WIDTH": 2048,
+      "DEPTH": 5
+    },
+    {
+      "LR": 0.00013314067864061608,
+      "ENT_COEF": 0.00810958122465847,
+      "GAMMA": 0.9995,
+      "LAMBDA": 0.98,
+      "CLIP": 0.2,
+      "EPOCHS": 4,
+      "NUM_ENVS": 2048,
+      "WIDTH": 2048,
+      "DEPTH": 7
+    }
+  ],
+  "space": {
+    "WIDTH": [
+      1024,
+      2048
+    ],
+    "DEPTH": [
+      3,
+      5,
+      7
+    ]
+  },
+  "defaults": {
+    "NUM_ENVS": 1024,
+    "STEPS": 128,
+    "LR": 0.0001,
+    "GAMMA": 0.999,
+    "LAMBDA": 0.95,
+    "CLIP": 0.2,
+    "ENT_COEF": 0.01,
+    "VF_COEF": 0.5,
+    "MAX_GRAD_NORM": 0.5,
+    "EPOCHS": 4,
+    "MINIBATCH": 16384,
+    "P_SELFPLAY": 0.8,
+    "WIDTH": 1024,
+    "DEPTH": 5,
+    "SNAPSHOT_EVERY": 20000,
+    "CKPT_EVERY": 100000000,
+    "MONITOR_EVERY": 3600,
+    "RESUME_EVERY": 600
+  },
+  "rank_by": "vs_ref",
+  "evals": {
+    "vs_ref": "the reference (trial 00), trades on",
+    "vs_ab1": "Alpha-Beta K=1, player trades off",
+    "vs_random": "random, trades on"
+  },
+  "eval_games": 400,
+  "selfplay_games": 200,
+  "eval_seed": 7000,
+  "trial_seed": 1,
+  "draw_seed": 0,
+  "created": "2026-11-04 14:05",
+  "code": {
+    "commit": "f3318007e5fc1412befcdb183cf2b5ebb30ffbd6",
+    "dirty": true
+  },
+  "versions": {
+    "fastcatan": "2.2.3",
+    "torch": "2.5.1+cu124",
+    "python": "3.12.4"
+  },
+  "machine": {
+    "host": "macintosh",
+    "cpus": 24,
+    "gpu": "NVIDIA GeForce RTX 4070"
+  }
+}

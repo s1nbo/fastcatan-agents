@@ -1,0 +1,212 @@
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 512a9c0..065ba08 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -67,11 +67,11 @@ venv's `.pth` files get the macOS hidden flag, and Python skips hidden `.pth` fi
+ | `common.py` | `observe`, `TradeRules` / `trade_mask`, `play()` (batched matches; with `log_path`, viewer recordings one game at a time), `RandomAgent`, `wins`, `wilson`, `run_dir`, `resume_run` / `save_resume` (crash recovery), `log`, `Trunk` (the body of every net: `WIDTH` × `DEPTH`, residual layers with LayerNorm) |
+ | `league.py` | `League`: a pool of frozen past learners, at most 20 (random eviction, random agent kept as anchor). `P_SELFPLAY` = 0.8 in every trainer (Catan rewards a mix of strategies more than countering specific ones). Every trainer adds a snapshot each `SNAPSHOT_EVERY` = 20k finished games (games, not steps: trading changes the steps per game). PFSP weights (1−p)²+0.05. Per-slot lineups: either pure self-play or the learner in {0,2}/{1,3} against one pool opponent. Only learner seats train. |
+ | `ppo.py` | masked PPO plus the league. Per-seat GAE: each seat's next state is its own next decision. |
+-| `alphazero.py` | Gumbel-root ISMCTS AlphaZero for one CUDA GPU: `ACTORS` self-play processes (one CPU core each, network copy on the GPU) feed one GPU learner, which sends weights every `SYNC_EVERY` s together with the pool's snapshot ids (the learner decides the one shared pool; actors load `pool/<id>.pt`, and exit if the learner dies). Search generators batch leaves into one forward pass. Value head = one value per relative seat. |
++| `alphazero.py` | Gumbel-root ISMCTS AlphaZero for one CUDA GPU: `ACTORS` = 12 self-play processes (one CPU core each, network copy on the GPU) feed one GPU learner, which sends weights every `SYNC_EVERY` s together with the pool's snapshot ids (the learner decides the one shared pool; actors load `pool/<id>.pt`, and exit if the learner dies). Search generators batch leaves into one forward pass. Value head = one value per relative seat. |
+ | `dqn.py` | optional Double DQN with per-seat n-step returns, plus the league. |
+ | `alphabeta.py` | PIMC Alpha-Beta: depth 2, paranoid, with expectation over `enumerate_outcomes`. Our own value function, using Catanatron's feature list and weights. |
+ | `evaluate.py` | `vs A B` (`--seats 2v2` or `1v3`, Wilson CI) and `crossplay` (Bradley-Terry Elo, intransitive triples). Results go to `results/eval.jsonl`. `--events x.fcev` writes one trade log per seating (`x.A02.fcev`, ...). Each log's header names the agent in every seat, and `meta.trades` has the per-seat trade flags. |
+-| `hpsearch.py` | two stages per algorithm: trial 00 = defaults plus random draws from `SPACE` at the default net size, then `--sizes` trains the winner at every `WIDTH` × `DEPTH` (large only). Equal-hours trials, one at a time; each final checkpoint plays trial 00 (ranking score), `ab:1` (trades off) and random, plus self-play trade stats. Resumable (`--search NAME`). Writes `results/hpsearch_<algo>_<search>/` (`plan.json`, `trials.jsonl`, `results.csv`, `report.md`, `figures/`) and `results/hpsearch_<algo>_best.json`; `--report` redoes the tables and figures. |
++| `hpsearch.py` | two stages per algorithm: trial 00 = defaults plus random draws from `SPACE` at the default net size, then `--sizes` trains the winner at every `WIDTH` × `DEPTH` (large only). Equal-hours trials, one at a time; each final checkpoint plays trial 00 (ranking score), `ab:1` (trades off) and random, plus self-play trade stats (AZ: each match split over `EVAL_WORKERS` = 10 processes). Resumable (`--search NAME`). Writes `results/hpsearch_<algo>_<search>/` (`plan.json`, `trials.jsonl`, `results.csv`, `report.md`, `figures/`) and `results/hpsearch_<algo>_best.json`; `--report` redoes the tables and figures. |
+ | `probe.py` | Q1/Q3/Q4: scripted good vs bad offers at real states, plus edits of the proposer's VP in the responder's observation at three offer ratios. AZ's lead probe uses its network. |
+ | `counterfactual.py` | Q2: at trades about to be confirmed, 2×N rollouts (confirm vs cancel, fresh dice). Gives the change in win probability for proposer, partner and outsiders. AZ rolls out with its network. |
+ | `metrics.py` | Q3/Q4/Q6 from trade logs: acceptance, offer rate and terms by lead; the lead slope with a game-bootstrap CI; reciprocity; acceptance per agent pair. Benefit comes from `results/eval.jsonl`. |
+diff --git a/README.md b/README.md
+index 345b358..ef675f9 100644
+--- a/README.md
++++ b/README.md
+@@ -29,7 +29,8 @@ stops after `--hours` of wall-clock time:
+ - `--no-trades` blocks player trades for every seat.
+ - `--config file.json` overrides the constants at the top of the file.
+ - AlphaZero runs `ACTORS` self-play processes (one CPU core each) that share the GPU with
+-  the learner. Set `ACTORS` to about the number of free cores.
++  the learner. Set `ACTORS` to about the number of physical cores: 12 on the workstation
++  (fastest; 16 and 20 were slower).
+ - `--resume` continues `runs/<name>/` after a crash from its `resume.pt` (written every 10
+   minutes), with the run's own settings, or starts the run if it is new. With `--hours` it
+   sets a new total, so a finished run can also be trained longer. For long runs:
+@@ -66,6 +67,8 @@ until .venv/bin/python hpsearch.py ppo --search s2 --sizes --hours 2; do sleep 6
+ - Every trial trains for the same hours with the same seed, one at a time. Its final checkpoint
+   then plays 400 games (2v2, seats swapped, same boards) against trial 00 (the ranking score),
+   Alpha-Beta K=1 with trades off, and random; 200 games against itself measure its trading.
++- AZ searches every move in Python, so its evaluations are split over 10 processes (one core
++  each), on boards that are the same for every AZ trial but differ from the PPO and DQN ones.
+ - A search is resumable: rerun the same command after a crash (the `until` loop does it).
+ - Everything for the write-up is in `results/hpsearch_<algo>_<search>/`: `plan.json` (protocol,
+   configs, versions, machine, `code.diff` if uncommitted), `trials.jsonl` (one row per trial),
+diff --git a/alphazero.py b/alphazero.py
+index 9b8a23e..8795bf6 100644
+--- a/alphazero.py
++++ b/alphazero.py
+@@ -40,7 +40,7 @@ from common import (ADD, A, RandomAgent, TradeRules, Trunk, log, observe, one_ho
+                     save_resume, trade_mask, wins)
+ from league import League
+ 
+-ACTORS, NUM_ENVS, STEPS = 4, 64, 16  # self-play processes; games in each; decisions between messages
++ACTORS, NUM_ENVS, STEPS = 12, 64, 16  # self-play processes (12: fastest here); games in each; decisions per message
+ N_SIMS, TOP_K, C_PUCT, C_VISIT, C_SCALE = 32, 16, 1.5, 50, 0.1
+ LR, BATCH, REPLAY, REPLAY_RATIO = 3e-4, 1024, 2_000_000, 4  # each sample is trained on ~REPLAY_RATIO times
+ P_SELFPLAY = 0.8  # share of pure self-play games (the same in every trainer)
+diff --git a/hpsearch.py b/hpsearch.py
+index 38bdb3d..e799ec5 100644
+--- a/hpsearch.py
++++ b/hpsearch.py
+@@ -19,6 +19,8 @@ Protocol (the same for ppo, dqn and az):
+   as a per-seat win rate with a Wilson 95% interval (chance 0.25; truncated games count for
+   nobody). Then SELFPLAY_GAMES games against itself with trade logs give its trading: offers,
+   trades and acceptance per game, acceptance by the proposer's lead and the lead slope (metrics.py).
++  AZ searches every move in Python, so its matches are split over EVAL_WORKERS processes, process k
++  on the boards of EVAL_SEED + 100k: the same boards for every AZ trial, not those of PPO and DQN.
+ - Ranking: by RANK_BY (vs_ref), then vs_ab1, then vs_random. Between agents this close, head to
+   head has the most statistical power; after short trials Alpha-Beta beats nearly every agent and
+   every agent beats random, so those two separate little. The winner's settings go to
+@@ -34,7 +36,8 @@ Files, all under results/hpsearch_<algo>_<search>/ (the data for the write-up):
+ - figures/      ranking, sensitivity (stage 1) or sizes and speed (stage 2), learning curves,
+                 trading; each as .pdf (LaTeX) and .png.
+ Each trial's run is runs/hp_<algo>_<search>_NN/: config.json, metrics.jsonl (the learning curve),
+-ckpt_*.pt and the self-play trade logs selfplay.A02.fcev / .A13.fcev. Its pool/ and resume.pt are
++ckpt_*.pt and the self-play trade logs selfplay.A02.fcev / .A13.fcev (AZ: selfplay.wNN.A02.fcev,
++one pair per process). Its pool/ and resume.pt are
+ deleted after the evaluation to save disk.
+ 
+ A search is resumable: after a crash, rerun the same command (same --search). Finished trials are
+@@ -81,6 +84,7 @@ EVAL_GAMES, SELFPLAY_GAMES, EVAL_SEED, TRIAL_SEED = 400, 200, 7_000, 1
+ RANK_BY = "vs_ref"  # the ranking score: "vs_ref" or "vs_ab1"
+ EVALS = {"vs_ref": "the reference (trial 00), trades on", "vs_ab1": "Alpha-Beta K=1, player trades off",
+          "vs_random": "random, trades on"}
++EVAL_WORKERS = dict(ppo=1, dqn=1, az=10)  # processes per match: AZ searches in Python, ~2 h per trial in one
+ 
+ 
+ def draw(space, rng):
+@@ -116,13 +120,23 @@ def make_plan(algo, search, stage, trials, hours, seed, out):
+     return dict(algo=algo, search=search, stage=stage, hours=hours, trials=len(configs), configs=configs,
+                 space=SIZES if stage == 2 else SPACE[algo], defaults=defaults, rank_by=RANK_BY, evals=EVALS,
+                 eval_games=EVAL_GAMES, selfplay_games=SELFPLAY_GAMES, eval_seed=EVAL_SEED, trial_seed=TRIAL_SEED,
+-                draw_seed=seed, created=time.strftime("%Y-%m-%d %H:%M"),
++                eval_workers=EVAL_WORKERS[algo], draw_seed=seed, created=time.strftime("%Y-%m-%d %H:%M"),
+                 code=dict(commit=git("rev-parse", "HEAD").strip(), dirty=dirty),
+                 versions=dict(fastcatan=fc.__version__, torch=torch.__version__, python=platform.python_version()),
+                 machine=dict(host=platform.node(), cpus=os.cpu_count(),
+                              gpu=torch.cuda.get_device_name() if torch.cuda.is_available() else None))
+ 
+ 
++def match_part(spec_a, spec_b, games, seed, trades, events, labels):
++    """One process's share of a split match: loads both agents itself and plays on the boards of `seed`."""
++    import torch
++
++    torch.manual_seed(seed)
++    a = load(spec_a, seed=seed)
++    b = a if spec_b == spec_a else load(spec_b, seed=seed + 1)
++    return match(a, b, games, seed, trades, trades, events=events, labels=labels)
++
++
+ def trial(algo, search, i, config, hours):
+     """Train trial i (or continue it after a crash), evaluate its final checkpoint, append its row."""
+     import torch
+@@ -139,26 +153,47 @@ def trial(algo, search, i, config, hours):
+     def final(run_name):
+         return str(sorted((ROOT / "runs" / run_name).glob("ckpt_*.pt"))[-1])
+ 
+-    torch.manual_seed(EVAL_SEED)
+-    agent = load(final(name), seed=1)
+-    ref = agent if i == 0 else load(final(f"hp_{algo}_{search}_00"), seed=2)
+-    evals = {}
+-    for key, opponent, trades in (("vs_ref", ref, True), ("vs_ab1", load("ab:1", seed=3), False),
+-                                  ("vs_random", load("random", seed=4), True)):
+-        t = time.time()
+-        a_wins, b_wins, truncated, games = match(agent, opponent, EVAL_GAMES, EVAL_SEED, trades, trades)
+-        rate, ci = per_seat(a_wins, games)
+-        evals[key] = dict(rate=rate, ci95=list(ci), wins=a_wins, opponent_wins=b_wins, truncated=truncated,
+-                          games=games, seconds=round(time.time() - t))
+-    t = time.time()
+     for log in run.glob("selfplay.*.fcev"):  # a trial that crashed during its evaluation
+         log.unlink()
+-    match(agent, agent, SELFPLAY_GAMES, EVAL_SEED + 1, events=run / "selfplay.fcev", labels=(name, name))
+-    stats = summarize(sorted(run.glob("selfplay.A*.fcev")), name)
++    evals, workers, t_eval = {}, EVAL_WORKERS[algo], time.time()
++    if workers == 1:  # in this process, on the boards of EVAL_SEED
++        torch.manual_seed(EVAL_SEED)
++        agent = load(final(name), seed=1)
++        ref = agent if i == 0 else load(final(f"hp_{algo}_{search}_00"), seed=2)
++        for key, opponent, trades in (("vs_ref", ref, True), ("vs_ab1", load("ab:1", seed=3), False),
++                                      ("vs_random", load("random", seed=4), True)):
++            t = time.time()
++            a_wins, b_wins, truncated, games = match(agent, opponent, EVAL_GAMES, EVAL_SEED, trades, trades)
++            rate, ci = per_seat(a_wins, games)
++            evals[key] = dict(rate=rate, ci95=list(ci), wins=a_wins, opponent_wins=b_wins, truncated=truncated,
++                              games=games, seconds=round(time.time() - t))
++        t = time.time()
++        match(agent, agent, SELFPLAY_GAMES, EVAL_SEED + 1, events=run / "selfplay.fcev", labels=(name, name))
++        selfplay_seconds = round(time.time() - t)
++    else:  # every match split over `workers` processes, process k on the boards of seed + 100 k
++        assert EVAL_GAMES % (2 * workers) == 0 and SELFPLAY_GAMES % (2 * workers) == 0, "even shares, 2 seatings"
++        ref = final(name if i == 0 else f"hp_{algo}_{search}_00")
++        jobs = [("vs_ref", ref, True, EVAL_GAMES, EVAL_SEED, None),
++                ("vs_ab1", "ab:1", False, EVAL_GAMES, EVAL_SEED, None),
++                ("vs_random", "random", True, EVAL_GAMES, EVAL_SEED, None),
++                ("selfplay", final(name), True, SELFPLAY_GAMES, EVAL_SEED + 1, run / "selfplay.fcev")]
++        parts = [(final(name), spec, games // workers, seed + 100 * k, trades,
++                  events and str(events.with_suffix(f".w{k:02d}.fcev")), (name, name))
++                 for _, spec, trades, games, seed, events in jobs for k in range(workers)]
++        with mp.get_context("spawn").Pool(workers) as pool:
++            results = pool.starmap(match_part, parts, chunksize=1)
++        for j, (key, *_) in enumerate(jobs[:3]):
++            a_wins, b_wins, truncated, games = map(sum, zip(*results[j * workers:(j + 1) * workers]))
++            rate, ci = per_seat(a_wins, games)
++            evals[key] = dict(rate=rate, ci95=list(ci), wins=a_wins, opponent_wins=b_wins, truncated=truncated,
++                              games=games, seconds=None, workers=workers)
++        selfplay_seconds = None
++    stats = summarize(sorted(run.glob("selfplay.*.fcev")), name)
+     trading = {k: stats[k] for k in ("games", "offers_per_game", "trades_per_game", "accept_rate", "accept_by_lead",
+                                      "lead_slope", "offers_per_turn_by_lead", "offer_terms_by_lead",
+                                      "trade_terms_by_lead", "reciprocity")}
+-    trading["seconds"] = round(time.time() - t)
++    trading["seconds"] = selfplay_seconds
++    eval_seconds = round(time.time() - t_eval)
+ 
+     last = [r for r in map(json.loads, open(run / "metrics.jsonl")) if "total_games" in r][-1]
+     settings = {k: v for k, v in json.loads((run / "config.json").read_text()).items() if k.isupper()}
+@@ -166,7 +201,7 @@ def trial(algo, search, i, config, hours):
+                ckpt=final(name), score=evals[RANK_BY]["rate"], eval=evals, trading=trading,
+                training=dict(env_steps=last["env_steps"], games=last["total_games"], hours=last["hours"],
+                              env_steps_per_s=last["env_steps"] / max(1e-9, last["hours"] * 3600),
+-                             wall_seconds=round(wall)))
++                             wall_seconds=round(wall)), eval_seconds=eval_seconds)
+     with open(out / "trials.jsonl", "a") as f:
+         f.write(json.dumps(row) + "\n")
+     shutil.rmtree(run / "pool", ignore_errors=True)  # not needed any more: save the disk
+@@ -462,6 +497,9 @@ def report(out):
+     reference = ("the hand-set defaults; the others are random draws from the search space (seed "
+                  f"{plan['draw_seed']})" if plan["stage"] == 1 else
+                  "the stage-1 winner at its own size; the others are the same settings at every other size")
++    workers = plan.get("eval_workers", 1)
++    boards = (f"seed {plan['eval_seed']}" if workers == 1 else
++              f"seeds {plan['eval_seed']} + 100k for k < {workers}, one process each")
+     lines = [f"# Hyperparameter search: {plan['algo'].upper()}, stage {plan['stage']} (`{plan['search']}`)", "",
+              f"Started {plan['created']}; {len(rows)} of {plan['trials']} trials finished. Code {c['commit'][:10]}"
+              + (" with uncommitted changes (`code.diff`)" if c["dirty"] else "")
+@@ -471,7 +509,7 @@ def report(out):
+              f"{plan['trial_seed']} for every trial. League snapshots every {plan['defaults']['SNAPSHOT_EVERY']:,} "
+              f"games, self-play share P_SELFPLAY = {plan['defaults']['P_SELFPLAY']}.",
+              f"- Trial 00 is the reference: {reference}.",
+-             f"- Each final checkpoint plays {plan['eval_games']} games on the same boards (seed {plan['eval_seed']}), "
++             f"- Each final checkpoint plays {plan['eval_games']} games on the same boards ({boards}), "
+              "2v2 with the seats swapped, against " + "; ".join(plan["evals"].values())
+              + ". Per-seat win rate with a Wilson 95% interval (chance 0.25; truncated games count for nobody).",
+              f"- Trading: {plan['selfplay_games']} games of each agent against itself, with trade logs (metrics.py).",
+diff --git a/results/hpsearch_ppo_s1/trials.jsonl b/results/hpsearch_ppo_s1/trials.jsonl
+index 27fa68c..3b7cbda 100644
+--- a/results/hpsearch_ppo_s1/trials.jsonl
++++ b/results/hpsearch_ppo_s1/trials.jsonl
+@@ -11,3 +11,6 @@
+ {"algo": "ppo", "search": "s1", "trial": 11, "name": "hp_ppo_s1_11", "config": {"LR": 0.00023302129244237983, "ENT_COEF": 0.002165405869228828, "GAMMA": 0.9995, "LAMBDA": 0.95, "CLIP": 0.1, "EPOCHS": 2, "NUM_ENVS": 1024}, "settings": {"NUM_ENVS": 1024, "STEPS": 128, "LR": 0.00023302129244237983, "GAMMA": 0.9995, "LAMBDA": 0.95, "CLIP": 0.1, "ENT_COEF": 0.002165405869228828, "VF_COEF": 0.5, "MAX_GRAD_NORM": 0.5, "EPOCHS": 2, "MINIBATCH": 16384, "P_SELFPLAY": 0.8, "WIDTH": 1024, "DEPTH": 5, "SNAPSHOT_EVERY": 20000, "CKPT_EVERY": 100000000, "MONITOR_EVERY": 3600, "RESUME_EVERY": 600}, "hours": 1.0, "ckpt": "/home/sinan/Desktop/fastcatan-agents/runs/hp_ppo_s1_11/ckpt_000346554368.pt", "score": 0.18, "eval": {"vs_ref": {"rate": 0.18, "ci95": [0.15724855149327238, 0.20408321819068287], "wins": 144, "opponent_wins": 256, "truncated": 0, "games": 400, "seconds": 14}, "vs_ab1": {"rate": 0.0325, "ci95": [0.022370087848633487, 0.04676791081222761], "wins": 26, "opponent_wins": 374, "truncated": 0, "games": 400, "seconds": 229}, "vs_random": {"rate": 0.49375, "ci95": [0.48553792363443105, 0.49732466407322473], "wins": 395, "opponent_wins": 5, "truncated": 0, "games": 400, "seconds": 11}}, "trading": {"games": 200, "offers_per_game": 1.88, "trades_per_game": 0.0, "accept_rate": [0.0, 0.0, 0.003], "accept_by_lead": {"-3": [0.0, 0.0, 0.015], "-2": [0.0, 0.0, 0.022], "-1": [0.0, 0.0, 0.017], "0": [0.0, 0.0, 0.011], "1": [0.0, 0.0, 0.036], "2": [0.0, 0.0, 0.09], "3": [0.0, 0.0, 0.243]}, "lead_slope": null, "offers_per_turn_by_lead": {"-3": 0.015, "-2": 0.013, "-1": 0.016, "0": 0.016, "1": 0.015, "2": 0.011, "3": 0.005}, "offer_terms_by_lead": {"-3": 1.0, "-2": 1.0, "-1": 1.0, "0": 1.0, "1": 0.971, "2": 1.0, "3": 1.0}, "trade_terms_by_lead": {"-3": 0.0, "-2": 0.0, "-1": 0.0, "0": 0.0, "1": 0.0, "2": 0.0, "3": 0.0}, "reciprocity": {"after_partner_accepted": null, "otherwise": [0.0, 0.0, 0.003]}, "seconds": 15}, "training": {"env_steps": 346554368, "games": 103234, "hours": 1.000276952319675, "env_steps_per_s": 96238.44876059605, "wall_seconds": 3613}}
+ {"algo": "ppo", "search": "s1", "trial": 12, "name": "hp_ppo_s1_12", "config": {"LR": 0.0001837467059641309, "ENT_COEF": 0.0022572397623834574, "GAMMA": 0.9995, "LAMBDA": 0.98, "CLIP": 0.3, "EPOCHS": 2, "NUM_ENVS": 512}, "settings": {"NUM_ENVS": 512, "STEPS": 128, "LR": 0.0001837467059641309, "GAMMA": 0.9995, "LAMBDA": 0.98, "CLIP": 0.3, "ENT_COEF": 0.0022572397623834574, "VF_COEF": 0.5, "MAX_GRAD_NORM": 0.5, "EPOCHS": 2, "MINIBATCH": 16384, "P_SELFPLAY": 0.8, "WIDTH": 1024, "DEPTH": 5, "SNAPSHOT_EVERY": 20000, "CKPT_EVERY": 100000000, "MONITOR_EVERY": 3600, "RESUME_EVERY": 600}, "hours": 1.0, "ckpt": "/home/sinan/Desktop/fastcatan-agents/runs/hp_ppo_s1_12/ckpt_000305659904.pt", "score": 0.16125, "eval": {"vs_ref": {"rate": 0.16125, "ci95": [0.13928359403472929, 0.18490489967171403], "wins": 129, "opponent_wins": 271, "truncated": 0, "games": 400, "seconds": 15}, "vs_ab1": {"rate": 0.04625, "ci95": [0.03392677344250393, 0.062449627601865954], "wins": 37, "opponent_wins": 363, "truncated": 0, "games": 400, "seconds": 238}, "vs_random": {"rate": 0.475, "ci95": [0.46201789954346373, 0.48370141218667995], "wins": 380, "opponent_wins": 20, "truncated": 0, "games": 400, "seconds": 15}}, "trading": {"games": 200, "offers_per_game": 18.1, "trades_per_game": 0.0, "accept_rate": [0.0, 0.0, 0.0], "accept_by_lead": {"-3": [0.0, 0.0, 0.002], "-2": [0.0, 0.0, 0.002], "-1": [0.0, 0.0, 0.002], "0": [0.0, 0.0, 0.001], "1": [0.0, 0.0, 0.008], "2": [0.0, 0.0, 0.022], "3": [0.0, 0.0, 0.074]}, "lead_slope": null, "offers_per_turn_by_lead": {"-3": 0.103, "-2": 0.161, "-1": 0.182, "0": 0.245, "1": 0.079, "2": 0.047, "3": 0.018}, "offer_terms_by_lead": {"-3": 0.954, "-2": 0.963, "-1": 0.944, "0": 0.95, "1": 0.922, "2": 0.984, "3": 1.059}, "trade_terms_by_lead": {"-3": 0.0, "-2": 0.0, "-1": 0.0, "0": 0.0, "1": 0.0, "2": 0.0, "3": 0.0}, "reciprocity": {"after_partner_accepted": null, "otherwise": [0.0, 0.0, 0.0]}, "seconds": 12}, "training": {"env_steps": 305659904, "games": 92357, "hours": 1.0001400678687626, "env_steps_per_s": 84893.6380179402, "wall_seconds": 3609}}
+ {"algo": "ppo", "search": "s1", "trial": 13, "name": "hp_ppo_s1_13", "config": {"LR": 6.504865411752287e-05, "ENT_COEF": 0.0016671742532014058, "GAMMA": 0.9995, "LAMBDA": 0.95, "CLIP": 0.3, "EPOCHS": 8, "NUM_ENVS": 2048}, "settings": {"NUM_ENVS": 2048, "STEPS": 128, "LR": 6.504865411752287e-05, "GAMMA": 0.9995, "LAMBDA": 0.95, "CLIP": 0.3, "ENT_COEF": 0.0016671742532014058, "VF_COEF": 0.5, "MAX_GRAD_NORM": 0.5, "EPOCHS": 8, "MINIBATCH": 16384, "P_SELFPLAY": 0.8, "WIDTH": 1024, "DEPTH": 5, "SNAPSHOT_EVERY": 20000, "CKPT_EVERY": 100000000, "MONITOR_EVERY": 3600, "RESUME_EVERY": 600}, "hours": 1.0, "ckpt": "/home/sinan/Desktop/fastcatan-agents/runs/hp_ppo_s1_13/ckpt_000115081216.pt", "score": 0.24, "eval": {"vs_ref": {"rate": 0.24, "ci95": [0.21573126336145493, 0.26445898945053864], "wins": 192, "opponent_wins": 208, "truncated": 0, "games": 400, "seconds": 11}, "vs_ab1": {"rate": 0.045, "ci95": [0.032858456483561, 0.06104172616230808], "wins": 36, "opponent_wins": 364, "truncated": 0, "games": 400, "seconds": 254}, "vs_random": {"rate": 0.5, "ci95": [0.4952436797001597, 0.5], "wins": 400, "opponent_wins": 0, "truncated": 0, "games": 400, "seconds": 7}}, "trading": {"games": 200, "offers_per_game": 148.72, "trades_per_game": 22.8, "accept_rate": [0.073, 0.072, 0.075], "accept_by_lead": {"-3": [0.099, 0.095, 0.104], "-2": [0.073, 0.068, 0.077], "-1": [0.07, 0.066, 0.074], "0": [0.062, 0.06, 0.065], "1": [0.064, 0.059, 0.07], "2": [0.071, 0.063, 0.079], "3": [0.061, 0.052, 0.071]}, "lead_slope": [-0.1012, -0.1335, -0.0663], "offers_per_turn_by_lead": {"-3": 1.207, "-2": 1.346, "-1": 1.409, "0": 1.561, "1": 1.318, "2": 1.167, "3": 1.158}, "offer_terms_by_lead": {"-3": 0.529, "-2": 0.53, "-1": 0.532, "0": 0.56, "1": 0.516, "2": 0.554, "3": 0.532}, "trade_terms_by_lead": {"-3": 0.811, "-2": 0.813, "-1": 0.792, "0": 0.823, "1": 0.724, "2": 0.714, "3": 0.681}, "reciprocity": {"after_partner_accepted": [0.087, 0.084, 0.089], "otherwise": [0.062, 0.06, 0.065]}, "seconds": 13}, "training": {"env_steps": 115081216, "games": 45142, "hours": 1.0020432323879667, "env_steps_per_s": 31901.821609297192, "wall_seconds": 3614}}
++{"algo": "ppo", "search": "s1", "trial": 14, "name": "hp_ppo_s1_14", "config": {"LR": 3.3817582312910014e-05, "ENT_COEF": 0.003958878025974221, "GAMMA": 0.995, "LAMBDA": 0.98, "CLIP": 0.1, "EPOCHS": 8, "NUM_ENVS": 512}, "settings": {"NUM_ENVS": 512, "STEPS": 128, "LR": 3.3817582312910014e-05, "GAMMA": 0.995, "LAMBDA": 0.98, "CLIP": 0.1, "ENT_COEF": 0.003958878025974221, "VF_COEF": 0.5, "MAX_GRAD_NORM": 0.5, "EPOCHS": 8, "MINIBATCH": 16384, "P_SELFPLAY": 0.8, "WIDTH": 1024, "DEPTH": 5, "SNAPSHOT_EVERY": 20000, "CKPT_EVERY": 100000000, "MONITOR_EVERY": 3600, "RESUME_EVERY": 600}, "hours": 1.0, "ckpt": "/home/sinan/Desktop/fastcatan-agents/runs/hp_ppo_s1_14/ckpt_000110493696.pt", "score": 0.1425, "eval": {"vs_ref": {"rate": 0.1425, "ci95": [0.12148502021598451, 0.16556019751294682], "wins": 114, "opponent_wins": 286, "truncated": 0, "games": 400, "seconds": 12}, "vs_ab1": {"rate": 0.035, "ci95": [0.024435652259870252, 0.04965478319799245], "wins": 28, "opponent_wins": 372, "truncated": 0, "games": 400, "seconds": 247}, "vs_random": {"rate": 0.49625, "ci95": [0.4890919459861499, 0.4987230785185074], "wins": 397, "opponent_wins": 3, "truncated": 0, "games": 400, "seconds": 9}}, "trading": {"games": 200, "offers_per_game": 79.46, "trades_per_game": 21.95, "accept_rate": [0.151, 0.148, 0.155], "accept_by_lead": {"-3": [0.187, 0.178, 0.195], "-2": [0.155, 0.148, 0.163], "-1": [0.152, 0.144, 0.16], "0": [0.141, 0.135, 0.147], "1": [0.139, 0.129, 0.149], "2": [0.115, 0.104, 0.128], "3": [0.125, 0.107, 0.145]}, "lead_slope": [-0.0769, -0.1009, -0.0572], "offers_per_turn_by_lead": {"-3": 0.507, "-2": 0.695, "-1": 0.726, "0": 0.792, "1": 0.732, "2": 0.692, "3": 0.478}, "offer_terms_by_lead": {"-3": 0.931, "-2": 0.868, "-1": 0.83, "0": 0.771, "1": 0.797, "2": 0.8, "3": 0.782}, "trade_terms_by_lead": {"-3": 0.995, "-2": 1.018, "-1": 1.008, "0": 1.016, "1": 1.018, "2": 1.018, "3": 1.0}, "reciprocity": {"after_partner_accepted": [0.159, 0.155, 0.163], "otherwise": [0.14, 0.135, 0.145]}, "seconds": 12}, "training": {"env_steps": 110493696, "games": 38602, "hours": 1.0000006575054592, "env_steps_per_s": 30692.67315273318, "wall_seconds": 3607}}
++{"algo": "ppo", "search": "s1", "trial": 15, "name": "hp_ppo_s1_15", "config": {"LR": 0.00011414414535570365, "ENT_COEF": 0.002761915621827704, "GAMMA": 0.9995, "LAMBDA": 0.98, "CLIP": 0.3, "EPOCHS": 2, "NUM_ENVS": 2048}, "settings": {"NUM_ENVS": 2048, "STEPS": 128, "LR": 0.00011414414535570365, "GAMMA": 0.9995, "LAMBDA": 0.98, "CLIP": 0.3, "ENT_COEF": 0.002761915621827704, "VF_COEF": 0.5, "MAX_GRAD_NORM": 0.5, "EPOCHS": 2, "MINIBATCH": 16384, "P_SELFPLAY": 0.8, "WIDTH": 1024, "DEPTH": 5, "SNAPSHOT_EVERY": 20000, "CKPT_EVERY": 100000000, "MONITOR_EVERY": 3600, "RESUME_EVERY": 600}, "hours": 1.0, "ckpt": "/home/sinan/Desktop/fastcatan-agents/runs/hp_ppo_s1_15/ckpt_000373293056.pt", "score": 0.27375, "eval": {"vs_ref": {"rate": 0.27375, "ci95": [0.24925011021784624, 0.2977980393536689], "wins": 219, "opponent_wins": 181, "truncated": 0, "games": 400, "seconds": 16}, "vs_ab1": {"rate": 0.04875, "ci95": [0.036072358425474065, 0.0652564794158974], "wins": 39, "opponent_wins": 361, "truncated": 0, "games": 400, "seconds": 234}, "vs_random": {"rate": 0.48625, "ci95": [0.475717015355913, 0.492288261960738], "wins": 389, "opponent_wins": 11, "truncated": 0, "games": 400, "seconds": 16}}, "trading": {"games": 200, "offers_per_game": 25.85, "trades_per_game": 0.0, "accept_rate": [0.0, 0.0, 0.0], "accept_by_lead": {"-3": [0.0, -0.0, 0.001], "-2": [0.0, 0.0, 0.001], "-1": [0.0, -0.0, 0.001], "0": [0.0, -0.0, 0.001], "1": [0.0, -0.0, 0.008], "2": [0.0, 0.0, 0.036], "3": [0.0, -0.0, 0.204]}, "lead_slope": null, "offers_per_turn_by_lead": {"-3": 0.251, "-2": 0.208, "-1": 0.218, "0": 0.277, "1": 0.077, "2": 0.027, "3": 0.007}, "offer_terms_by_lead": {"-3": 0.936, "-2": 0.941, "-1": 0.921, "0": 0.954, "1": 0.966, "2": 1.0, "3": 1.0}, "trade_terms_by_lead": {"-3": 0.0, "-2": 0.0, "-1": 0.0, "0": 0.0, "1": 0.0, "2": 0.0, "3": 0.0}, "reciprocity": {"after_partner_accepted": null, "otherwise": [0.0, 0.0, 0.0]}, "seconds": 12}, "training": {"env_steps": 373293056, "games": 108268, "hours": 1.0002510097291735, "env_steps_per_s": 103666.49425690777, "wall_seconds": 3610}}
++{"algo": "ppo", "search": "s1", "trial": 4, "name": "hp_ppo_s1_04", "config": {"LR": 0.00016098177110656302, "ENT_COEF": 0.001817459118418354, "GAMMA": 0.995, "LAMBDA": 0.9, "CLIP": 0.3, "EPOCHS": 2, "NUM_ENVS": 1024}, "settings": {"NUM_ENVS": 1024, "STEPS": 128, "LR": 0.00016098177110656302, "GAMMA": 0.995, "LAMBDA": 0.9, "CLIP": 0.3, "ENT_COEF": 0.001817459118418354, "VF_COEF": 0.5, "MAX_GRAD_NORM": 0.5, "EPOCHS": 2, "MINIBATCH": 16384, "P_SELFPLAY": 0.8, "WIDTH": 1024, "DEPTH": 5, "SNAPSHOT_EVERY": 20000, "CKPT_EVERY": 100000000, "MONITOR_EVERY": 3600, "RESUME_EVERY": 600}, "hours": 1.0, "ckpt": "/home/sinan/Desktop/fastcatan-agents/runs/hp_ppo_s1_04/ckpt_000348651520.pt", "score": 0.03875, "eval": {"vs_ref": {"rate": 0.03875, "ci95": [0.02756629479323376, 0.053952795860131325], "wins": 31, "opponent_wins": 369, "truncated": 0, "games": 400, "seconds": 11}, "vs_ab1": {"rate": 0.0225, "ci95": [0.014325611692045229, 0.035002639780809475], "wins": 18, "opponent_wins": 382, "truncated": 0, "games": 400, "seconds": 228}, "vs_random": {"rate": 0.47625, "ci95": [0.46350394618247887, 0.4846915839461657], "wins": 381, "opponent_wins": 19, "truncated": 0, "games": 400, "seconds": 13}}, "trading": {"games": 200, "offers_per_game": 0.0, "trades_per_game": 0.0, "accept_rate": null, "accept_by_lead": {"-3": null, "-2": null, "-1": null, "0": null, "1": null, "2": null, "3": null}, "lead_slope": null, "offers_per_turn_by_lead": {"-3": 0.0, "-2": 0.0, "-1": 0.0, "0": 0.0, "1": 0.0, "2": 0.0, "3": 0.0}, "offer_terms_by_lead": {"-3": 0.0, "-2": 0.0, "-1": 0.0, "0": 0.0, "1": 0.0, "2": 0.0, "3": 0.0}, "trade_terms_by_lead": {"-3": 0.0, "-2": 0.0, "-1": 0.0, "0": 0.0, "1": 0.0, "2": 0.0, "3": 0.0}, "reciprocity": {"after_partner_accepted": null, "otherwise": null}, "seconds": 17}, "training": {"env_steps": 348651520, "games": 90014, "hours": 1.0001808656586542, "env_steps_per_s": 96830.13119898758, "wall_seconds": 1}}

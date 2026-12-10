@@ -1,0 +1,390 @@
+2026-11-30 15:44:05 dqn_long_s1: trainer loop pid/pgid 4060093
+2026-11-30 15:44:05 runs/hp_dqn_s2_03/ckpt_000439744512.pt vs ab:1
+A per-seat win rate 0.167 [0.152, 0.181] (chance 0.250, 2v2) | A 333 B 667 truncated 0 of 1000 games
+2026-11-30 15:53:23 runs/dqn_long_s1/ckpt_000000000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.000 [0.000, 0.001] (chance 0.250, 2v2) | A 2 B 3998 truncated 0 of 4000 games
+2026-11-30 15:54:13 runs/dqn_long_s1/ckpt_000000000000.pt vs ab:1
+A per-seat win rate 0.000 [0.000, 0.002] (chance 0.250, 2v2) | A 0 B 1000 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 1 checkpoints, latest 0.0B steps at 0.0 h: ab 0.000 [0.000, 0.002]  ref 0.000 [0.000, 0.001]
+2026-11-30 16:14:37 runs/dqn_long_s1/ckpt_000100000000.pt vs runs/dqn_long_s1/ckpt_000000000000.pt
+A per-seat win rate 0.486 [0.483, 0.488] (chance 0.250, 2v2) | A 3887 B 61 truncated 52 of 4000 games
+2026-11-30 16:18:03 runs/dqn_long_s1/ckpt_000100000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.012 [0.010, 0.015] (chance 0.250, 2v2) | A 98 B 3902 truncated 0 of 4000 games
+2026-11-30 16:18:34 runs/dqn_long_s1/ckpt_000100000000.pt vs ab:1
+A per-seat win rate 0.005 [0.003, 0.010] (chance 0.250, 2v2) | A 11 B 989 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 2 checkpoints, latest 0.1B steps at 0.0 h: ab 0.005 [0.003, 0.010]  ref 0.012 [0.010, 0.015]  lag 0.486 [0.483, 0.488]
+2026-11-30 16:38:38 runs/dqn_long_s1/ckpt_000200000000.pt vs runs/dqn_long_s1/ckpt_000000000000.pt
+A per-seat win rate 0.494 [0.492, 0.495] (chance 0.250, 2v2) | A 3951 B 48 truncated 1 of 4000 games
+2026-11-30 16:40:48 runs/dqn_long_s1/ckpt_000200000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.027 [0.023, 0.030] (chance 0.250, 2v2) | A 214 B 3786 truncated 0 of 4000 games
+2026-11-30 16:41:28 runs/dqn_long_s1/ckpt_000200000000.pt vs ab:1
+A per-seat win rate 0.016 [0.011, 0.022] (chance 0.250, 2v2) | A 32 B 968 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 3 checkpoints, latest 0.2B steps at 0.0 h: ab 0.016 [0.011, 0.022]  ref 0.027 [0.023, 0.030]  lag 0.494 [0.492, 0.495]
+2026-11-30 17:56:08 runs/dqn_long_s1/ckpt_000500000000.pt vs runs/dqn_long_s1/ckpt_000000000000.pt
+A per-seat win rate 0.499 [0.498, 0.500] (chance 0.250, 2v2) | A 3994 B 6 truncated 0 of 4000 games
+2026-11-30 17:56:54 runs/dqn_long_s1/ckpt_000500000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.155 [0.148, 0.163] (chance 0.250, 2v2) | A 1244 B 2756 truncated 0 of 4000 games
+2026-11-30 17:57:23 runs/dqn_long_s1/ckpt_000500000000.pt vs ab:1
+A per-seat win rate 0.092 [0.081, 0.105] (chance 0.250, 2v2) | A 184 B 816 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 4 checkpoints, latest 0.5B steps at 0.0 h: ab 0.092 [0.081, 0.105]  ref 0.155 [0.148, 0.163]  lag 0.499 [0.498, 0.500]
+2026-11-30 20:16:50 runs/dqn_long_s1/ckpt_001000000000.pt vs runs/dqn_long_s1/ckpt_000000000000.pt
+A per-seat win rate 0.500 [0.499, 0.500] (chance 0.250, 2v2) | A 3999 B 1 truncated 0 of 4000 games
+2026-11-30 20:17:16 runs/dqn_long_s1/ckpt_001000000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.340 [0.332, 0.347] (chance 0.250, 2v2) | A 2718 B 1282 truncated 0 of 4000 games
+2026-11-30 20:17:39 runs/dqn_long_s1/ckpt_001000000000.pt vs ab:1
+A per-seat win rate 0.205 [0.190, 0.221] (chance 0.250, 2v2) | A 411 B 589 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 5 checkpoints, latest 1.0B steps at 0.0 h: ab 0.205 [0.190, 0.221]  ref 0.340 [0.332, 0.347]  lag 0.500 [0.499, 0.500]
+2026-11-30 23:06:52 runs/dqn_long_s1/ckpt_001500000000.pt vs runs/dqn_long_s1/ckpt_000000000000.pt
+A per-seat win rate 0.500 [0.500, 0.500] (chance 0.250, 2v2) | A 4000 B 0 truncated 0 of 4000 games
+2026-11-30 23:07:37 runs/dqn_long_s1/ckpt_001500000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.326 [0.318, 0.333] (chance 0.250, 2v2) | A 2604 B 1396 truncated 0 of 4000 games
+2026-11-30 23:08:01 runs/dqn_long_s1/ckpt_001500000000.pt vs ab:1
+A per-seat win rate 0.232 [0.216, 0.247] (chance 0.250, 2v2) | A 463 B 537 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 6 checkpoints, latest 1.5B steps at 7.3 h: ab 0.232 [0.216, 0.247]  ref 0.326 [0.318, 0.333]  lag 0.500 [0.500, 0.500]
+2026-12-01 02:22:25 runs/dqn_long_s1/ckpt_002000000000.pt vs runs/dqn_long_s1/ckpt_000000000000.pt
+A per-seat win rate 0.500 [0.500, 0.500] (chance 0.250, 2v2) | A 4000 B 0 truncated 0 of 4000 games
+2026-12-01 02:22:54 runs/dqn_long_s1/ckpt_002000000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.378 [0.371, 0.384] (chance 0.250, 2v2) | A 3022 B 978 truncated 0 of 4000 games
+2026-12-01 02:23:26 runs/dqn_long_s1/ckpt_002000000000.pt vs ab:1
+A per-seat win rate 0.242 [0.227, 0.257] (chance 0.250, 2v2) | A 484 B 516 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 7 checkpoints, latest 2.0B steps at 10.6 h: ab 0.242 [0.227, 0.257]  ref 0.378 [0.371, 0.384]  lag 0.500 [0.500, 0.500]
+2026-12-01 05:47:48 runs/dqn_long_s1/ckpt_002500000000.pt vs runs/dqn_long_s1/ckpt_000000000000.pt
+A per-seat win rate 0.500 [0.500, 0.500] (chance 0.250, 2v2) | A 4000 B 0 truncated 0 of 4000 games
+2026-12-01 05:48:14 runs/dqn_long_s1/ckpt_002500000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.387 [0.381, 0.393] (chance 0.250, 2v2) | A 3097 B 903 truncated 0 of 4000 games
+2026-12-01 05:48:34 runs/dqn_long_s1/ckpt_002500000000.pt vs ab:1
+A per-seat win rate 0.248 [0.233, 0.264] (chance 0.250, 2v2) | A 497 B 503 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 8 checkpoints, latest 2.5B steps at 14.0 h: ab 0.248 [0.233, 0.264]  ref 0.387 [0.381, 0.393]  lag 0.500 [0.500, 0.500]
+2026-12-01 09:27:21 runs/dqn_long_s1/ckpt_003000000000.pt vs runs/dqn_long_s1/ckpt_000000000000.pt
+A per-seat win rate 0.500 [0.500, 0.500] (chance 0.250, 2v2) | A 4000 B 0 truncated 0 of 4000 games
+2026-12-01 09:27:47 runs/dqn_long_s1/ckpt_003000000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.381 [0.374, 0.387] (chance 0.250, 2v2) | A 3045 B 955 truncated 0 of 4000 games
+2026-12-01 09:28:08 runs/dqn_long_s1/ckpt_003000000000.pt vs ab:1
+A per-seat win rate 0.249 [0.234, 0.265] (chance 0.250, 2v2) | A 499 B 501 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 9 checkpoints, latest 3.0B steps at 17.7 h: ab 0.249 [0.234, 0.265]  ref 0.381 [0.374, 0.387]  lag 0.500 [0.500, 0.500]
+2026-12-01 13:22:07 runs/dqn_long_s1/ckpt_003500000000.pt vs runs/dqn_long_s1/ckpt_000500000000.pt
+A per-seat win rate 0.454 [0.449, 0.458] (chance 0.250, 2v2) | A 3632 B 368 truncated 0 of 4000 games
+2026-12-01 13:22:32 runs/dqn_long_s1/ckpt_003500000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.402 [0.396, 0.408] (chance 0.250, 2v2) | A 3218 B 782 truncated 0 of 4000 games
+2026-12-01 13:22:54 runs/dqn_long_s1/ckpt_003500000000.pt vs ab:1
+A per-seat win rate 0.278 [0.262, 0.293] (chance 0.250, 2v2) | A 555 B 445 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 10 checkpoints, latest 3.5B steps at 21.5 h: ab 0.278 [0.262, 0.293]  ref 0.402 [0.396, 0.408]  lag 0.454 [0.449, 0.458]
+2026-12-01 17:17:07 runs/dqn_long_s1/ckpt_004000000000.pt vs runs/dqn_long_s1/ckpt_001000000000.pt
+A per-seat win rate 0.345 [0.338, 0.352] (chance 0.250, 2v2) | A 2763 B 1237 truncated 0 of 4000 games
+2026-12-01 17:17:29 runs/dqn_long_s1/ckpt_004000000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.407 [0.401, 0.413] (chance 0.250, 2v2) | A 3254 B 746 truncated 0 of 4000 games
+2026-12-01 17:17:51 runs/dqn_long_s1/ckpt_004000000000.pt vs ab:1
+A per-seat win rate 0.270 [0.254, 0.285] (chance 0.250, 2v2) | A 539 B 461 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 11 checkpoints, latest 4.0B steps at 25.5 h: ab 0.270 [0.254, 0.285]  ref 0.407 [0.401, 0.413]  lag 0.345 [0.338, 0.352]
+2026-12-01 21:06:48 runs/dqn_long_s1/ckpt_004500000000.pt vs runs/dqn_long_s1/ckpt_001500000000.pt
+A per-seat win rate 0.342 [0.335, 0.349] (chance 0.250, 2v2) | A 2736 B 1264 truncated 0 of 4000 games
+2026-12-01 21:07:11 runs/dqn_long_s1/ckpt_004500000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.421 [0.415, 0.426] (chance 0.250, 2v2) | A 3366 B 634 truncated 0 of 4000 games
+2026-12-01 21:07:32 runs/dqn_long_s1/ckpt_004500000000.pt vs ab:1
+A per-seat win rate 0.271 [0.256, 0.286] (chance 0.250, 2v2) | A 542 B 458 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 12 checkpoints, latest 4.5B steps at 29.4 h: ab 0.271 [0.256, 0.286]  ref 0.421 [0.415, 0.426]  lag 0.342 [0.335, 0.349]
+2026-12-02 01:01:21 runs/dqn_long_s1/ckpt_005000000000.pt vs runs/dqn_long_s1/ckpt_002000000000.pt
+A per-seat win rate 0.328 [0.320, 0.335] (chance 0.250, 2v2) | A 2622 B 1378 truncated 0 of 4000 games
+2026-12-02 01:01:46 runs/dqn_long_s1/ckpt_005000000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.417 [0.411, 0.423] (chance 0.250, 2v2) | A 3337 B 663 truncated 0 of 4000 games
+2026-12-02 01:02:09 runs/dqn_long_s1/ckpt_005000000000.pt vs ab:1
+A per-seat win rate 0.271 [0.256, 0.286] (chance 0.250, 2v2) | A 542 B 458 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 13 checkpoints, latest 5.0B steps at 33.2 h: ab 0.271 [0.256, 0.286]  ref 0.417 [0.411, 0.423]  lag 0.328 [0.320, 0.335]
+2026-12-02 04:51:06 runs/dqn_long_s1/ckpt_005500000000.pt vs runs/dqn_long_s1/ckpt_002500000000.pt
+A per-seat win rate 0.336 [0.329, 0.343] (chance 0.250, 2v2) | A 2689 B 1311 truncated 0 of 4000 games
+2026-12-02 04:51:31 runs/dqn_long_s1/ckpt_005500000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.442 [0.437, 0.447] (chance 0.250, 2v2) | A 3534 B 466 truncated 0 of 4000 games
+2026-12-02 04:51:52 runs/dqn_long_s1/ckpt_005500000000.pt vs ab:1
+A per-seat win rate 0.285 [0.270, 0.301] (chance 0.250, 2v2) | A 571 B 429 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 14 checkpoints, latest 5.5B steps at 37.1 h: ab 0.285 [0.270, 0.301]  ref 0.442 [0.437, 0.447]  lag 0.336 [0.329, 0.343]
+2026-12-02 08:45:48 runs/dqn_long_s1/ckpt_006000000000.pt vs runs/dqn_long_s1/ckpt_003000000000.pt
+A per-seat win rate 0.324 [0.316, 0.331] (chance 0.250, 2v2) | A 2588 B 1412 truncated 0 of 4000 games
+2026-12-02 08:46:13 runs/dqn_long_s1/ckpt_006000000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.440 [0.435, 0.445] (chance 0.250, 2v2) | A 3521 B 479 truncated 0 of 4000 games
+2026-12-02 08:46:33 runs/dqn_long_s1/ckpt_006000000000.pt vs ab:1
+A per-seat win rate 0.294 [0.279, 0.309] (chance 0.250, 2v2) | A 588 B 412 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 15 checkpoints, latest 6.0B steps at 41.0 h: ab 0.294 [0.279, 0.309]  ref 0.440 [0.435, 0.445]  lag 0.324 [0.316, 0.331]
+2026-12-02 12:40:12 runs/dqn_long_s1/ckpt_006500000000.pt vs runs/dqn_long_s1/ckpt_003500000000.pt
+A per-seat win rate 0.316 [0.308, 0.323] (chance 0.250, 2v2) | A 2528 B 1472 truncated 0 of 4000 games
+2026-12-02 12:40:34 runs/dqn_long_s1/ckpt_006500000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.440 [0.435, 0.445] (chance 0.250, 2v2) | A 3519 B 481 truncated 0 of 4000 games
+2026-12-02 12:40:56 runs/dqn_long_s1/ckpt_006500000000.pt vs ab:1
+A per-seat win rate 0.296 [0.281, 0.312] (chance 0.250, 2v2) | A 593 B 407 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 16 checkpoints, latest 6.5B steps at 44.9 h: ab 0.296 [0.281, 0.312]  ref 0.440 [0.435, 0.445]  lag 0.316 [0.308, 0.323]
+2026-12-02 16:34:33 runs/dqn_long_s1/ckpt_007000000000.pt vs runs/dqn_long_s1/ckpt_004000000000.pt
+A per-seat win rate 0.320 [0.312, 0.327] (chance 0.250, 2v2) | A 2558 B 1442 truncated 0 of 4000 games
+2026-12-02 16:34:55 runs/dqn_long_s1/ckpt_007000000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.454 [0.450, 0.459] (chance 0.250, 2v2) | A 3635 B 365 truncated 0 of 4000 games
+2026-12-02 16:35:15 runs/dqn_long_s1/ckpt_007000000000.pt vs ab:1
+A per-seat win rate 0.296 [0.281, 0.312] (chance 0.250, 2v2) | A 593 B 407 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 17 checkpoints, latest 7.0B steps at 48.8 h: ab 0.296 [0.281, 0.312]  ref 0.454 [0.450, 0.459]  lag 0.320 [0.312, 0.327]
+2026-12-02 20:28:58 runs/dqn_long_s1/ckpt_007500000000.pt vs runs/dqn_long_s1/ckpt_004500000000.pt
+A per-seat win rate 0.293 [0.285, 0.301] (chance 0.250, 2v2) | A 2344 B 1656 truncated 0 of 4000 games
+2026-12-02 20:29:23 runs/dqn_long_s1/ckpt_007500000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.439 [0.433, 0.443] (chance 0.250, 2v2) | A 3508 B 492 truncated 0 of 4000 games
+2026-12-02 20:29:43 runs/dqn_long_s1/ckpt_007500000000.pt vs ab:1
+A per-seat win rate 0.268 [0.253, 0.283] (chance 0.250, 2v2) | A 536 B 464 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 18 checkpoints, latest 7.5B steps at 52.7 h: ab 0.268 [0.253, 0.283]  ref 0.439 [0.433, 0.443]  lag 0.293 [0.285, 0.301]
+2026-12-03 00:23:19 runs/dqn_long_s1/ckpt_008000000000.pt vs runs/dqn_long_s1/ckpt_005000000000.pt
+A per-seat win rate 0.266 [0.258, 0.273] (chance 0.250, 2v2) | A 2124 B 1876 truncated 0 of 4000 games
+2026-12-03 00:23:44 runs/dqn_long_s1/ckpt_008000000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.458 [0.453, 0.462] (chance 0.250, 2v2) | A 3664 B 336 truncated 0 of 4000 games
+2026-12-03 00:24:03 runs/dqn_long_s1/ckpt_008000000000.pt vs ab:1
+A per-seat win rate 0.299 [0.284, 0.314] (chance 0.250, 2v2) | A 599 B 401 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 19 checkpoints, latest 8.0B steps at 56.6 h: ab 0.299 [0.284, 0.314]  ref 0.458 [0.453, 0.462]  lag 0.266 [0.258, 0.273]
+2026-12-03 04:17:42 runs/dqn_long_s1/ckpt_008500000000.pt vs runs/dqn_long_s1/ckpt_005500000000.pt
+A per-seat win rate 0.270 [0.262, 0.278] (chance 0.250, 2v2) | A 2160 B 1840 truncated 0 of 4000 games
+2026-12-03 04:18:07 runs/dqn_long_s1/ckpt_008500000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.437 [0.432, 0.442] (chance 0.250, 2v2) | A 3498 B 502 truncated 0 of 4000 games
+2026-12-03 04:18:30 runs/dqn_long_s1/ckpt_008500000000.pt vs ab:1
+A per-seat win rate 0.290 [0.275, 0.305] (chance 0.250, 2v2) | A 580 B 420 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 20 checkpoints, latest 8.5B steps at 60.5 h: ab 0.290 [0.275, 0.305]  ref 0.437 [0.432, 0.442]  lag 0.270 [0.262, 0.278]
+2026-12-03 08:12:21 runs/dqn_long_s1/ckpt_009000000000.pt vs runs/dqn_long_s1/ckpt_006000000000.pt
+A per-seat win rate 0.276 [0.269, 0.284] (chance 0.250, 2v2) | A 2211 B 1789 truncated 0 of 4000 games
+2026-12-03 08:13:14 runs/dqn_long_s1/ckpt_009000000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.446 [0.441, 0.451] (chance 0.250, 2v2) | A 3570 B 430 truncated 0 of 4000 games
+2026-12-03 08:13:33 runs/dqn_long_s1/ckpt_009000000000.pt vs ab:1
+A per-seat win rate 0.301 [0.286, 0.316] (chance 0.250, 2v2) | A 603 B 397 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 21 checkpoints, latest 9.0B steps at 64.4 h: ab 0.301 [0.286, 0.316]  ref 0.446 [0.441, 0.451]  lag 0.276 [0.269, 0.284]
+2026-12-03 12:07:19 runs/dqn_long_s1/ckpt_009500000000.pt vs runs/dqn_long_s1/ckpt_006500000000.pt
+A per-seat win rate 0.279 [0.271, 0.286] (chance 0.250, 2v2) | A 2229 B 1771 truncated 0 of 4000 games
+2026-12-03 12:07:44 runs/dqn_long_s1/ckpt_009500000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.459 [0.455, 0.463] (chance 0.250, 2v2) | A 3672 B 328 truncated 0 of 4000 games
+2026-12-03 12:08:05 runs/dqn_long_s1/ckpt_009500000000.pt vs ab:1
+A per-seat win rate 0.299 [0.284, 0.314] (chance 0.250, 2v2) | A 599 B 401 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 22 checkpoints, latest 9.5B steps at 68.3 h: ab 0.299 [0.284, 0.314]  ref 0.459 [0.455, 0.463]  lag 0.279 [0.271, 0.286]
+2026-12-03 16:01:57 runs/dqn_long_s1/ckpt_010000000000.pt vs runs/dqn_long_s1/ckpt_007000000000.pt
+A per-seat win rate 0.270 [0.263, 0.278] (chance 0.250, 2v2) | A 2162 B 1838 truncated 0 of 4000 games
+2026-12-03 16:02:21 runs/dqn_long_s1/ckpt_010000000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.469 [0.465, 0.472] (chance 0.250, 2v2) | A 3749 B 251 truncated 0 of 4000 games
+2026-12-03 16:02:41 runs/dqn_long_s1/ckpt_010000000000.pt vs ab:1
+A per-seat win rate 0.299 [0.284, 0.314] (chance 0.250, 2v2) | A 599 B 401 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 23 checkpoints, latest 10.0B steps at 72.2 h: ab 0.299 [0.284, 0.314]  ref 0.469 [0.465, 0.472]  lag 0.270 [0.263, 0.278]
+2026-12-03 19:56:18 runs/dqn_long_s1/ckpt_010500000000.pt vs runs/dqn_long_s1/ckpt_007500000000.pt
+A per-seat win rate 0.280 [0.273, 0.288] (chance 0.250, 2v2) | A 2243 B 1757 truncated 0 of 4000 games
+2026-12-03 19:56:40 runs/dqn_long_s1/ckpt_010500000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.462 [0.458, 0.466] (chance 0.250, 2v2) | A 3695 B 305 truncated 0 of 4000 games
+2026-12-03 19:56:59 runs/dqn_long_s1/ckpt_010500000000.pt vs ab:1
+A per-seat win rate 0.314 [0.298, 0.328] (chance 0.250, 2v2) | A 627 B 373 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 24 checkpoints, latest 10.5B steps at 76.1 h: ab 0.314 [0.298, 0.328]  ref 0.462 [0.458, 0.466]  lag 0.280 [0.273, 0.288]
+2026-12-03 23:56:11 runs/dqn_long_s1/ckpt_011000000000.pt vs runs/dqn_long_s1/ckpt_008000000000.pt
+A per-seat win rate 0.281 [0.274, 0.289] (chance 0.250, 2v2) | A 2252 B 1748 truncated 0 of 4000 games
+2026-12-03 23:56:32 runs/dqn_long_s1/ckpt_011000000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.459 [0.455, 0.463] (chance 0.250, 2v2) | A 3673 B 327 truncated 0 of 4000 games
+2026-12-03 23:56:52 runs/dqn_long_s1/ckpt_011000000000.pt vs ab:1
+A per-seat win rate 0.311 [0.296, 0.326] (chance 0.250, 2v2) | A 623 B 377 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 25 checkpoints, latest 11.0B steps at 80.2 h: ab 0.311 [0.296, 0.326]  ref 0.459 [0.455, 0.463]  lag 0.281 [0.274, 0.289]
+2026-12-04 04:00:21 runs/dqn_long_s1/ckpt_011500000000.pt vs runs/dqn_long_s1/ckpt_008500000000.pt
+A per-seat win rate 0.284 [0.276, 0.291] (chance 0.250, 2v2) | A 2270 B 1730 truncated 0 of 4000 games
+2026-12-04 04:00:47 runs/dqn_long_s1/ckpt_011500000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.467 [0.463, 0.470] (chance 0.250, 2v2) | A 3734 B 266 truncated 0 of 4000 games
+2026-12-04 04:01:10 runs/dqn_long_s1/ckpt_011500000000.pt vs ab:1
+A per-seat win rate 0.318 [0.302, 0.332] (chance 0.250, 2v2) | A 635 B 365 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 26 checkpoints, latest 11.5B steps at 84.2 h: ab 0.318 [0.302, 0.332]  ref 0.467 [0.463, 0.470]  lag 0.284 [0.276, 0.291]
+2026-12-04 07:59:50 runs/dqn_long_s1/ckpt_012000000000.pt vs runs/dqn_long_s1/ckpt_009000000000.pt
+A per-seat win rate 0.258 [0.250, 0.265] (chance 0.250, 2v2) | A 2062 B 1938 truncated 0 of 4000 games
+2026-12-04 08:00:13 runs/dqn_long_s1/ckpt_012000000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.455 [0.451, 0.459] (chance 0.250, 2v2) | A 3642 B 358 truncated 0 of 4000 games
+2026-12-04 08:00:33 runs/dqn_long_s1/ckpt_012000000000.pt vs ab:1
+A per-seat win rate 0.306 [0.291, 0.321] (chance 0.250, 2v2) | A 612 B 388 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 27 checkpoints, latest 12.0B steps at 88.2 h: ab 0.306 [0.291, 0.321]  ref 0.455 [0.451, 0.459]  lag 0.258 [0.250, 0.265]
+2026-12-04 12:04:35 runs/dqn_long_s1/ckpt_012500000000.pt vs runs/dqn_long_s1/ckpt_009500000000.pt
+A per-seat win rate 0.257 [0.250, 0.265] (chance 0.250, 2v2) | A 2058 B 1942 truncated 0 of 4000 games
+2026-12-04 12:05:01 runs/dqn_long_s1/ckpt_012500000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.461 [0.457, 0.465] (chance 0.250, 2v2) | A 3689 B 311 truncated 0 of 4000 games
+2026-12-04 12:05:22 runs/dqn_long_s1/ckpt_012500000000.pt vs ab:1
+A per-seat win rate 0.310 [0.295, 0.325] (chance 0.250, 2v2) | A 621 B 379 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 28 checkpoints, latest 12.5B steps at 92.3 h: ab 0.310 [0.295, 0.325]  ref 0.461 [0.457, 0.465]  lag 0.257 [0.250, 0.265]
+2026-12-04 16:09:03 runs/dqn_long_s1/ckpt_013000000000.pt vs runs/dqn_long_s1/ckpt_010000000000.pt
+A per-seat win rate 0.258 [0.250, 0.265] (chance 0.250, 2v2) | A 2062 B 1938 truncated 0 of 4000 games
+2026-12-04 16:09:31 runs/dqn_long_s1/ckpt_013000000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.467 [0.463, 0.471] (chance 0.250, 2v2) | A 3735 B 265 truncated 0 of 4000 games
+2026-12-04 16:09:54 runs/dqn_long_s1/ckpt_013000000000.pt vs ab:1
+A per-seat win rate 0.317 [0.301, 0.331] (chance 0.250, 2v2) | A 633 B 367 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 29 checkpoints, latest 13.0B steps at 96.3 h: ab 0.317 [0.301, 0.331]  ref 0.467 [0.463, 0.471]  lag 0.258 [0.250, 0.265]
+2026-12-04 20:53:45 runs/dqn_long_s1/ckpt_013500000000.pt vs runs/dqn_long_s1/ckpt_010500000000.pt
+A per-seat win rate 0.249 [0.241, 0.256] (chance 0.250, 2v2) | A 1989 B 2011 truncated 0 of 4000 games
+2026-12-04 20:54:09 runs/dqn_long_s1/ckpt_013500000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.462 [0.457, 0.466] (chance 0.250, 2v2) | A 3694 B 306 truncated 0 of 4000 games
+2026-12-04 20:54:31 runs/dqn_long_s1/ckpt_013500000000.pt vs ab:1
+A per-seat win rate 0.293 [0.278, 0.309] (chance 0.250, 2v2) | A 587 B 413 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 30 checkpoints, latest 13.5B steps at 101.1 h: ab 0.293 [0.278, 0.309]  ref 0.462 [0.457, 0.466]  lag 0.249 [0.241, 0.256]
+2026-12-05 00:53:33 runs/dqn_long_s1/ckpt_014000000000.pt vs runs/dqn_long_s1/ckpt_011000000000.pt
+A per-seat win rate 0.277 [0.269, 0.285] (chance 0.250, 2v2) | A 2215 B 1785 truncated 0 of 4000 games
+2026-12-05 00:53:56 runs/dqn_long_s1/ckpt_014000000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.467 [0.463, 0.471] (chance 0.250, 2v2) | A 3735 B 265 truncated 0 of 4000 games
+2026-12-05 00:54:17 runs/dqn_long_s1/ckpt_014000000000.pt vs ab:1
+A per-seat win rate 0.304 [0.289, 0.319] (chance 0.250, 2v2) | A 609 B 391 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 31 checkpoints, latest 14.0B steps at 105.1 h: ab 0.304 [0.289, 0.319]  ref 0.467 [0.463, 0.471]  lag 0.277 [0.269, 0.285]
+2026-12-05 04:48:03 runs/dqn_long_s1/ckpt_014500000000.pt vs runs/dqn_long_s1/ckpt_011500000000.pt
+A per-seat win rate 0.257 [0.249, 0.265] (chance 0.250, 2v2) | A 2055 B 1945 truncated 0 of 4000 games
+2026-12-05 04:48:27 runs/dqn_long_s1/ckpt_014500000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.459 [0.454, 0.463] (chance 0.250, 2v2) | A 3668 B 332 truncated 0 of 4000 games
+2026-12-05 04:48:47 runs/dqn_long_s1/ckpt_014500000000.pt vs ab:1
+A per-seat win rate 0.310 [0.295, 0.325] (chance 0.250, 2v2) | A 621 B 379 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 32 checkpoints, latest 14.5B steps at 109.0 h: ab 0.310 [0.295, 0.325]  ref 0.459 [0.454, 0.463]  lag 0.257 [0.249, 0.265]
+2026-12-05 08:42:39 runs/dqn_long_s1/ckpt_015000000000.pt vs runs/dqn_long_s1/ckpt_012000000000.pt
+A per-seat win rate 0.272 [0.264, 0.279] (chance 0.250, 2v2) | A 2172 B 1828 truncated 0 of 4000 games
+2026-12-05 08:43:05 runs/dqn_long_s1/ckpt_015000000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.470 [0.467, 0.474] (chance 0.250, 2v2) | A 3764 B 236 truncated 0 of 4000 games
+2026-12-05 08:43:29 runs/dqn_long_s1/ckpt_015000000000.pt vs ab:1
+A per-seat win rate 0.312 [0.297, 0.327] (chance 0.250, 2v2) | A 624 B 376 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 33 checkpoints, latest 15.0B steps at 113.0 h: ab 0.312 [0.297, 0.327]  ref 0.470 [0.467, 0.474]  lag 0.272 [0.264, 0.279]
+2026-12-05 12:42:20 runs/dqn_long_s1/ckpt_015500000000.pt vs runs/dqn_long_s1/ckpt_012500000000.pt
+A per-seat win rate 0.261 [0.253, 0.268] (chance 0.250, 2v2) | A 2085 B 1915 truncated 0 of 4000 games
+2026-12-05 12:42:44 runs/dqn_long_s1/ckpt_015500000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.456 [0.452, 0.460] (chance 0.250, 2v2) | A 3649 B 351 truncated 0 of 4000 games
+2026-12-05 12:43:04 runs/dqn_long_s1/ckpt_015500000000.pt vs ab:1
+A per-seat win rate 0.287 [0.272, 0.303] (chance 0.250, 2v2) | A 575 B 425 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 34 checkpoints, latest 15.5B steps at 116.9 h: ab 0.287 [0.272, 0.303]  ref 0.456 [0.452, 0.460]  lag 0.261 [0.253, 0.268]
+2026-12-05 16:37:00 runs/dqn_long_s1/ckpt_016000000000.pt vs runs/dqn_long_s1/ckpt_013000000000.pt
+A per-seat win rate 0.271 [0.263, 0.278] (chance 0.250, 2v2) | A 2165 B 1835 truncated 0 of 4000 games
+2026-12-05 16:37:25 runs/dqn_long_s1/ckpt_016000000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.470 [0.466, 0.473] (chance 0.250, 2v2) | A 3758 B 242 truncated 0 of 4000 games
+2026-12-05 16:37:46 runs/dqn_long_s1/ckpt_016000000000.pt vs ab:1
+A per-seat win rate 0.316 [0.301, 0.331] (chance 0.250, 2v2) | A 632 B 368 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 35 checkpoints, latest 16.0B steps at 120.8 h: ab 0.316 [0.301, 0.331]  ref 0.470 [0.466, 0.473]  lag 0.271 [0.263, 0.278]
+2026-12-05 20:36:17 runs/dqn_long_s1/ckpt_016500000000.pt vs runs/dqn_long_s1/ckpt_013500000000.pt
+A per-seat win rate 0.266 [0.259, 0.274] (chance 0.250, 2v2) | A 2130 B 1870 truncated 0 of 4000 games
+2026-12-05 20:36:43 runs/dqn_long_s1/ckpt_016500000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.453 [0.449, 0.458] (chance 0.250, 2v2) | A 3626 B 374 truncated 0 of 4000 games
+2026-12-05 20:37:04 runs/dqn_long_s1/ckpt_016500000000.pt vs ab:1
+A per-seat win rate 0.309 [0.294, 0.324] (chance 0.250, 2v2) | A 619 B 381 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 36 checkpoints, latest 16.5B steps at 124.8 h: ab 0.309 [0.294, 0.324]  ref 0.453 [0.449, 0.458]  lag 0.266 [0.259, 0.274]
+2026-12-06 00:35:44 runs/dqn_long_s1/ckpt_017000000000.pt vs runs/dqn_long_s1/ckpt_014000000000.pt
+A per-seat win rate 0.258 [0.250, 0.266] (chance 0.250, 2v2) | A 2065 B 1935 truncated 0 of 4000 games
+2026-12-06 00:36:10 runs/dqn_long_s1/ckpt_017000000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.469 [0.465, 0.472] (chance 0.250, 2v2) | A 3750 B 250 truncated 0 of 4000 games
+2026-12-06 00:36:32 runs/dqn_long_s1/ckpt_017000000000.pt vs ab:1
+A per-seat win rate 0.322 [0.306, 0.336] (chance 0.250, 2v2) | A 643 B 357 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 37 checkpoints, latest 17.0B steps at 128.8 h: ab 0.322 [0.306, 0.336]  ref 0.469 [0.465, 0.472]  lag 0.258 [0.250, 0.266]
+2026-12-06 04:35:13 runs/dqn_long_s1/ckpt_017500000000.pt vs runs/dqn_long_s1/ckpt_014500000000.pt
+A per-seat win rate 0.276 [0.268, 0.284] (chance 0.250, 2v2) | A 2207 B 1793 truncated 0 of 4000 games
+2026-12-06 04:35:38 runs/dqn_long_s1/ckpt_017500000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.468 [0.464, 0.472] (chance 0.250, 2v2) | A 3747 B 253 truncated 0 of 4000 games
+2026-12-06 04:35:59 runs/dqn_long_s1/ckpt_017500000000.pt vs ab:1
+A per-seat win rate 0.312 [0.297, 0.327] (chance 0.250, 2v2) | A 625 B 375 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 38 checkpoints, latest 17.5B steps at 132.8 h: ab 0.312 [0.297, 0.327]  ref 0.468 [0.464, 0.472]  lag 0.276 [0.268, 0.284]
+2026-12-06 08:29:33 runs/dqn_long_s1/ckpt_018000000000.pt vs runs/dqn_long_s1/ckpt_015000000000.pt
+A per-seat win rate 0.244 [0.236, 0.252] (chance 0.250, 2v2) | A 1951 B 2049 truncated 0 of 4000 games
+2026-12-06 08:29:57 runs/dqn_long_s1/ckpt_018000000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.464 [0.460, 0.468] (chance 0.250, 2v2) | A 3715 B 285 truncated 0 of 4000 games
+2026-12-06 08:30:16 runs/dqn_long_s1/ckpt_018000000000.pt vs ab:1
+A per-seat win rate 0.306 [0.291, 0.321] (chance 0.250, 2v2) | A 613 B 387 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 39 checkpoints, latest 18.0B steps at 136.7 h: ab 0.306 [0.291, 0.321]  ref 0.464 [0.460, 0.468]  lag 0.244 [0.236, 0.252]
+2026-12-06 12:28:51 runs/dqn_long_s1/ckpt_018500000000.pt vs runs/dqn_long_s1/ckpt_015500000000.pt
+A per-seat win rate 0.269 [0.261, 0.277] (chance 0.250, 2v2) | A 2151 B 1849 truncated 0 of 4000 games
+2026-12-06 12:29:14 runs/dqn_long_s1/ckpt_018500000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.466 [0.462, 0.469] (chance 0.250, 2v2) | A 3726 B 274 truncated 0 of 4000 games
+2026-12-06 12:29:34 runs/dqn_long_s1/ckpt_018500000000.pt vs ab:1
+A per-seat win rate 0.314 [0.298, 0.328] (chance 0.250, 2v2) | A 627 B 373 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 40 checkpoints, latest 18.5B steps at 140.7 h: ab 0.314 [0.298, 0.328]  ref 0.466 [0.462, 0.469]  lag 0.269 [0.261, 0.277]
+2026-12-06 16:23:05 runs/dqn_long_s1/ckpt_019000000000.pt vs runs/dqn_long_s1/ckpt_016000000000.pt
+A per-seat win rate 0.258 [0.250, 0.266] (chance 0.250, 2v2) | A 2065 B 1935 truncated 0 of 4000 games
+2026-12-06 16:23:32 runs/dqn_long_s1/ckpt_019000000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.469 [0.465, 0.473] (chance 0.250, 2v2) | A 3754 B 246 truncated 0 of 4000 games
+2026-12-06 16:23:54 runs/dqn_long_s1/ckpt_019000000000.pt vs ab:1
+A per-seat win rate 0.315 [0.299, 0.329] (chance 0.250, 2v2) | A 629 B 371 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 41 checkpoints, latest 19.0B steps at 144.6 h: ab 0.315 [0.299, 0.329]  ref 0.469 [0.465, 0.473]  lag 0.258 [0.250, 0.266]
+2026-12-06 20:17:37 runs/dqn_long_s1/ckpt_019500000000.pt vs runs/dqn_long_s1/ckpt_016500000000.pt
+A per-seat win rate 0.255 [0.247, 0.263] (chance 0.250, 2v2) | A 2040 B 1960 truncated 0 of 4000 games
+2026-12-06 20:18:01 runs/dqn_long_s1/ckpt_019500000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.442 [0.437, 0.447] (chance 0.250, 2v2) | A 3535 B 465 truncated 0 of 4000 games
+2026-12-06 20:18:22 runs/dqn_long_s1/ckpt_019500000000.pt vs ab:1
+A per-seat win rate 0.302 [0.287, 0.317] (chance 0.250, 2v2) | A 605 B 395 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 42 checkpoints, latest 19.5B steps at 148.5 h: ab 0.302 [0.287, 0.317]  ref 0.442 [0.437, 0.447]  lag 0.255 [0.247, 0.263]
+2026-12-07 00:22:00 runs/dqn_long_s1/ckpt_020000000000.pt vs runs/dqn_long_s1/ckpt_017000000000.pt
+A per-seat win rate 0.244 [0.236, 0.251] (chance 0.250, 2v2) | A 1950 B 2050 truncated 0 of 4000 games
+2026-12-07 00:22:34 runs/dqn_long_s1/ckpt_020000000000.pt vs runs/hp_dqn_s2_03/ckpt_000439744512.pt
+A per-seat win rate 0.458 [0.453, 0.462] (chance 0.250, 2v2) | A 3663 B 337 truncated 0 of 4000 games
+2026-12-07 00:23:00 runs/dqn_long_s1/ckpt_020000000000.pt vs ab:1
+A per-seat win rate 0.326 [0.310, 0.340] (chance 0.250, 2v2) | A 651 B 349 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 43 checkpoints, latest 20.0B steps at 152.5 h: ab 0.326 [0.310, 0.340]  ref 0.458 [0.453, 0.462]  lag 0.244 [0.236, 0.251]  -> plateau
+2026-12-07 00:31:42 dqn_long_s1 stopped at a plateau: two lag results in a row without a measurable gain (last evaluated: 20000000000 env steps); pick the final model by crossplay
+2026-12-07 00:31:42 dqn_long_s1 done

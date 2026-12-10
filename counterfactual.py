@@ -6,7 +6,13 @@ From the agent's own self-play, take moments where a proposer is about to confir
 moment is copied 2 x ROLLOUTS times: half confirm the trade, half cancel it, and every copy is
 played to the end with fresh dice and the same agent in every seat. The difference in win rate
 is the trade's effect on the proposer, on the partner and on the two outsiders. Search agents
-play the rollouts with their network alone (a full search per move would take days).
+collect the trades with search (the trades they really make) but play the rollouts with their
+network alone (a full search per move would take days).
+H1 (primary): the trade effect, the mean over trades of (effect on proposer + effect on partner) / 2,
+as [estimate, 95% low, 95% high, p, se], bootstrapped over trades.
+Terms in win probability (H3, descriptive): the partner's advantage D = effect on the partner -
+effect on the proposer, and the least-squares slope of D on the proposer's lead (public VP, and
+true VP, clipped to -3..+3), bootstrapped over trades.
 Rows go to results/counterfactual.jsonl: the summary and every trade with its context.
 """
 
@@ -24,12 +30,14 @@ import torch
 
 from common import ROOT, A, TradeRules, run
 from evaluate import load
+from metrics import boot_test, ols_slope
 
 rng = np.random.default_rng(0)
 
 
 def collect(agent, n):
-    """Trades about to be confirmed, with the trade-rule counters of that moment."""
+    """n trades about to be confirmed, with the trade-rule counters of that moment, drawn uniformly from
+    a quarter of all trades in whole games (every batch is played to the end, so late trades count)."""
     found, seed = [], 0
     while len(found) < n:
         rules = TradeRules(64, True)
@@ -40,13 +48,12 @@ def collect(agent, n):
                     found.append(dict(snapshot=env.snapshot(int(i)), proposer=int(seat[i]),
                                       partner=int(actions[i] - A.TRADE_CONFIRM_BASE), adds=rules.adds[i].copy(),
                                       offers=rules.offers[i].copy(), turn=int(rules.turn[i])))
-            return len(found) >= n
 
         env = fc.BatchedEnv(64, seed=5_000 + seed)
         env.reset()
         run([agent] * 4, env, rules, on_step=grab)
         seed += 1
-    return found[:n]
+    return [found[i] for i in sorted(rng.choice(len(found), n, replace=False))]
 
 
 def effect(agent, trade, k, seed):
@@ -65,15 +72,32 @@ def effect(agent, trade, k, seed):
 def context(trade):
     env = fc.Env()
     env.load_snapshot(trade["snapshot"])
-    vp = [env.player_vp_public(s) for s in range(4)]
-    lead = lambda s: vp[s] - max(v for t, v in enumerate(vp) if t != s)
-    return dict(turn=env.turn_count, proposer_lead=lead(trade["proposer"]), partner_lead=lead(trade["partner"]),
+    public = [env.player_vp_public(s) for s in range(4)]
+    true = [env.player_vp(s) for s in range(4)]
+    lead = lambda vp, s: vp[s] - max(v for t, v in enumerate(vp) if t != s)
+    return dict(turn=env.turn_count, proposer_lead=lead(public, trade["proposer"]),
+                partner_lead=lead(public, trade["partner"]), proposer_lead_true=lead(true, trade["proposer"]),
+                partner_lead_true=lead(true, trade["partner"]),
                 gives=sum(env.trade_give(r) for r in range(5)), gets=sum(env.trade_want(r) for r in range(5)))
 
 
 def ci(x):
     boot = x[rng.integers(len(x), size=(1000, len(x)))].mean(1)
     return [round(float(x.mean()), 4), round(float(np.percentile(boot, 2.5)), 4), round(float(np.percentile(boot, 97.5)), 4)]
+
+
+def summarize(rows):
+    """Mean effects, the share of trades both partners gain from, and the partner's advantage D by lead."""
+    summary = {k: ci(np.array([r[k] for r in rows])) for k in ("proposer", "partner", "outsiders")}
+    summary["both_gain"] = round(float(np.mean([r["proposer"] > 0 and r["partner"] > 0 for r in rows])), 3)
+    gain = np.array([(r["proposer"] + r["partner"]) / 2 for r in rows])
+    summary["trader_gain"] = boot_test(np.arange(len(rows)), lambda w: (w * gain).sum() / w.sum())
+    D = np.array([r["partner"] - r["proposer"] for r in rows])
+    summary["partner_advantage"] = ci(D)
+    for sfx in ("", "_true"):
+        lead = np.clip([r["proposer_lead" + sfx] for r in rows], -3, 3).astype(float)
+        summary["advantage_slope" + sfx] = boot_test(np.arange(len(rows)), lambda w: ols_slope(lead, D, w))
+    return summary
 
 
 def main():
@@ -84,24 +108,28 @@ def main():
     args = p.parse_args()
     torch.manual_seed(0)  # PPO samples its moves with torch's RNG
     agent = load(args.agent)
-    if getattr(agent, "n_sims", 0):  # AlphaZero: roll out with the network alone
-        agent = copy.copy(agent)
-        agent.n_sims = 0
+    roll = agent
+    if getattr(agent, "n_sims", 0):  # AlphaZero: the search picks the trades, the network plays the rollouts
+        roll = copy.copy(agent)
+        roll.n_sims = 0
 
     rows = []
     for t, trade in enumerate(collect(agent, args.trades)):
-        d = effect(agent, trade, args.rollouts, seed=t)
+        d = effect(roll, trade, args.rollouts, seed=t)
         outsiders = [s for s in range(4) if s not in (trade["proposer"], trade["partner"])]
         rows.append(dict(context(trade), proposer=float(d[trade["proposer"]]), partner=float(d[trade["partner"]]),
                          outsiders=float(d[outsiders].mean())))
         if (t + 1) % 20 == 0:
             print(f"{t + 1} trades done", flush=True)
-    summary = {k: ci(np.array([r[k] for r in rows])) for k in ("proposer", "partner", "outsiders")}
-    summary["both_gain"] = round(float(np.mean([r["proposer"] > 0 and r["partner"] > 0 for r in rows])), 3)
+    summary = summarize(rows)
     print("change in win probability from a trade [mean, 95% CI]:")
     for k in ("proposer", "partner", "outsiders"):
         print(f"  {k:>9}: {summary[k]}")
     print(f"  trades where proposer and partner both gain: {summary['both_gain']}")
+    print(f"H1 trade effect, (proposer + partner) / 2 [estimate, 95% low, 95% high, p, se]: {summary['trader_gain']}")
+    print(f"partner's advantage D = partner - proposer [mean, 95% CI]: {summary['partner_advantage']}")
+    print(f"slope of D per VP of the proposer's lead [estimate, 95% low, 95% high, p]: "
+          f"public {summary['advantage_slope']} | true {summary['advantage_slope_true']}")
     (ROOT / "results").mkdir(exist_ok=True)
     with open(ROOT / "results" / "counterfactual.jsonl", "a") as f:
         f.write(json.dumps(dict(agent=args.agent, rollouts=args.rollouts, summary=summary, trades=rows)) + "\n")

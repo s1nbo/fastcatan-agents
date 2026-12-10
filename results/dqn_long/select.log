@@ -1,0 +1,28 @@
+2026-12-07 00:39:13 crossplay
+     -6   9817 wins  runs/dqn_long_s1/ckpt_015000000000.pt
+    -11   9654 wins  runs/dqn_long_s1/ckpt_015500000000.pt
+      3  10105 wins  runs/dqn_long_s1/ckpt_016000000000.pt
+     -8   9743 wins  runs/dqn_long_s1/ckpt_016500000000.pt
+      1  10047 wins  runs/dqn_long_s1/ckpt_017000000000.pt
+      1  10037 wins  runs/dqn_long_s1/ckpt_017500000000.pt
+    -14   9544 wins  runs/dqn_long_s1/ckpt_018000000000.pt
+     12  10378 wins  runs/dqn_long_s1/ckpt_018500000000.pt
+     12  10394 wins  runs/dqn_long_s1/ckpt_019000000000.pt
+      2  10054 wins  runs/dqn_long_s1/ckpt_019500000000.pt
+      7  10227 wins  runs/dqn_long_s1/ckpt_020000000000.pt
+intransitive triples (A>B>C>A): 18
+2026-12-07 01:06:55 runs/dqn_long_s1/ckpt_018500000000.pt vs ab:1
+A per-seat win rate 0.314 [0.306, 0.321] (chance 0.250, 2v2) | A 2509 B 1491 truncated 0 of 4000 games
+2026-12-07 01:20:11 runs/dqn_long_s1/ckpt_019000000000.pt vs ab:1
+A per-seat win rate 0.308 [0.300, 0.315] (chance 0.250, 2v2) | A 2464 B 1536 truncated 0 of 4000 games
+2026-12-07 01:33:15 runs/dqn_long_s1/ckpt_020000000000.pt vs ab:1
+A per-seat win rate 0.315 [0.307, 0.322] (chance 0.250, 2v2) | A 2519 B 1481 truncated 0 of 4000 games
+best vs ab:1: runs/dqn_long_s1/ckpt_020000000000.pt
+2026-12-07 01:45:30 runs/dqn_long_s1/ckpt_020000000000.pt vs ab (K=8)
+A per-seat win rate 0.323 [0.307, 0.337] (chance 0.250, 2v2) | A 645 B 355 truncated 0 of 1000 games
+2026-12-07 02:08:14 done
+2026-12-07 15:38:30 runs/dqn_long_s1/ckpt_019000000000.pt vs ab (K=8): tie rule of thesis 3.4.2 (K=1 intervals overlap -> rating decides; 19.0B +12.5 > 18.5B +11.9 > 20.0B +7.2)
+A per-seat win rate 0.313 [0.298, 0.328] (chance 0.250, 2v2) | A 626 B 374 truncated 0 of 1000 games
+2026-12-07 15:51:57 done
+2026-12-07 15:52:06 runs/dqn_long_s1/ckpt_018500000000.pt vs ab (K=8): for comparison only (the final model is 19.0B by the rating rule)
+2026-12-07 15:59:41 18.5B vs ab (K=8) stopped by hand, no result: the user fixed the final DQN = 19.0B

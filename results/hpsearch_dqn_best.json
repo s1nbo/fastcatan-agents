@@ -1,0 +1,11 @@
+{
+  "LR": 0.0001589639904074198,
+  "N_STEP": 5,
+  "GAMMA": 0.999,
+  "EPS_DECAY": 0.02,
+  "TARGET_EVERY": 2000,
+  "BATCH": 1024,
+  "TRAIN_EVERY": 4,
+  "WIDTH": 2048,
+  "DEPTH": 3
+}

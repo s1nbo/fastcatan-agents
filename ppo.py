@@ -5,6 +5,9 @@
 Writes runs/<name>/: config.json, metrics.jsonl, ckpt_<env steps>.pt (every CKPT_EVERY env steps,
 all kept), pool/<id>.pt (league snapshots, only while in the pool), resume.pt (every RESUME_EVERY
 seconds; --resume continues from it after a crash) and games/*.jsonl.gz.
+Reward: +1 for the winner, -1 for the others, 0 for all at the turn limit. VP_REWARD = 1 is the
+control of hypothesis H5 (no reason to care who wins): every seat gets its own final VP / 10,
+also at the turn limit, read from fastCatan's game-end events.
 """
 
 import os
@@ -31,8 +34,11 @@ EPOCHS, MINIBATCH = 4, 16_384  # rows per gradient step, bounding GPU memory (8 
 P_SELFPLAY = 0.8  # share of pure self-play games (the same in every trainer)
 WIDTH, DEPTH = 1024, 5  # hidden units per layer, hidden layers (policy and value net each)
 SNAPSHOT_EVERY = 20_000  # finished games between league snapshots (the same in every trainer)
+POOL_SIZE = 20  # most frozen past copies in the league pool, random anchor included (the same in every trainer)
 CKPT_EVERY = 100_000_000  # env steps between kept checkpoints (the same in every trainer)
 MONITOR_EVERY, RESUME_EVERY = 3600, 600  # seconds (the same in every trainer)
+VP_REWARD = 0  # 1: the H5 control reward, own final VP / 10 (a number, so config.json keeps it for --resume)
+EV = {k: v[0] for k, v in fc.EVENT_FIELDS.items()}
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -131,9 +137,12 @@ def train(name, seed=1, hours=None, trades=True, config=None, resume=False):
     params = [*agent.policy.parameters(), *agent.value.parameters()]
     opt = torch.optim.Adam(params, lr=LR, eps=1e-5)
     env = fc.BatchedEnv(NUM_ENVS, seed=rs)
+    if VP_REWARD:  # game-end rows carry every seat's final true VP
+        env.enable_log(fc.log.LOG_GAMES, 4)
+        events = np.zeros((4 * NUM_ENVS, fc.EVENT_INTS), np.int32)
     env.reset()
     rules = TradeRules(NUM_ENVS, trades)
-    league = League(NUM_ENVS, P_SELFPLAY, seed=rs)
+    league = League(NUM_ENVS, P_SELFPLAY, size=POOL_SIZE, seed=rs)
     done = np.zeros(NUM_ENVS, np.uint8)
     steps_in_game = np.zeros(NUM_ENVS, np.int64)
     start, env_steps, update = time.time(), 0, 0
@@ -179,9 +188,13 @@ def train(name, seed=1, hours=None, trades=True, config=None, resume=False):
                 steps_in_game += 1
 
                 rew = np.zeros((NUM_ENVS, 4), np.float32)  # +1 winner, -1 others
+                if VP_REWARD and done.any():
+                    end = events[:env.drain_events(events)]
+                    end = end[end[:, EV["event_type"]] == fc.log.GAME_END]
+                    rew[end[:, EV["env_idx"]]] = end[:, EV["true_vp"]:EV["true_vp"] + 4] / 10
                 for i in np.flatnonzero(done):
                     winner = env.last_winner(int(i))
-                    if winner != fc.NO_PLAYER:  # NO_PLAYER = hit the turn limit: 0 for all
+                    if winner != fc.NO_PLAYER and not VP_REWARD:  # NO_PLAYER = hit the turn limit: 0 for all
                         rew[i] = -1
                         rew[i, winner] = 1
                     league.game_over(i, winner)

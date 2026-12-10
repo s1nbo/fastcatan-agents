@@ -56,6 +56,14 @@ def trade_mask(mask, on, adds, offers):
     A trade-off seat never builds or opens an offer and declines every offer it gets.
     Bank and port trades are never touched.
     """
+    if mask.ndim == 1:  # one row (every tree step of a search): plain Python is much faster
+        if not on or adds >= MAX_ADDS or offers >= MAX_OFFERS:
+            mask[ADD] = False
+        if not on or offers >= MAX_OFFERS:
+            mask[A.TRADE_OPEN] = False
+        if not on:
+            mask[A.TRADE_ACCEPT] = False
+        return mask
     rows = mask.reshape(-1, fc.NUM_ACTIONS)  # a view: writes go to `mask`
     on, adds, offers = (np.broadcast_to(x, len(rows)) for x in (on, adds, offers))
     rows[~on | (adds >= MAX_ADDS) | (offers >= MAX_OFFERS), ADD] = False
@@ -200,17 +208,21 @@ def run_dir(name, config):
     (path / "games").mkdir(parents=True)
     (path / "pool").mkdir()
 
-    def git(*args):
-        out = subprocess.run(["git", "-C", str(FASTCATAN), *args], capture_output=True, text=True)
+    def git(repo, *args):
+        out = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True)
         return out.stdout.strip() if out.returncode == 0 else None
 
-    commit = git("rev-parse", "HEAD")
+    commit = git(FASTCATAN, "rev-parse", "HEAD")
     if commit is None:
         print(f"warning: {FASTCATAN} is not a fastCatan checkout; config.json gets no commit", flush=True)
+    ours = git(ROOT, "rev-parse", "HEAD")  # this repo; uncommitted changes to tracked files go to code.diff
+    dirty = None if ours is None else bool(git(ROOT, "status", "--porcelain", "--untracked-files=no"))
+    if dirty:
+        (path / "code.diff").write_text(git(ROOT, "diff", "HEAD") + "\n")
     cache = sorted(FASTCATAN.glob("build/*/CMakeCache.txt"), key=lambda p: p.stat().st_mtime)
     compiler = re.search(r"CMAKE_CXX_COMPILER:\w+=(.*)", cache[-1].read_text()) if cache else None
-    config = dict(config, fastcatan=fc.__version__, fastcatan_commit=commit,
-                  fastcatan_dirty=None if commit is None else bool(git("status", "--porcelain")),
+    config = dict(config, commit=ours, dirty=dirty, fastcatan=fc.__version__, fastcatan_commit=commit,
+                  fastcatan_dirty=None if commit is None else bool(git(FASTCATAN, "status", "--porcelain")),
                   compiler=compiler.group(1) if compiler else None, torch=torch.__version__,
                   gpu=torch.cuda.get_device_name() if torch.cuda.is_available() else None,
                   host=platform.node(), omp_threads=os.environ.get("OMP_NUM_THREADS"),

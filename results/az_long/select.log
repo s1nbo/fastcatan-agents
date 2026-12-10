@@ -1,0 +1,26 @@
+2026-12-10 02:14:12 crossplay: 10 pairs, 2000 games each, two at a time
+2026-12-10 03:34:41 runs/az_long2_s1/ckpt_000300000000.pt runs/az_long2_s1/ckpt_000400000000.pt: A per-seat win rate 0.218 [0.207, 0.229] (chance 0.250, 2v2) | A 873 B 1127 truncated 0 of 2000 games
+2026-12-10 03:37:13 runs/az_long2_s1/ckpt_000300000000.pt runs/az_long2_s1/ckpt_000500000000.pt: A per-seat win rate 0.227 [0.216, 0.237] (chance 0.250, 2v2) | A 906 B 1094 truncated 0 of 2000 games
+2026-12-10 04:42:32 runs/az_long2_s1/ckpt_000300000000.pt runs/az_long2_s1/ckpt_000700000000.pt: A per-seat win rate 0.236 [0.226, 0.247] (chance 0.250, 2v2) | A 946 B 1054 truncated 0 of 2000 games
+2026-12-10 04:42:37 runs/az_long2_s1/ckpt_000300000000.pt runs/az_long2_s1/ckpt_000600000000.pt: A per-seat win rate 0.246 [0.235, 0.257] (chance 0.250, 2v2) | A 985 B 1015 truncated 0 of 2000 games
+2026-12-10 05:44:00 runs/az_long2_s1/ckpt_000400000000.pt runs/az_long2_s1/ckpt_000600000000.pt: A per-seat win rate 0.265 [0.254, 0.276] (chance 0.250, 2v2) | A 1061 B 939 truncated 0 of 2000 games
+2026-12-10 05:44:07 runs/az_long2_s1/ckpt_000400000000.pt runs/az_long2_s1/ckpt_000500000000.pt: A per-seat win rate 0.243 [0.233, 0.254] (chance 0.250, 2v2) | A 974 B 1026 truncated 0 of 2000 games
+2026-12-10 06:43:37 runs/az_long2_s1/ckpt_000400000000.pt runs/az_long2_s1/ckpt_000700000000.pt: A per-seat win rate 0.264 [0.253, 0.275] (chance 0.250, 2v2) | A 1056 B 944 truncated 0 of 2000 games
+2026-12-10 06:44:31 runs/az_long2_s1/ckpt_000500000000.pt runs/az_long2_s1/ckpt_000600000000.pt: A per-seat win rate 0.259 [0.248, 0.270] (chance 0.250, 2v2) | A 1035 B 965 truncated 0 of 2000 games
+2026-12-10 07:46:51 runs/az_long2_s1/ckpt_000600000000.pt runs/az_long2_s1/ckpt_000700000000.pt: A per-seat win rate 0.251 [0.240, 0.261] (chance 0.250, 2v2) | A 1002 B 998 truncated 0 of 2000 games
+2026-12-10 07:46:54 runs/az_long2_s1/ckpt_000500000000.pt runs/az_long2_s1/ckpt_000700000000.pt: A per-seat win rate 0.255 [0.244, 0.266] (chance 0.250, 2v2) | A 1021 B 979 truncated 0 of 2000 games
+  -20.2   3710 wins  runs/az_long2_s1/ckpt_000300000000.pt
+   15.2   4218 wins  runs/az_long2_s1/ckpt_000400000000.pt
+   12.2   4176 wins  runs/az_long2_s1/ckpt_000500000000.pt
+   -5.5   3921 wins  runs/az_long2_s1/ckpt_000600000000.pt
+   -1.7   3975 wins  runs/az_long2_s1/ckpt_000700000000.pt
+intransitive triples (A>B>C>A): 0
+2026-12-10 07:46:55 top 3 by rating: runs/az_long2_s1/ckpt_000400000000.pt runs/az_long2_s1/ckpt_000500000000.pt runs/az_long2_s1/ckpt_000700000000.pt; each vs ab:1, 4000 games, at once
+2026-12-10 08:03:38 runs/az_long2_s1/ckpt_000500000000.pt vs ab:1: A per-seat win rate 0.013 [0.011, 0.016] (chance 0.250, 2v2) | A 104 B 3896 truncated 0 of 4000 games
+2026-12-10 08:03:40 runs/az_long2_s1/ckpt_000400000000.pt vs ab:1: A per-seat win rate 0.012 [0.010, 0.015] (chance 0.250, 2v2) | A 97 B 3903 truncated 0 of 4000 games
+2026-12-10 08:03:42 runs/az_long2_s1/ckpt_000700000000.pt vs ab:1: A per-seat win rate 0.012 [0.010, 0.014] (chance 0.250, 2v2) | A 94 B 3906 truncated 0 of 4000 games
+K=1 best runs/az_long2_s1/ckpt_000500000000.pt; overlapping: runs/az_long2_s1/ckpt_000500000000.pt runs/az_long2_s1/ckpt_000400000000.pt runs/az_long2_s1/ckpt_000700000000.pt; pick by rating among them
+final pick: runs/az_long2_s1/ckpt_000400000000.pt
+2026-12-10 08:03:42 runs/az_long2_s1/ckpt_000400000000.pt vs ab (K=8)
+A per-seat win rate 0.011 [0.008, 0.017] (chance 0.250, 2v2) | A 23 B 977 truncated 0 of 1000 games
+2026-12-10 08:13:07 done

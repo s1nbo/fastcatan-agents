@@ -154,6 +154,82 @@ def test_mcts_returns_a_legal_move_and_samples_from_the_root_view():
     assert len(az.env.views) == az.sims > 0 and all((v == root_view).all() for v in az.env.views)
 
 
+def test_searches_of_several_agents_run_together_with_the_same_results():
+    from alphazero import Net, act_together, device
+
+    n = 8
+    env = fc.BatchedEnv(n, seed=6)
+    env.reset()
+    obs, mask, seat, status = observe(env, n)
+    rules = TradeRules(n, True)
+    rules.apply(mask, seat, status[:, 2])
+    nets, rows = [Net(32, 2).to(device) for _ in range(2)], [np.arange(0, n, 2), np.arange(1, n, 2)]
+    alone, joint = [AZAgent(net, seed=s, n_sims=8) for s, net in enumerate(nets)], \
+        [AZAgent(net, seed=s, n_sims=8) for s, net in enumerate(nets)]
+    calls = [(a, idx, obs[idx], mask[idx], seat[idx]) for a, idx in zip(joint, rows)]
+    for a, b, (idx, *_), (actions, values) in zip(alone, joint, [c[1:] for c in calls], act_together(calls, env, rules)):
+        actions_, values_ = a.act(env, idx, obs[idx], mask[idx], seat[idx], rules)
+        assert (actions == actions_).all() and np.allclose(values, values_, equal_nan=True)
+        assert (a.last[1] == b.last[1]).all() and np.allclose(a.last[0], b.last[0]) and a.sims == b.sims > 0
+
+
+def test_actor_league_starts_pool_games_against_one_opponent_at_a_time(tmp_path):
+    from alphazero import OPPONENT_EVERY, ActorLeague, Net, device
+
+    for id in (1, 2, 3):
+        AZAgent(Net(16, 2).to(device), n_sims=4).save(tmp_path / f"{id}.pt")
+    league = ActorLeague(64, 0.5, 3, 0, tmp_path)
+    league.sync([None, 1, 2], lambda id: id)  # ids only: nothing is loaded before a draw
+    assert league.pool[1:] == [1, 2]
+    t = 0
+    while league.current is None or league.current[0] == 0:  # until a snapshot (not the random anchor) is drawn
+        league.draw(t)
+        t += OPPONENT_EVERY
+    j, id, old = league.current
+    assert isinstance(old, AZAgent) and id == league.ids[j]
+    for i in range(64):  # every slot starts a new game
+        league.game_over(i, fc.NO_PLAYER)
+    pool_games = [i for i in range(64) if league.opponent[i] >= 0]
+    assert pool_games and all(league.playing[i] == (id, old) for i in pool_games)
+    ids = list(league.ids)
+    ids[j] = 3  # the current opponent is evicted: a new draw at once, running games keep theirs
+    league.sync(ids, lambda id: id)
+    league.draw(t - OPPONENT_EVERY)
+    assert league.current[2] is not old and all(league.playing[i][1] is old for i in pool_games)
+    groups = league.movers("learner", np.zeros(64, np.int64))
+    assert groups[0][0] == "learner" and [a for a, _ in groups[1:]] == [old]
+    league.winrate[j] = 0.5
+    league.game_over(pool_games[0], 1)  # its opponent left the pool: no PFSP update
+    assert league.winrate[j] == 0.5
+
+
+def test_az_checkpoints_search_with_their_runs_settings(tmp_path, monkeypatch):
+    import json
+
+    import alphazero
+    import evaluate
+    from alphazero import Net, device
+
+    for k in (*alphazero.SEARCH, "loaded_search"):  # restored after the test
+        monkeypatch.setattr(alphazero, k, getattr(alphazero, k) if k != "loaded_search" else {})
+    paths = {}
+    for name, top_k in (("a", 3), ("b", 5)):
+        (tmp_path / name / "pool").mkdir(parents=True)
+        (tmp_path / name / "config.json").write_text(json.dumps(dict(TOP_K=top_k, C_PUCT=2.5, C_VISIT=40, LR=1e-3)))
+        AZAgent(Net(16, 1).to(device), n_sims=4).save(tmp_path / name / "ckpt_0.pt")
+        paths[name] = str(tmp_path / name / "ckpt_0.pt")
+    AZAgent(Net(16, 1).to(device), n_sims=4).save(tmp_path / "a" / "pool" / "1.pt")
+    agent = evaluate.load(paths["a"])  # the path every script loads through
+    assert agent.n_sims == 4 and (alphazero.TOP_K, alphazero.C_PUCT, alphazero.C_VISIT) == (3, 2.5, 40)
+    assert alphazero.C_SCALE == 0.1  # not in the config: the default stays
+    AZAgent.load(paths["a"])  # the same run again
+    AZAgent.load(tmp_path / "a" / "pool" / "1.pt")  # no config.json (a pool snapshot): nothing changes
+    assert alphazero.TOP_K == 3
+    with pytest.raises(ValueError):  # another run's settings in the same process
+        AZAgent.load(paths["b"])
+    assert alphazero.TOP_K == 3
+
+
 def test_eval_logs_one_file_per_seating(tmp_path):
     from fastcatan.events import read_events
 
@@ -181,6 +257,181 @@ def test_probs_are_distributions_over_legal_actions():
     for agent in (RandomAgent(0), PPOAgent(), DQNAgent(eps=0.1), AZAgent(n_sims=0), AZAgent(n_sims=4), AlphaBeta(k=1)):
         p = agent.probs(env, np.arange(n), obs, mask, seat, rules)
         assert p.shape == (n, fc.NUM_ACTIONS) and np.allclose(p.sum(1), 1, atol=1e-5) and (p[~mask] < 1e-6).all()
+
+
+def test_probe_lead_edits_are_legal_states_that_move_only_the_proposers_points():
+    import probe
+    from common import run
+
+    found = []
+
+    def grab(env, obs, mask, seat, status, actions):
+        found.extend(env.snapshot(int(i)) for i in np.flatnonzero((status[:, 0] == 0) & (status[:, 3] == seat)
+                                                                  & mask[:, ADD].any(1)))
+        return len(found) >= 20
+
+    env = fc.BatchedEnv(16, seed=7)
+    env.reset()
+    run([RandomAgent(0)] * 4, env, TradeRules(16, True), on_step=grab)
+    snap = found[-1]
+    probe.check_layout(snap)
+    e0 = probe.scratch(snap)
+    P = e0.actor_to_act
+    others = [s for s in range(4) if s != P]
+
+    up = probe.city_up(snap, P)  # +1: a city, built by the engine, P's hand as before
+    e1 = probe.scratch(up)
+    probe.check_layout(up)
+    assert e1.player_vp(P) == e0.player_vp(P) + 1 and e1.player_vp_public(P) == e0.player_vp_public(P) + 1
+    assert e1.actor_to_act == P and all(e1.player_resource(P, r) == e0.player_resource(P, r) for r in range(5))
+    assert all(e1.player_vp(s) == e0.player_vp(s) for s in others)
+    assert probe.income(up, P) > probe.income(snap, P) >= 0  # a city produces more
+    e2 = probe.scratch(probe.city_down(up, P))  # -1: the city goes back to a settlement
+    assert e2.player_vp(P) == e0.player_vp(P) and [e2.node(n) for n in range(54)] == [e0.node(n) for n in range(54)]
+
+    Q, R, O = others  # give Q Largest Army by hand, then move it to P; the responder R never takes part
+    b = bytearray(snap)
+    b[probe.KNIGHTS + Q], b[probe.ARMY] = 3, Q
+    b[probe.VP + Q] += 2
+    b[probe.VP_PUBLIC + Q] += 2
+    e3, e4 = probe.scratch(bytes(b)), probe.scratch(probe.army(bytes(b), P, R))
+    assert e4.largest_army_owner == P and e4.player_knights_played(P) == 3
+    assert e4.player_vp(P) == e3.player_vp(P) + 2 and e4.player_vp(Q) == e3.player_vp(Q) - 2
+    assert e4.player_knights_played(Q) == e3.player_knights_played(P)
+    assert e4.player_vp(R) == e3.player_vp(R) and e4.player_vp_public(R) == e3.player_vp_public(R)
+    assert probe.army(bytes(b), P, Q) is None  # the responder holds it: no army edit
+    away = probe.scratch(probe.army(probe.army(bytes(b), P, R), P, R))  # from P to an outsider, never to R
+    assert away.largest_army_owner in (Q, O) and away.player_vp(R) == e3.player_vp(R)
+
+
+def test_probe_city_up_bytes_is_the_engine_city():
+    import probe
+    from common import run
+
+    found = []
+
+    def grab(env, obs, mask, seat, status, actions):
+        found.extend(env.snapshot(int(i)) for i in np.flatnonzero((status[:, 0] == 0) & (status[:, 3] == seat)
+                                                                  & mask[:, ADD].any(1)))
+        return len(found) >= 200
+
+    env = fc.BatchedEnv(16, seed=3)
+    env.reset()
+    run([RandomAgent(0)] * 4, env, TradeRules(16, True), on_step=grab)
+    MASK = slice(288, 328)  # GameState.action_mask (fastcatan include/state.hpp), recomputed on load
+    tested = 0
+    for snap in found:
+        e0 = probe.scratch(snap)
+        P = e0.actor_to_act
+        nodes = [n for n in range(54) if e0.node(n) == 1 | P << 2]
+        if not nodes or any(e0.node(n) == 2 | P << 2 for n in range(54)):
+            continue  # P needs a settlement and no city, so city_down undoes exactly this one
+        engine = probe.city_up(snap, P, node=nodes[0])
+        if engine is None:  # no city piece, too many VP, or the bank lacks the cost
+            continue
+        written = probe.city_up_bytes(snap, P, node=nodes[0])
+        a, b = np.frombuffer(engine, np.uint8).copy(), np.frombuffer(written, np.uint8).copy()
+        a[MASK], b[MASK] = 0, 0
+        assert (a == b).all(), f"bytes differ at {np.flatnonzero(a != b)}"
+        probe.check_layout(written)
+        back, orig = probe.scratch(probe.city_down(written, P)), e0
+        for get in ("player_vp", "player_vp_public", "player_knights_played", "player_settlement_count",
+                    "player_city_count", "player_handsize"):
+            assert [getattr(back, get)(s) for s in range(4)] == [getattr(orig, get)(s) for s in range(4)], get
+        assert [back.node(n) for n in range(54)] == [orig.node(n) for n in range(54)]
+        assert back.largest_army_owner == orig.largest_army_owner
+        assert all(back.bank(r) == orig.bank(r) and back.player_resource(s, r) == orig.player_resource(s, r)
+                   for r in range(5) for s in range(4))
+        other = (P + 1) % 4  # works for a seat that is not to act
+        up = probe.city_up_bytes(snap, other)
+        if up is not None:
+            assert probe.scratch(up).player_vp_public(other) == e0.player_vp_public(other) + 1
+        tested += 1
+    assert tested >= 5
+
+
+def synthetic_log(path, accept, games=120, offers=20, seed=0):
+    """A trade log of offers, each answered by its 3 opponents; accept(stage, lead, gap_p, gap_o) -> P(accept).
+    The VP are drawn so that the proposer's lead, the stage and the two gaps vary independently."""
+    F = {k: v[0] for k, v in fc.EVENT_FIELDS.items()}
+    rng, rows = np.random.default_rng(seed), []
+    for g in range(games):
+        for k in range(offers):
+            P = int(rng.integers(4))
+            others = [s for s in range(4) if s != P]
+            R, O1, O2 = (int(x) for x in rng.permutation(others))
+            stage, lead = int(rng.integers(4, 10)), int(rng.integers(-3, 4))
+            vp = np.zeros(4, int)  # the stage is the highest VP; P's lead is set independently of it
+            vp[P] = stage if lead >= 0 else stage + lead
+            best_other = stage - lead if lead >= 0 else stage
+            vp[O1] = best_other
+            vp[R] = max(0, best_other - int(rng.integers(0, 3)))
+            vp[O2] = max(0, best_other - int(rng.integers(0, 3)))
+            row = np.zeros(fc.EVENT_INTS, np.int32)
+            row[F["env_idx"]], row[F["turn"]], row[F["proposer"]], row[F["actor"]] = g, k, P, P
+            row[F["give"]], row[F["want"] + 1] = 1, 1
+            row[F["public_vp"]: F["public_vp"] + 4] = row[F["true_vp"]: F["true_vp"] + 4] = vp
+            row[F["event_type"]] = fc.log.TRADE_OPEN
+            rows.append(row.copy())
+            for r in others:
+                gp, go = (np.clip(vp[x] - vp[r], -3, 3) for x in (P, max((s for s in others if s != r), key=lambda s: vp[s])))
+                row[F["actor"]] = r
+                row[F["event_type"]] = (fc.log.TRADE_ACCEPT if rng.random() < accept(stage, lead, gp, go)
+                                        else fc.log.TRADE_DECLINE)
+                rows.append(row.copy())
+    with fc.events.EventWriter(path, agents=["x"] * 4, meta=dict(trades=[True] * 4)) as writer:
+        writer.write(np.array(rows))
+    return path
+
+
+def test_metrics_stage_and_common_threat_slopes(tmp_path):
+    import metrics
+
+    sigmoid = lambda z: 1 / (1 + np.exp(-z))
+    out = metrics.summarize([synthetic_log(tmp_path / "stage.fcev", lambda s, l, gp, go: sigmoid(2 - 0.5 * s))], "s")
+    assert out["stage_slope"][2] < 0 and abs(out["stage_slope"][0] + 0.5) < 0.15  # [est, lo, hi, p, se]
+    assert abs(out["lead_slope"][0]) < 0.1  # near zero (an interval can miss zero by chance)
+    out = metrics.summarize([synthetic_log(tmp_path / "gap.fcev", lambda s, l, gp, go: sigmoid(0.6 * go - 1))], "g")
+    assert out["split_slope_outsider"][1] > 0 and abs(out["split_slope_outsider"][0] - 0.6) < 0.15
+    assert abs(out["split_slope_proposer"][0]) < 0.1
+    assert out["offers_per_turn_by_stage"] and out["trades_per_turn_by_stage"]
+    # collapsing equal answers into counts leaves the fit unchanged
+    X, y = np.array([[0, 1.0], [0, 1.0], [1, 0.5], [2, 0.5], [2, 0.5]]), np.array([1, 0, 1, 0, 1.0])
+    full = metrics.logistic(X, y)
+    game = np.zeros(5)
+    keys, inv = np.unique(np.column_stack([game, X]), axis=0, return_inverse=True)
+    n = np.bincount(inv.ravel()).astype(float)
+    assert np.allclose(metrics.logistic(keys[:, 1:], np.bincount(inv.ravel(), y) / n, n), full)
+
+
+def test_robber_reads_the_observation_and_finds_no_bias_in_a_uniform_choice():
+    import robber
+    from alphabeta import HEX_NODES
+    from common import run
+
+    checked = []
+
+    def grab(env, obs, mask, seat, status, actions):  # seats and hexes from the mover's view = the engine's
+        for i in np.flatnonzero(status[:, 0] == 0):
+            e, me = fc.Env(), int(seat[i])
+            e.load_snapshot(env.snapshot(int(i)))
+            assert list(robber.public_vp(obs[i], me)) == [e.player_vp_public(s) for s in range(4)]
+            owner = np.zeros((fc.NUM_NODES, 4), bool)
+            for v in range(fc.NUM_NODES):
+                if e.node(v):
+                    owner[v, e.node(v) >> 2] = True
+            assert (robber.on_hex(obs[i], me) == (HEX_NODES.T @ owner > 0)).all()
+            checked.append(i)
+        return len(checked) >= 1000
+
+    env = fc.BatchedEnv(16, seed=5)
+    env.reset()
+    run([RandomAgent(0)] * 4, env, TradeRules(16, True), on_step=grab)
+    steals, moves = robber.collect(RandomAgent(0), range(4), 256)  # uniform choices: no slope, no excess hits
+    assert all(len(s) >= 2 and 0 <= c < len(s) for _, s, c in steals)
+    out = robber.summarize(steals, moves, 256)
+    assert out["choice_sets"] > 300 and abs(out["victim_slope"][0]) < 0.1
+    assert out["tile_share"]["moves"] > 1000 and abs(out["tile_share"]["difference"][0]) < 0.03
 
 
 def test_league_state_round_trip():

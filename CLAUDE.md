@@ -6,7 +6,7 @@ player-to-player trading. The simulator is the separate `fastCatan` repo at `../
 **Research question:** when does trading benefit competing agents, and how does
 competitive threat change their willingness and terms of cooperation? The four parts are
 benefit, willingness (is the leader frozen out?), terms (does the leader pay worse
-rates?), and stability.
+rates?), and consistency across learners (H4). H5: acceptance falls as the game nears its end.
 
 ## Rules
 
@@ -21,7 +21,8 @@ rates?), and stability.
 - **Stack.** No RLlib, JAX/JaxMARL, MuZero or Gym wrappers. Drive `fastcatan.BatchedEnv`
   directly with NumPy and torch.
 - **Reward.** +1 for the winner, -1 for the others, 0 for everyone when a game hits the
-  turn limit. Any shaping must be potential-based with Φ = public VP.
+  turn limit. No reward shaping (the thesis argues against it). `ppo.py`'s `VP_REWARD` (own final
+  VP / 10) belonged to a reward-control run that was cancelled on 2026-12-10; it stays at 0, unused.
 - **Trade rules** (`common.TradeRules`) apply to every agent, in training and evaluation.
   - Trading is on or off per seat. A trade-off seat never builds or opens an offer, and it
     declines every offer it gets.
@@ -35,7 +36,8 @@ rates?), and stability.
   strength (E0/E6), use `--seats 1v3`: A alone against 3 B, in each seat in turn.
 - **Benefit** is measured in mixed games: trade-on seats against trade-off seats.
 - **Alpha-Beta benchmark.**
-  - Player trades are off for all seats, and the evaluation has at least 1000 games.
+  - 2v2, player trades off for all seats, 1000 games, K = 8 (`--seats 1v3` is for the match
+    against random only).
   - AB is PIMC: K = 8 determinizations per move (also report K = 1). It never searches
     the true state.
 - **AlphaZero search** is ISMCTS. It re-determinizes for every simulation, and leaves are
@@ -65,17 +67,18 @@ venv's `.pth` files get the macOS hidden flag, and Python skips hidden `.pth` fi
 | File | What it is |
 |---|---|
 | `common.py` | `observe`, `TradeRules` / `trade_mask`, `play()` (batched matches; with `log_path`, viewer recordings one game at a time), `RandomAgent`, `wins`, `wilson`, `run_dir`, `resume_run` / `save_resume` (crash recovery), `log`, `Trunk` (the body of every net: `WIDTH` × `DEPTH`, residual layers with LayerNorm) |
-| `league.py` | `League`: a pool of frozen past learners, at most 20 (random eviction, random agent kept as anchor). `P_SELFPLAY` = 0.8 in every trainer (Catan rewards a mix of strategies more than countering specific ones). Every trainer adds a snapshot each `SNAPSHOT_EVERY` = 20k finished games (games, not steps: trading changes the steps per game). PFSP weights (1−p)²+0.05. Per-slot lineups: either pure self-play or the learner in {0,2}/{1,3} against one pool opponent. Only learner seats train. |
-| `ppo.py` | masked PPO plus the league. Per-seat GAE: each seat's next state is its own next decision. |
-| `alphazero.py` | Gumbel-root ISMCTS AlphaZero for one CUDA GPU: `ACTORS` self-play processes (one CPU core each, network copy on the GPU) feed one GPU learner, which sends weights every `SYNC_EVERY` s together with the pool's snapshot ids (the learner decides the one shared pool; actors load `pool/<id>.pt`, and exit if the learner dies). Search generators batch leaves into one forward pass. Value head = one value per relative seat. |
+| `league.py` | `League`: a pool of frozen past learners, at most `POOL_SIZE` = 20 (random eviction, random agent kept as anchor). `P_SELFPLAY` = 0.8 in every trainer (Catan rewards a mix of strategies more than countering specific ones). Every trainer adds a snapshot each `SNAPSHOT_EVERY` = 20k finished games (games, not steps: trading changes the steps per game). PFSP weights (1−p)²+0.05. Per-slot lineups: either pure self-play or the learner in {0,2}/{1,3} against one pool opponent. Only learner seats train. |
+| `ppo.py` | masked PPO plus the league. Per-seat GAE: each seat's next state is its own next decision. (`VP_REWARD`: the cancelled reward-control run's reward, unused.) |
+| `alphazero.py` | Gumbel-root ISMCTS AlphaZero for one CUDA GPU: `ACTORS` = 12 self-play processes (one CPU core each, network copy on the GPU) feed one GPU learner, which sends weights every `SYNC_EVERY` s together with the pool's snapshot ids (the learner decides the one shared pool, and actors exit if the learner dies). `ActorLeague`: an actor starts all its pool games against one opponent, drawn by PFSP every `OPPONENT_EVERY` = 600 s, and loads only the opponents still in play from `pool/<id>.pt` (a full pool per actor does not fit on the GPU). Pool games go to as few actors as possible (`selfplay_share`: 2 only pool games, 1 at 40%, 9 pure self-play), since a pool opponent in a step adds a forward pass per simulation round. Search generators batch leaves into one forward pass; `act_together` runs the searches of the learner and its pool opponents in a step together (one after the other, each opponent added `N_SIMS` rounds). Value head = one value per relative seat. `AZAgent.load` takes the search settings (TOP_K, C_PUCT, C_VISIT, C_SCALE) from the run's `config.json` next to the checkpoint; they are module globals, so one process can't mix AZ runs with different settings (it raises). |
 | `dqn.py` | optional Double DQN with per-seat n-step returns, plus the league. |
 | `alphabeta.py` | PIMC Alpha-Beta: depth 2, paranoid, with expectation over `enumerate_outcomes`. Our own value function, using Catanatron's feature list and weights. |
-| `evaluate.py` | `vs A B` (`--seats 2v2` or `1v3`, Wilson CI) and `crossplay` (Bradley-Terry Elo, intransitive triples). Results go to `results/eval.jsonl`. `--events x.fcev` writes one trade log per seating (`x.A02.fcev`, ...). Each log's header names the agent in every seat, and `meta.trades` has the per-seat trade flags. |
-| `hpsearch.py` | two stages per algorithm: trial 00 = defaults plus random draws from `SPACE` at the default net size, then `--sizes` trains the winner at every `WIDTH` × `DEPTH` (large only). Equal-hours trials, one at a time; each final checkpoint plays trial 00 (ranking score), `ab:1` (trades off) and random, plus self-play trade stats. Resumable (`--search NAME`). Writes `results/hpsearch_<algo>_<search>/` (`plan.json`, `trials.jsonl`, `results.csv`, `report.md`, `figures/`) and `results/hpsearch_<algo>_best.json`; `--report` redoes the tables and figures. |
-| `probe.py` | Q1/Q3/Q4: scripted good vs bad offers at real states, plus edits of the proposer's VP in the responder's observation at three offer ratios. AZ's lead probe uses its network. |
-| `counterfactual.py` | Q2: at trades about to be confirmed, 2×N rollouts (confirm vs cancel, fresh dice). Gives the change in win probability for proposer, partner and outsiders. AZ rolls out with its network. |
-| `metrics.py` | Q3/Q4/Q6 from trade logs: acceptance, offer rate and terms by lead; the lead slope with a game-bootstrap CI; reciprocity; acceptance per agent pair. Benefit comes from `results/eval.jsonl`. |
-| `test_core.py` | 13 tests: per-seat GAE, trade rules, league, `enumerate_outcomes`, `determinize`, "AB never reads the true hidden state", MCTS, per-seating logs, `probs()`, league state round trip, PPO resume after a crash |
+| `evaluate.py` | `vs A B` (`--seats 2v2` or `1v3`, Wilson CI) and `crossplay` (Bradley-Terry Elo, intransitive triples). Results go to `results/eval.jsonl`. `--events x.fcev` writes one trade log per seating (`x.A02.fcev`, ...). Each log's header names the agent in every seat, and `meta.trades` has the per-seat trade flags. `--workers N` splits a `vs` match over N processes (process k on the boards of seed + 100k; for AZ, ~100 games per process and seating). |
+| `hpsearch.py` | two stages per algorithm: trial 00 = defaults plus random draws from `SPACE` at the default net size, then `--sizes` trains the winner at every `WIDTH` × `DEPTH` (large only). Equal-hours trials, one at a time; each final checkpoint plays trial 00 (ranking score), `ab:1` (trades off) and random, plus self-play trade stats (AZ: each match split over `EVAL_WORKERS` = 10 processes). Resumable (`--search NAME`). Writes `results/hpsearch_<algo>_<search>/` (`plan.json`, `trials.jsonl`, `results.csv`, `report.md`, `figures/`) and `results/hpsearch_<algo>_best.json`; `--report` redoes the tables and figures. |
+| `probe.py` | Q1/Q3/Q4: scripted good vs bad offers at real states (drawn over whole games), and the proposer's VP changed in the game state itself (city+1 built by the engine, city-1, Largest Army swapped ±2 between P and an outsider, never the responder R; byte offsets of the snapshot checked against the getters), then offers at three ratios. Lead slope of P(accept) within state and ratio, with the change in expected income per roll as covariate; value check (P's own value rises with its lead); `by_stage` (early ≤ 5, middle 6-7, late ≥ 8). Third-player probe: T = the outsider with more VP gets city+1 (`city_up_bytes`) or city-1; `third_slope` (predicted > 0). AZ answers with 0, 64 and 256 simulations (`--sims`), each searched answer the improved policy averaged over 8 searches. |
+| `counterfactual.py` | Q2: at trades about to be confirmed, 2×N rollouts (confirm vs cancel, fresh dice). Gives the change in win probability for proposer, partner and outsiders, the trade effect (proposer + partner) / 2 (H1's primary test, bootstrap over trades), and the slope of the partner's advantage D (partner − proposer) on the proposer's lead (descriptive). Trades are drawn from whole games. AZ collects the trades with search and rolls out with its network. |
+| `metrics.py` | Q3/Q4/Q6 from trade logs: acceptance, offer rate and terms by lead; the lead slope of acceptance (H2), the split slopes on gap_p / gap_o (common threat), the stage slope (H5) and offers / trades per turn by stage, and the slope of log(give/ask) of trades (H3), each [estimate, CI, p, se] from a game bootstrap (logistic fits on answers collapsed per game and covariates); the choice among 2+ acceptors of one offer (conditional logit on their leads); how often the agent-side caps bind; `_true` keys repeat them with true VP (descriptive only); reciprocity; acceptance per agent pair. `--verdicts NAME=CKPT ...`: H1 (the counterfactual trade effect; the B2 binomial test is printed as secondary), H2, H3 and H5 per learner, Holm-corrected, plus B3 and B_AB as descriptive rows → `results/verdicts.jsonl`. |
+| `robber.py` | H2 (descriptive) at robber decisions, in self-play (`--games`, `--workers`): `victim_slope` (conditional logit of the chosen victim on the eligible victims' public leads, with the number of choice sets) and `tile_share` (robber moves onto a tile of the sole leader against a uniform choice among tiles that block an opponent), from the mover's own observation → `results/robber.jsonl`. |
+| `test_core.py` | 20 tests: per-seat GAE, trade rules, league, `enumerate_outcomes`, `determinize`, "AB never reads the true hidden state", MCTS, AZ searches of several agents together, AZ actor league (one opponent at a time), AZ search settings from the run's config, per-seating logs, `probs()`, probe lead edits (legal states, only P's VP moves, R never), `city_up_bytes` = the engine's city, metrics stage and common-threat slopes on synthetic logs, robber (seats and hexes from the observation = the engine's; no bias in a uniform choice), league state round trip, PPO resume after a crash |
 | `ppo_demo.py` | the minimal standalone PPO example |
 
 - **Agent interface:** `actions, values = agent.act(env, idx, obs, mask, seat, rules)` and
@@ -89,12 +92,34 @@ venv's `.pth` files get the macOS hidden flag, and Python skips hidden `.pth` fi
   3. `evaluate.py crossplay` across the algorithms.
   4. Train the most promising one much longer.
 - **Run outputs:** `runs/<name>/` holds `config.json` (constants, seed, fastCatan version,
-  commit, dirty flag, compiler, torch, GPU, host, OMP threads), `metrics.jsonl`,
+  this repo's commit and dirty flag, fastCatan's commit, compiler, torch, GPU, host, OMP threads),
+  `code.diff` (uncommitted changes to tracked files, if any), `metrics.jsonl`,
   `ckpt_<env steps>.pt` (kept), `pool/<id>.pt` (league snapshots, deleted when evicted),
   `resume.pt` and `games/*.jsonl.gz` (every `MONITOR_EVERY` = 3600 s).
 - **Defaults are for multi-day runs** with large nets (1024 × 5; hpsearch only tries 1024–2048 wide,
   3–7 deep). Schedules that must scale with the run are fractions of `--hours` (DQN `EPS_DECAY`).
 - **Viewing games:** `.venv/bin/fastcatan view`.
+
+## Final models
+
+The evaluations to run on them, and the only code changes allowed for them: `EXPERIMENTS.md` (repo root, 2026-12-10;
+it replaces `results/final/PLAN.md`). Status, deviations and results: `results/final/`.
+
+Use these checkpoints for every evaluation after training. They were picked by the thesis rule (§3.4.2): crossplay over
+the checkpoints around the peak, the top 3 vs `ab:1` (4000 games, trades off), and on a tie (overlapping intervals)
+the crossplay rating decides.
+
+- **PPO:** `runs/ppo_big_s1/ckpt_006000000000.pt` (6.0B). Details: `results/ppo_long/final.md`.
+- **DQN:** `runs/dqn_long_s1/ckpt_019000000000.pt` (19.0B, 144.6 h). Not the last checkpoint (20.0B): the K=1 results
+  tied, and 19.0B had the best rating. The user fixed this choice on 2026-12-07. Details: `results/dqn_long/final.md`.
+- **AZ:** `runs/az_long2_s1/ckpt_000400000000.pt` (400M, 40.7 h; the run stopped at a plateau at 700M, 69.8 h).
+  Picked 2026-12-10: the top 3 tied against `ab:1` (0.012-0.013), and 400M had the best rating (+15.2, 500M +12.2).
+  Details: `results/az_long/final.md`. Since 2026-12-10 13:41 `AZAgent.load` sets TOP_K, C_PUCT, C_VISIT and C_SCALE
+  from the run's `config.json` (TOP_K = 8 here), so every script searches as the run trained. Before that every AZ
+  evaluation, the selection included, used alphazero.py's default TOP_K = 16.
+- `az_big_s1` (AZ at 2048 × 3, `results/az_long/big.json`) trains since 2026-12-10 08:13 at the user's request
+  (12 actor processes + the GPU for up to 168 h): AZ matches run alongside it at about half speed. The final
+  evaluations (`EXPERIMENTS.md`) start after it; which AZ model is final is decided then.
 
 ## fastCatan notes (v2.2.3, OBS_VERSION 1)
 
@@ -124,7 +149,27 @@ venv's `.pth` files get the macOS hidden flag, and Python skips hidden `.pth` fi
 ## Requests for fastCatan
 
 - Runtime build info (compiler, flags, commit) for run logs.
-- Batched VP reads (public and true) for shaping and metrics.
+- Batched VP reads (public and true) for metrics.
+- Public card tracking in the observation: per opponent, the resources known from rolls, builds,
+  trades and monopolies, with steals as unknown cards. `determinize` should sample hands consistent
+  with it (today it only keeps hand sizes and per-resource totals). Behind a flag or a new
+  `OBS_VERSION`, so 1089-float checkpoints still load.
+- Viewer bug (`viz/gamelog.py`, `describe`): every TRADE_OPEN step reads "gives nothing for nothing",
+  because it takes the offer from the state before the open, when no draft is visible. It should read
+  `after["trade"]`.
+
+## TODO
+
+- **Memory ablation (later, after the hpsearches).** Today every agent is memoryless: it sees one
+  `write_obs` vector, only the open offer, and opponents' hand sizes but not their cards. Add an
+  on/off `MEMORY` constant (set via `--config`; off = today's 1089 inputs, so old checkpoints
+  load). On = agent-side social memory per relative opponent, from the (actor, action) stream: robbed
+  me, stole from me, declined / accepted my offers, trades done with me and their terms. Decayed per
+  turn, reset each game. Question: do agents that remember who was "mean" retaliate, hold grudges or
+  form alliances, and does that change trading with the leader? Compare on vs off at equal hours,
+  both warm-started from the same checkpoint (new input weights start at zero). Test whether the
+  policy uses the memory by editing those features in `probe.py`. AZ needs a rule change first,
+  because its leaves are evaluated from `write_obs` only.
 
 Compute: no SLURM. Runs are started by hand on a workstation (now an RTX 4070 12 GB, 24 threads,
 ~900 GB free disk), so trainers (`--resume`) and hpsearch (`--search`) survive crashes. Don't edit

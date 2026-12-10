@@ -6,9 +6,14 @@ The tree search is Python on the CPU, so ACTORS self-play processes (one CPU cor
 searches in parallel, each with its own copy of the network on the GPU. One learner process
 trains on the GPU from their finished games and sends new weights every SYNC_EVERY seconds.
 The learner also decides the league: it writes each snapshot to <run>/pool/ and every weights
-message names the pool, so all actors share one pool. Run files and --resume as in ppo.py (the
-replay buffer is not saved). If an actor dies, the learner stops too, so --resume can restart all.
-Set ACTORS to about the number of free CPU cores.
+message names the pool, so all actors share one pool. The pool games go to as few actors as
+possible (selfplay_share: with 12 actors and P_SELFPLAY 0.8, two play only pool games, one 40%,
+the rest pure self-play). Each actor plays its new pool games against one opponent at a time,
+drawn by PFSP every OPPONENT_EVERY seconds, and loads only the opponents still in play
+(ActorLeague); the searches of the learner and its pool opponent in a step run together
+(act_together). Run files and --resume as in ppo.py (the replay buffer is not saved). If
+an actor dies, the learner stops too, so --resume can restart all. Set ACTORS to about the number
+of free CPU cores.
 
 Search, for each decision of the acting seat (SO-ISMCTS: one shared tree):
 - every simulation re-samples the hidden cards from the root seat's view (Env.determinize)
@@ -40,14 +45,16 @@ from common import (ADD, A, RandomAgent, TradeRules, Trunk, log, observe, one_ho
                     save_resume, trade_mask, wins)
 from league import League
 
-ACTORS, NUM_ENVS, STEPS = 4, 64, 16  # self-play processes; games in each; decisions between messages
+ACTORS, NUM_ENVS, STEPS = 12, 64, 16  # self-play processes (12: fastest here); games in each; decisions per message
 N_SIMS, TOP_K, C_PUCT, C_VISIT, C_SCALE = 32, 16, 1.5, 50, 0.1
 LR, BATCH, REPLAY, REPLAY_RATIO = 3e-4, 1024, 2_000_000, 4  # each sample is trained on ~REPLAY_RATIO times
 P_SELFPLAY = 0.8  # share of pure self-play games (the same in every trainer)
 WIDTH, DEPTH = 1024, 5  # hidden units per layer, hidden layers of the shared trunk
 SNAPSHOT_EVERY = 20_000  # finished games (all actors) between league snapshots (the same in every trainer)
+POOL_SIZE = 20  # most frozen past copies in the league pool, random anchor included (the same in every trainer)
 CKPT_EVERY = 100_000_000  # env steps between kept checkpoints (the same in every trainer)
 SYNC_EVERY, LOG_EVERY = 60, 60  # seconds
+OPPONENT_EVERY = 600  # seconds an actor starts all its pool games against one opponent (then a new PFSP draw)
 MONITOR_EVERY, RESUME_EVERY = 3600, 600  # seconds (the same in every trainer)
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -67,6 +74,9 @@ class Net(nn.Module):
         return self.policy(h), torch.tanh(self.value(h))
 
 
+ROLL = [(np.arange(4) - s) % 4 for s in range(4)]  # v[ROLL[s]] == np.roll(v, s)
+
+
 class Node:
     __slots__ = ("logits", "N", "W", "children")
 
@@ -75,13 +85,23 @@ class Node:
 
     def select(self, seat, legal):
         """PUCT among the actions legal in this sampled world."""
-        p = np.exp(self.logits[legal] - self.logits[legal].max())
+        if len(legal) == 1:
+            return legal[0]
+        logits = self.logits[legal]
+        p = np.exp(logits - logits.max())
         p /= p.sum()
-        kids = [self.children.get(a) for a in legal]
-        n = np.array([k.N if k else 0 for k in kids])
         fpu = self.W[seat] / max(self.N, 1)  # unvisited actions start at this node's value
-        q = np.array([k.W[seat] / k.N if k and k.N else fpu for k in kids])
-        return legal[np.argmax(q + C_PUCT * p * np.sqrt(max(n.sum(), 1)) / (1 + n))]
+        n, q, get = [], [], self.children.get
+        for a in legal:
+            k = get(a)
+            if k is not None and k.N:
+                n.append(k.N)
+                q.append(k.W[seat] / k.N)
+            else:
+                n.append(0)
+                q.append(fpu)
+        n = np.array(n)
+        return legal[np.argmax(np.array(q) + C_PUCT * p * np.sqrt(max(n.sum(), 1)) / (1 + n))]
 
 
 class AZAgent:
@@ -106,21 +126,7 @@ class AZAgent:
             logits = logits.masked_fill(~torch.from_numpy(mask).to(device), -1e8)
             return torch.distributions.Categorical(logits=logits).sample().cpu().numpy().astype(np.uint32), \
                 v[:, 0].cpu().numpy()
-        actions, values = np.zeros(len(idx), np.uint32), np.full(len(idx), np.nan, np.float32)
-        targets, searched = np.zeros((len(idx), fc.NUM_ACTIONS), np.float32), np.zeros(len(idx), bool)
-        rows, searches = [], []
-        for r, i in enumerate(idx):
-            legal = np.flatnonzero(mask[r])
-            if len(legal) == 1:  # forced move: no search, no training sample
-                actions[r] = legal[0]
-                continue
-            rows.append(r)
-            searches.append(self.search(env.snapshot(int(i)), int(seat[r]), legal, rules.on[i],
-                                        rules.adds[i], rules.offers[i], rules.turn[i]))
-        for r, (action, target, value) in zip(rows, self.run(searches)):
-            actions[r], targets[r], values[r], searched[r] = action, target, value, True
-        self.last = targets, searched
-        return actions, values
+        return act_together([(self, idx, obs, mask, seat)], env, rules)[0]
 
     def probs(self, env, idx, obs, mask, seat, rules):
         """The search policy (improved Gumbel policy); the network's policy when n_sims = 0."""
@@ -134,18 +140,7 @@ class AZAgent:
 
     def run(self, searches):
         """Drive the search generators together, batching their leaves into one forward pass."""
-        results, pending = [None] * len(searches), {i: next(g) for i, g in enumerate(searches)}
-        while pending:
-            ids = list(pending)
-            with torch.no_grad():
-                logits, v = self.net(torch.from_numpy(np.stack([pending[i] for i in ids])).to(device))
-            for i, lg, vv in zip(ids, logits.cpu().numpy(), v.cpu().numpy()):
-                try:
-                    pending[i] = searches[i].send((lg, vv))
-                except StopIteration as stop:
-                    results[i] = stop.value
-                    del pending[i]
-        return results
+        return drive([(self, s) for s in searches])
 
     def search(self, snapshot, seat, legal, on, adds, offers, turn):
         """Generator: yields leaf observations, receives (logits, values).
@@ -200,7 +195,7 @@ class AZAgent:
             if node.logits is None:  # new leaf: evaluated from the acting seat's own view
                 env.write_obs(seat, self.obs)
                 node.logits, v = yield self.obs.copy()
-                values = np.roll(v, seat)  # relative seats -> absolute seats
+                values = v[ROLL[seat]]  # relative seats -> absolute seats (np.roll(v, seat))
                 break
             if env.turn_count != turn:
                 adds[:], offers[:], turn = 0, 0, env.turn_count
@@ -216,11 +211,142 @@ class AZAgent:
 
     @classmethod
     def load(cls, path, n_sims=None):
-        """n_sims: the budget the checkpoint was trained with, unless given."""
+        """n_sims: the budget the checkpoint was trained with, unless given. The other search settings come from
+        the run's config.json next to the checkpoint (see search_settings)."""
         ckpt = torch.load(path, map_location=device, weights_only=True)
         net = Net(ckpt["width"], ckpt["depth"]).to(device)
         net.load_state_dict(ckpt["net"])
+        search_settings(os.path.join(os.path.dirname(os.fspath(path)), "config.json"))
         return cls(net, n_sims=ckpt.get("n_sims", N_SIMS) if n_sims is None else n_sims)
+
+
+SEARCH = ("TOP_K", "C_PUCT", "C_VISIT", "C_SCALE")  # search settings a checkpoint does not store
+loaded_search = {}  # the ones set from a run's config.json in this process
+
+
+def search_settings(config):
+    """Search with the settings the run trained with: TOP_K, C_PUCT, C_VISIT and C_SCALE from its config.json
+    (runs/<name>/config.json; a checkpoint without one, such as a pool snapshot, keeps the current ones). They
+    are module globals, so every AZ agent of a process shares them: a run with other settings raises. Until
+    2026-12-10 every AZ evaluation searched with the defaults above (TOP_K 16; results/final/DEVIATIONS.md)."""
+    if not os.path.exists(config):
+        return
+    with open(config) as f:
+        run = json.load(f)
+    want = {k: run[k] for k in SEARCH if k in run}
+    if any(loaded_search.get(k, v) != v for k, v in want.items()):
+        raise ValueError(f"{config}: AZ search settings {want} differ from those loaded before {loaded_search}")
+    if want != {k: loaded_search[k] for k in want if k in loaded_search}:
+        print(f"AZ search settings from {config}: {want}", flush=True)
+    loaded_search.update(want)
+    globals().update(want)
+
+
+def drive(jobs):
+    """Run search generators to the end; jobs = [(agent, generator)] -> their results. Each round sends
+    all pending leaves of one agent through its network in one forward pass, so searches of several
+    agents take as many rounds as the longest one, not the sum. The passes of a round are all
+    launched before the first result is read, and each comes back in one copy (fewer GPU waits)."""
+    results, pending = [None] * len(jobs), {k: next(g) for k, (_, g) in enumerate(jobs)}
+    while pending:
+        groups = {}
+        for k in pending:
+            groups.setdefault(jobs[k][0], []).append(k)
+        passes = []
+        with torch.no_grad():
+            for agent, ks in groups.items():
+                logits, v = agent.net(torch.from_numpy(np.stack([pending[k] for k in ks])).to(device))
+                passes.append((ks, torch.cat([logits, v], 1)))
+        for ks, out in passes:
+            out = out.cpu().numpy()
+            for k, lg, vv in zip(ks, out[:, :-4], out[:, -4:]):
+                try:
+                    pending[k] = jobs[k][1].send((lg, vv))
+                except StopIteration as stop:
+                    results[k] = stop.value
+                    del pending[k]
+    return results
+
+
+def act_together(calls, env, rules):
+    """agent.act(env, idx, obs, mask, seat, rules) for several agents on their own rows of one step,
+    calls = [(agent, idx, obs, mask, seat)], each agent at most once; returns [(actions, values)].
+    The searches of all AZ agents run together (drive): one after the other, every pool opponent
+    in a step added N_SIMS rounds of tiny batches to the learner's search (az_long_s1 slowed 2.3x
+    with 3 snapshots in its pool). Together, each distinct agent still adds a forward pass per
+    round (so the pool games go to few actors, see selfplay_share). Each AZ agent's policy targets
+    are left in agent.last."""
+    out, jobs, where = [], [], []
+    for c, (agent, idx, obs, mask, seat) in enumerate(calls):
+        if not isinstance(agent, AZAgent) or agent.n_sims == 0:  # no search, e.g. the random anchor
+            out.append(agent.act(env, idx, obs, mask, seat, rules))
+            continue
+        out.append((np.zeros(len(idx), np.uint32), np.full(len(idx), np.nan, np.float32)))
+        agent.last = np.zeros((len(idx), fc.NUM_ACTIONS), np.float32), np.zeros(len(idx), bool)
+        for r, i in enumerate(idx):
+            legal = np.flatnonzero(mask[r])
+            if len(legal) == 1:  # forced move: no search, no training sample
+                out[c][0][r] = legal[0]
+                continue
+            where.append((c, agent, r))
+            jobs.append((agent, agent.search(env.snapshot(int(i)), int(seat[r]), legal, rules.on[i],
+                                             rules.adds[i], rules.offers[i], rules.turn[i])))
+    for (c, agent, r), (action, target, value) in zip(where, drive(jobs)):
+        out[c][0][r], out[c][1][r] = action, value
+        agent.last[0][r], agent.last[1][r] = target, True
+    return out
+
+
+class ActorLeague(League):
+    """One actor's part of the league. The learner decides the pool (snapshot ids, sent with the
+    weights; the entries here are just ids). The actor starts all its pool games against one
+    opponent, drawn by PFSP every OPPONENT_EVERY seconds (and at once when it leaves the pool), and
+    loads it from <run>/pool/ then; a game keeps its opponent to the end, and an opponent no game
+    uses any more is freed. So a step has few distinct opponents to search with, and only those are
+    on the GPU (League draws one per game and holds every snapshot: 12 actors x a full pool do not
+    fit). Over time the opponents still follow PFSP; its statistics are per actor."""
+
+    def __init__(self, n, p_selfplay, size, seed, folder):
+        self.folder, self.current, self.drawn = folder, None, -np.inf  # current: (entry, snapshot id, agent)
+        self.playing = [None] * n  # per game slot: (snapshot id, agent) of its pool opponent
+        super().__init__(n, p_selfplay, size, seed)
+
+    def assign(self, i):
+        """Draw the lineup of game slot i; a pool game is against the current opponent."""
+        if self.rng.random() < self.p_selfplay:
+            self.opponent[i], self.learner[i], self.playing[i] = -1, True, None
+        else:
+            j, id, agent = self.current or (0, None, self.pool[0])
+            self.opponent[i], self.playing[i] = j, (id, agent)
+            self.learner[i] = np.arange(4) % 2 == self.rng.integers(2)
+
+    def draw(self, now):
+        """Draw and load the next opponent if OPPONENT_EVERY seconds have passed or the current one
+        left the pool. A file already gone (evicted since the last sync) means: draw again next time."""
+        j, id, _ = self.current or (0, None, None)
+        if self.p_selfplay >= 1 or now - self.drawn < OPPONENT_EVERY and self.ids[j] == id:
+            return  # (an actor without pool games loads none)
+        j = int(self.rng.choice(len(self.pool), p=self.pfsp()))
+        try:
+            agent = self.pool[0] if j == 0 else AZAgent.load(self.folder / f"{self.ids[j]}.pt")
+        except FileNotFoundError:
+            return
+        self.current, self.drawn = (j, self.ids[j], agent), now
+
+    def movers(self, learner, seat):
+        """[(agent, rows)] of one step: the learner's rows first, then each pool opponent's."""
+        mine = self.learner_rows(seat)
+        groups = {learner: list(np.flatnonzero(mine))}
+        for i in np.flatnonzero(~mine):
+            groups.setdefault(self.playing[i][1], []).append(i)
+        return [(agent, np.array(rows, np.int64)) for agent, rows in groups.items() if rows]
+
+    def game_over(self, i, winner):
+        """As League.game_over, but a game whose opponent left the pool meanwhile is not counted."""
+        j = self.opponent[i]
+        if j > 0 and self.ids[j] != self.playing[i][0]:
+            self.opponent[i] = -1
+        super().game_over(i, winner)
 
 
 class Replay:
@@ -245,6 +371,15 @@ class Replay:
                 for x in (self.obs, self.mask, self.pi, self.z)]
 
 
+def selfplay_share(rank):
+    """Actor rank's share of pure self-play games. The pool games go to as few actors as possible,
+    so the rest search with one network: a step with a pool opponent needs a second forward pass
+    per simulation round (12 actors, 20% pool games: 5.4 instead of 4.3 ms per round, and as a
+    second GPU client of every round in all actors it slowed az_long2_s1 from about 490M to
+    160-230M simulations per hour). Over all ranks the share is P_SELFPLAY, as before."""
+    return 1 - min(1.0, max(0.0, ACTORS * (1 - P_SELFPLAY) - rank))
+
+
 def actor(rank, seed, trades, config, out, samples, weights, stop):
     """Self-play process: NUM_ENVS games with search; sends every finished game to the learner.
     Each weights message is (network weights, ids of the pool's snapshots in <run>/pool/)."""
@@ -255,18 +390,12 @@ def actor(rank, seed, trades, config, out, samples, weights, stop):
     env = fc.BatchedEnv(NUM_ENVS, seed=seed * 1000 + rank)
     env.reset()
     rules = TradeRules(NUM_ENVS, trades)
-    league = League(NUM_ENVS, P_SELFPLAY, seed=seed * 1000 + rank)
-
-    def load(id):
-        try:
-            return AZAgent.load(out / "pool" / f"{id}.pt")
-        except FileNotFoundError:  # just dropped from the pool: the next message has the new one
-            return None
+    league = ActorLeague(NUM_ENVS, selfplay_share(rank), POOL_SIZE, seed * 1000 + rank, out / "pool")
 
     def sync():
         state, ids = weights.get()
         agent.net.load_state_dict(state)
-        league.sync(ids, load)
+        league.sync(ids, lambda id: id)  # just the ids: an opponent is loaded when drawn
 
     sync()
     pending = [[] for _ in range(NUM_ENVS)]  # samples of unfinished games, per slot
@@ -276,19 +405,21 @@ def actor(rank, seed, trades, config, out, samples, weights, stop):
     while running():
         if not weights.empty():  # newer weights and pool from the learner
             sync()
+        league.draw(time.time())
         sims, games, lengths = agent.sims, [], []
         for _ in range(STEPS):  # the learner searches, pool opponents move in their seats
             obs, mask, seat, status = observe(env, NUM_ENVS)
             rules.apply(mask, seat, status[:, 2])
-            idx = np.flatnonzero(league.learner_rows(seat))
+            calls = [(a, idx, obs[idx], mask[idx], seat[idx]) for a, idx in league.movers(agent, seat)]
             actions = np.zeros(NUM_ENVS, np.uint32)
-            if len(idx):
-                actions[idx], _ = agent.act(env, idx, obs[idx], mask[idx], seat[idx], rules)
+            for (_, idx, *_), (a, _) in zip(calls, act_together(calls, env, rules)):
+                actions[idx] = a
+            if calls and calls[0][0] is agent:  # the learner's searched rows are training samples
+                idx = calls[0][1]
                 for r in np.flatnonzero(agent.last[1]):  # copies: a row view would keep the whole step alive
                     i = idx[r]
                     pending[i].append((obs[i].astype(np.float16), mask[i].copy(), agent.last[0][r].astype(np.float16),
                                        int(seat[i])))
-            league.opponents_act(env, obs, mask, seat, rules, actions)
             env.step_autoreset(actions, done)
             rules.count(actions, seat)
             steps_in_game += 1
@@ -304,7 +435,7 @@ def actor(rank, seed, trades, config, out, samples, weights, stop):
                 lengths.append((int(steps_in_game[i]), int(status[i, 2])))
                 steps_in_game[i] = 0
         msg = dict(games=games, lengths=lengths, env_steps=STEPS * NUM_ENVS, sims=agent.sims - sims,
-                   pool_winrate=float(np.mean(league.winrate)))
+                   pool_winrate=float(np.mean(league.winrate)) if league.p_selfplay < 1 else None)
         while running():
             try:
                 samples.put(msg, timeout=1)
@@ -337,7 +468,7 @@ def train(name, seed=1, hours=None, trades=True, config=None, resume=False):
     agent, rnd = AZAgent(seed=rs), RandomAgent(rs)
     opt = torch.optim.Adam(agent.net.parameters(), lr=LR, weight_decay=1e-4)
     replay = Replay(REPLAY)
-    pool = League(0, P_SELFPLAY, seed=rs)  # which snapshots are in the pool; the actors hold the agents
+    pool = League(0, P_SELFPLAY, size=POOL_SIZE, seed=rs)  # which snapshots are in the pool; the actors hold the agents
     elapsed, env_steps, sim_steps, steps, total_games = 0.0, 0, 0, 0, 0
     snapshots = last_snapshot = 0  # snapshots taken; total_games at the last one
     if state:
@@ -392,7 +523,8 @@ def train(name, seed=1, hours=None, trades=True, config=None, resume=False):
                 env_steps, sim_steps = env_steps + msg["env_steps"], sim_steps + msg["sims"]
                 lengths += msg["lengths"]
                 total_games += len(msg["lengths"])
-                winrates.append(msg["pool_winrate"])
+                if msg["pool_winrate"] is not None:  # actors with pool games only
+                    winrates.append(msg["pool_winrate"])
             if total_games - last_snapshot >= SNAPSHOT_EVERY:  # the actors load it with the next weights
                 snapshots, last_snapshot = snapshots + 1, total_games
                 agent.save(out / "pool" / f"{snapshots}.pt", train_steps=steps, env_steps=env_steps)

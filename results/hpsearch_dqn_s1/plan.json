@@ -1,0 +1,229 @@
+{
+  "algo": "dqn",
+  "search": "s1",
+  "stage": 1,
+  "hours": 1.0,
+  "trials": 16,
+  "configs": [
+    {},
+    {
+      "LR": 8.727093859002815e-05,
+      "N_STEP": 5,
+      "GAMMA": 0.995,
+      "EPS_DECAY": 0.01,
+      "TARGET_EVERY": 500,
+      "BATCH": 256,
+      "TRAIN_EVERY": 1
+    },
+    {
+      "LR": 0.0001589639904074198,
+      "N_STEP": 5,
+      "GAMMA": 0.999,
+      "EPS_DECAY": 0.02,
+      "TARGET_EVERY": 2000,
+      "BATCH": 1024,
+      "TRAIN_EVERY": 4
+    },
+    {
+      "LR": 6.353309749933134e-05,
+      "N_STEP": 5,
+      "GAMMA": 0.999,
+      "EPS_DECAY": 0.01,
+      "TARGET_EVERY": 5000,
+      "BATCH": 1024,
+      "TRAIN_EVERY": 1
+    },
+    {
+      "LR": 0.00018470986072102743,
+      "N_STEP": 5,
+      "GAMMA": 0.995,
+      "EPS_DECAY": 0.05,
+      "TARGET_EVERY": 5000,
+      "BATCH": 1024,
+      "TRAIN_EVERY": 1
+    },
+    {
+      "LR": 0.0001883735545381983,
+      "N_STEP": 3,
+      "GAMMA": 0.999,
+      "EPS_DECAY": 0.01,
+      "TARGET_EVERY": 500,
+      "BATCH": 512,
+      "TRAIN_EVERY": 2
+    },
+    {
+      "LR": 1.1011122346235851e-05,
+      "N_STEP": 3,
+      "GAMMA": 0.995,
+      "EPS_DECAY": 0.01,
+      "TARGET_EVERY": 5000,
+      "BATCH": 512,
+      "TRAIN_EVERY": 2
+    },
+    {
+      "LR": 8.109581224658467e-05,
+      "N_STEP": 10,
+      "GAMMA": 0.995,
+      "EPS_DECAY": 0.02,
+      "TARGET_EVERY": 5000,
+      "BATCH": 1024,
+      "TRAIN_EVERY": 4
+    },
+    {
+      "LR": 0.00010295054174033039,
+      "N_STEP": 10,
+      "GAMMA": 0.999,
+      "EPS_DECAY": 0.05,
+      "TARGET_EVERY": 5000,
+      "BATCH": 1024,
+      "TRAIN_EVERY": 2
+    },
+    {
+      "LR": 1.583266121904444e-05,
+      "N_STEP": 5,
+      "GAMMA": 0.999,
+      "EPS_DECAY": 0.05,
+      "TARGET_EVERY": 2000,
+      "BATCH": 512,
+      "TRAIN_EVERY": 1
+    },
+    {
+      "LR": 5.219606157939577e-05,
+      "N_STEP": 10,
+      "GAMMA": 0.999,
+      "EPS_DECAY": 0.01,
+      "TARGET_EVERY": 5000,
+      "BATCH": 512,
+      "TRAIN_EVERY": 2
+    },
+    {
+      "LR": 6.985843637152479e-05,
+      "N_STEP": 3,
+      "GAMMA": 0.995,
+      "EPS_DECAY": 0.05,
+      "TARGET_EVERY": 2000,
+      "BATCH": 512,
+      "TRAIN_EVERY": 2
+    },
+    {
+      "LR": 3.788512717319671e-05,
+      "N_STEP": 3,
+      "GAMMA": 0.999,
+      "EPS_DECAY": 0.01,
+      "TARGET_EVERY": 500,
+      "BATCH": 1024,
+      "TRAIN_EVERY": 2
+    },
+    {
+      "LR": 1.3307634054323702e-05,
+      "N_STEP": 5,
+      "GAMMA": 0.999,
+      "EPS_DECAY": 0.02,
+      "TARGET_EVERY": 5000,
+      "BATCH": 256,
+      "TRAIN_EVERY": 1
+    },
+    {
+      "LR": 0.00019709403776332435,
+      "N_STEP": 3,
+      "GAMMA": 0.995,
+      "EPS_DECAY": 0.05,
+      "TARGET_EVERY": 2000,
+      "BATCH": 512,
+      "TRAIN_EVERY": 1
+    },
+    {
+      "LR": 4.626002363413369e-05,
+      "N_STEP": 10,
+      "GAMMA": 0.999,
+      "EPS_DECAY": 0.05,
+      "TARGET_EVERY": 500,
+      "BATCH": 1024,
+      "TRAIN_EVERY": 1
+    }
+  ],
+  "space": {
+    "LR": [
+      "log",
+      1e-05,
+      0.0003
+    ],
+    "N_STEP": [
+      3,
+      5,
+      10
+    ],
+    "GAMMA": [
+      0.995,
+      0.999
+    ],
+    "EPS_DECAY": [
+      0.01,
+      0.02,
+      0.05
+    ],
+    "TARGET_EVERY": [
+      500,
+      2000,
+      5000
+    ],
+    "BATCH": [
+      256,
+      512,
+      1024
+    ],
+    "TRAIN_EVERY": [
+      1,
+      2,
+      4
+    ]
+  },
+  "defaults": {
+    "NUM_ENVS": 512,
+    "N_STEP": 5,
+    "GAMMA": 0.999,
+    "LR": 3e-05,
+    "BATCH": 512,
+    "REPLAY": 1000000,
+    "LEARN_START": 100000,
+    "TRAIN_EVERY": 2,
+    "TARGET_EVERY": 2000,
+    "EPS_END": 0.05,
+    "EPS_DECAY": 0.02,
+    "P_SELFPLAY": 0.8,
+    "WIDTH": 1024,
+    "DEPTH": 5,
+    "SNAPSHOT_EVERY": 20000,
+    "POOL_EPS": 0.02,
+    "LOG_EVERY": 500,
+    "CKPT_EVERY": 100000000,
+    "MONITOR_EVERY": 3600,
+    "RESUME_EVERY": 600
+  },
+  "rank_by": "vs_ref",
+  "evals": {
+    "vs_ref": "the reference (trial 00), trades on",
+    "vs_ab1": "Alpha-Beta K=1, player trades off",
+    "vs_random": "random, trades on"
+  },
+  "eval_games": 400,
+  "selfplay_games": 200,
+  "eval_seed": 7000,
+  "trial_seed": 1,
+  "draw_seed": 0,
+  "created": "2026-11-06 14:28",
+  "code": {
+    "commit": "f3318007e5fc1412befcdb183cf2b5ebb30ffbd6",
+    "dirty": true
+  },
+  "versions": {
+    "fastcatan": "2.2.3",
+    "torch": "2.5.1+cu124",
+    "python": "3.12.4"
+  },
+  "machine": {
+    "host": "macintosh",
+    "cpus": 24,
+    "gpu": "NVIDIA GeForce RTX 4070"
+  }
+}

@@ -1,0 +1,124 @@
+2026-11-21 22:39:41 results/benefit/logs/hp_ppo_s2_01_s626786304_2v2_Aon_10000.fcev
+A per-seat win rate 0.278 [0.274, 0.283] (chance 0.250, 2v2) | A 5569 B 4431 truncated 0 of 10000 games
+2026-11-21 22:40:39 results/benefit/logs/hp_dqn_s2_03_s439744512_2v2_Aon_10000.fcev
+A per-seat win rate 0.252 [0.248, 0.257] (chance 0.250, 2v2) | A 5048 B 4952 truncated 0 of 10000 games
+2026-11-21 22:41:35 results/benefit/logs/random_2v2_Aon_10000.fcev
+A per-seat win rate 0.252 [0.247, 0.257] (chance 0.250, 2v2) | A 5034 B 4966 truncated 0 of 10000 games
+2026-11-21 22:44:12 results/benefit/logs/hp_ppo_s2_01_s626786304_1v3_Aoff_10000.fcev
+A per-seat win rate 0.187 [0.179, 0.195] (chance 0.250, 1v3) | A 1870 B 8130 truncated 0 of 10000 games
+2026-11-21 22:45:51 results/benefit/logs/hp_dqn_s2_03_s439744512_1v3_Aoff_10000.fcev
+A per-seat win rate 0.249 [0.241, 0.258] (chance 0.250, 1v3) | A 2492 B 7508 truncated 0 of 10000 games
+2026-11-21 22:47:06 results/benefit/logs/random_1v3_Aoff_10000.fcev
+A per-seat win rate 0.232 [0.224, 0.240] (chance 0.250, 1v3) | A 2319 B 7681 truncated 0 of 10000 games
+2026-11-21 22:49:15 results/benefit/logs/hp_ppo_s1_00_s207355904_2v2_Aon_2000.fcev
+A per-seat win rate 0.282 [0.271, 0.293] (chance 0.250, 2v2) | A 1128 B 872 truncated 0 of 2000 games
+2026-11-21 22:50:17 results/benefit/logs/hp_ppo_s1_01_s308084736_2v2_Aon_2000.fcev
+A per-seat win rate 0.252 [0.241, 0.263] (chance 0.250, 2v2) | A 1009 B 991 truncated 0 of 2000 games
+2026-11-21 22:52:33 results/benefit/logs/hp_ppo_s1_02_s207355904_2v2_Aon_2000.fcev
+A per-seat win rate 0.280 [0.269, 0.291] (chance 0.250, 2v2) | A 1121 B 879 truncated 0 of 2000 games
+2026-11-21 22:53:42 results/benefit/logs/hp_ppo_s1_03_s114950144_2v2_Aon_2000.fcev
+A per-seat win rate 0.298 [0.288, 0.309] (chance 0.250, 2v2) | A 1194 B 806 truncated 0 of 2000 games
+2026-11-21 22:54:34 results/benefit/logs/hp_ppo_s1_04_s348651520_2v2_Aon_2000.fcev
+A per-seat win rate 0.255 [0.244, 0.266] (chance 0.250, 2v2) | A 1019 B 981 truncated 0 of 2000 games
+2026-11-21 22:57:26 results/benefit/logs/hp_ppo_s1_05_s305725440_2v2_Aon_2000.fcev
+A per-seat win rate 0.244 [0.233, 0.255] (chance 0.250, 2v2) | A 977 B 1023 truncated 0 of 2000 games
+2026-11-21 22:58:32 results/benefit/logs/hp_ppo_s1_06_s215744512_2v2_Aon_2000.fcev
+A per-seat win rate 0.263 [0.252, 0.274] (chance 0.250, 2v2) | A 1053 B 947 truncated 0 of 2000 games
+2026-11-21 22:59:10 results/benefit/logs/hp_ppo_s1_07_s117702656_2v2_Aon_2000.fcev
+A per-seat win rate 0.292 [0.282, 0.303] (chance 0.250, 2v2) | A 1170 B 830 truncated 0 of 2000 games
+2026-11-21 22:59:47 results/benefit/logs/hp_ppo_s1_08_s192282624_2v2_Aon_2000.fcev
+A per-seat win rate 0.256 [0.245, 0.266] (chance 0.250, 2v2) | A 1022 B 978 truncated 0 of 2000 games
+2026-11-21 23:00:38 results/benefit/logs/hp_ppo_s1_09_s215744512_2v2_Aon_2000.fcev
+A per-seat win rate 0.267 [0.256, 0.278] (chance 0.250, 2v2) | A 1067 B 933 truncated 0 of 2000 games
+2026-11-21 23:01:17 results/benefit/logs/hp_ppo_s1_10_s114556928_2v2_Aon_2000.fcev
+A per-seat win rate 0.287 [0.277, 0.298] (chance 0.250, 2v2) | A 1150 B 850 truncated 0 of 2000 games
+2026-11-21 23:02:02 results/benefit/logs/hp_ppo_s1_11_s346554368_2v2_Aon_2000.fcev
+A per-seat win rate 0.251 [0.240, 0.262] (chance 0.250, 2v2) | A 1005 B 995 truncated 0 of 2000 games
+2026-11-21 23:02:58 results/benefit/logs/hp_ppo_s1_12_s305659904_2v2_Aon_2000.fcev
+A per-seat win rate 0.249 [0.239, 0.260] (chance 0.250, 2v2) | A 998 B 1002 truncated 0 of 2000 games
+2026-11-21 23:04:11 results/benefit/logs/hp_ppo_s1_13_s115081216_2v2_Aon_2000.fcev
+A per-seat win rate 0.302 [0.291, 0.312] (chance 0.250, 2v2) | A 1207 B 793 truncated 0 of 2000 games
+2026-11-21 23:05:10 results/benefit/logs/hp_ppo_s1_14_s110493696_2v2_Aon_2000.fcev
+A per-seat win rate 0.272 [0.261, 0.283] (chance 0.250, 2v2) | A 1087 B 913 truncated 0 of 2000 games
+2026-11-21 23:06:14 results/benefit/logs/hp_ppo_s1_15_s373293056_2v2_Aon_2000.fcev
+A per-seat win rate 0.256 [0.245, 0.267] (chance 0.250, 2v2) | A 1024 B 976 truncated 0 of 2000 games
+2026-11-21 23:07:39 results/benefit/logs/hp_ppo_s2_00_s421003264_2v2_Aon_2000.fcev
+A per-seat win rate 0.281 [0.271, 0.292] (chance 0.250, 2v2) | A 1126 B 874 truncated 0 of 2000 games
+2026-11-21 23:08:27 results/benefit/logs/hp_ppo_s2_01_s626786304_2v2_Aon_2000.fcev
+A per-seat win rate 0.266 [0.255, 0.277] (chance 0.250, 2v2) | A 1063 B 937 truncated 0 of 2000 games
+2026-11-21 23:09:13 results/benefit/logs/hp_ppo_s2_02_s316407808_2v2_Aon_2000.fcev
+A per-seat win rate 0.263 [0.252, 0.274] (chance 0.250, 2v2) | A 1052 B 948 truncated 0 of 2000 games
+2026-11-21 23:09:59 results/benefit/logs/hp_ppo_s2_03_s274202624_2v2_Aon_2000.fcev
+A per-seat win rate 0.278 [0.267, 0.289] (chance 0.250, 2v2) | A 1111 B 889 truncated 0 of 2000 games
+2026-11-21 23:10:56 results/benefit/logs/hp_ppo_s2_04_s159383552_2v2_Aon_2000.fcev
+A per-seat win rate 0.273 [0.262, 0.284] (chance 0.250, 2v2) | A 1093 B 907 truncated 0 of 2000 games
+2026-11-21 23:12:03 results/benefit/logs/hp_ppo_s2_05_s112197632_2v2_Aon_2000.fcev
+A per-seat win rate 0.269 [0.258, 0.280] (chance 0.250, 2v2) | A 1076 B 924 truncated 0 of 2000 games
+2026-11-21 23:13:10 results/benefit/logs/hp_dqn_s1_00_s258033664_2v2_Aon_2000.fcev
+A per-seat win rate 0.253 [0.242, 0.264] (chance 0.250, 2v2) | A 1012 B 988 truncated 0 of 2000 games
+2026-11-21 23:13:42 results/benefit/logs/hp_dqn_s1_01_s239751168_2v2_Aon_2000.fcev
+A per-seat win rate 0.244 [0.233, 0.255] (chance 0.250, 2v2) | A 975 B 1025 truncated 0 of 2000 games
+2026-11-21 23:14:24 results/benefit/logs/hp_dqn_s1_02_s272992256_2v2_Aon_2000.fcev
+A per-seat win rate 0.241 [0.231, 0.252] (chance 0.250, 2v2) | A 966 B 1034 truncated 0 of 2000 games
+2026-11-21 23:14:46 results/benefit/logs/hp_dqn_s1_03_s146650624_2v2_Aon_2000.fcev
+A per-seat win rate 0.255 [0.244, 0.266] (chance 0.250, 2v2) | A 1020 B 980 truncated 0 of 2000 games
+2026-11-21 23:15:17 results/benefit/logs/hp_dqn_s1_04_s147072000_2v2_Aon_2000.fcev
+A per-seat win rate 0.238 [0.228, 0.249] (chance 0.250, 2v2) | A 954 B 1046 truncated 0 of 2000 games
+2026-11-21 23:15:45 results/benefit/logs/hp_dqn_s1_05_s257667584_2v2_Aon_2000.fcev
+A per-seat win rate 0.242 [0.231, 0.253] (chance 0.250, 2v2) | A 969 B 1031 truncated 0 of 2000 games
+2026-11-21 23:16:09 results/benefit/logs/hp_dqn_s1_06_s266042880_2v2_Aon_2000.fcev
+A per-seat win rate 0.237 [0.226, 0.248] (chance 0.250, 2v2) | A 947 B 1053 truncated 0 of 2000 games
+2026-11-21 23:16:52 results/benefit/logs/hp_dqn_s1_07_s272087040_2v2_Aon_2000.fcev
+A per-seat win rate 0.243 [0.232, 0.254] (chance 0.250, 2v2) | A 972 B 1028 truncated 0 of 2000 games
+2026-11-21 23:17:36 results/benefit/logs/hp_dqn_s1_08_s212025344_2v2_Aon_2000.fcev
+A per-seat win rate 0.249 [0.238, 0.260] (chance 0.250, 2v2) | A 995 B 1005 truncated 0 of 2000 games
+2026-11-21 23:18:19 results/benefit/logs/hp_dqn_s1_09_s198272512_2v2_Aon_2000.fcev
+A per-seat win rate 0.246 [0.235, 0.257] (chance 0.250, 2v2) | A 983 B 1017 truncated 0 of 2000 games
+2026-11-21 23:18:54 results/benefit/logs/hp_dqn_s1_10_s259458560_2v2_Aon_2000.fcev
+A per-seat win rate 0.249 [0.238, 0.260] (chance 0.250, 2v2) | A 995 B 1005 truncated 0 of 2000 games
+2026-11-21 23:19:36 results/benefit/logs/hp_dqn_s1_11_s261201920_2v2_Aon_2000.fcev
+A per-seat win rate 0.253 [0.242, 0.264] (chance 0.250, 2v2) | A 1012 B 988 truncated 0 of 2000 games
+2026-11-21 23:20:15 results/benefit/logs/hp_dqn_s1_12_s209503744_2v2_Aon_2000.fcev
+A per-seat win rate 0.251 [0.240, 0.262] (chance 0.250, 2v2) | A 1005 B 995 truncated 0 of 2000 games
+2026-11-21 23:20:51 results/benefit/logs/hp_dqn_s1_13_s244664320_2v2_Aon_2000.fcev
+A per-seat win rate 0.253 [0.242, 0.264] (chance 0.250, 2v2) | A 1012 B 988 truncated 0 of 2000 games
+2026-11-21 23:22:04 results/benefit/logs/hp_dqn_s1_14_s197996032_2v2_Aon_2000.fcev
+A per-seat win rate 0.245 [0.235, 0.256] (chance 0.250, 2v2) | A 982 B 1018 truncated 0 of 2000 games
+2026-11-21 23:22:53 results/benefit/logs/hp_dqn_s1_15_s146274304_2v2_Aon_2000.fcev
+A per-seat win rate 0.252 [0.241, 0.263] (chance 0.250, 2v2) | A 1009 B 991 truncated 0 of 2000 games
+2026-11-21 23:24:03 results/benefit/logs/hp_dqn_s2_00_s472551936_2v2_Aon_2000.fcev
+A per-seat win rate 0.254 [0.243, 0.265] (chance 0.250, 2v2) | A 1016 B 984 truncated 0 of 2000 games
+2026-11-21 23:24:44 results/benefit/logs/hp_dqn_s2_01_s520771584_2v2_Aon_2000.fcev
+A per-seat win rate 0.253 [0.242, 0.264] (chance 0.250, 2v2) | A 1011 B 989 truncated 0 of 2000 games
+2026-11-21 23:25:19 results/benefit/logs/hp_dqn_s2_02_s441761792_2v2_Aon_2000.fcev
+A per-seat win rate 0.265 [0.254, 0.275] (chance 0.250, 2v2) | A 1058 B 942 truncated 0 of 2000 games
+2026-11-21 23:26:03 results/benefit/logs/hp_dqn_s2_03_s439744512_2v2_Aon_2000.fcev
+A per-seat win rate 0.257 [0.246, 0.267] (chance 0.250, 2v2) | A 1026 B 974 truncated 0 of 2000 games
+2026-11-21 23:26:35 results/benefit/logs/hp_dqn_s2_04_s355212288_2v2_Aon_2000.fcev
+A per-seat win rate 0.250 [0.239, 0.261] (chance 0.250, 2v2) | A 1000 B 1000 truncated 0 of 2000 games
+2026-11-21 23:27:13 results/benefit/logs/hp_dqn_s2_05_s309481472_2v2_Aon_2000.fcev
+A per-seat win rate 0.253 [0.242, 0.264] (chance 0.250, 2v2) | A 1011 B 989 truncated 0 of 2000 games
+2026-11-21 23:28:01 results/benefit/logs/hp_dqn_s2_03_s0_2v2_Aon_4000.fcev
+A per-seat win rate 0.150 [0.143, 0.157] (chance 0.250, 2v2) | A 1198 B 1249 truncated 1553 of 4000 games
+2026-11-21 23:34:43 results/benefit/logs/hp_dqn_s2_03_s100000000_2v2_Aon_4000.fcev
+A per-seat win rate 0.245 [0.237, 0.253] (chance 0.250, 2v2) | A 1961 B 2039 truncated 0 of 4000 games
+2026-11-21 23:38:16 results/benefit/logs/hp_dqn_s2_03_s200000000_2v2_Aon_4000.fcev
+A per-seat win rate 0.248 [0.240, 0.255] (chance 0.250, 2v2) | A 1981 B 2019 truncated 0 of 4000 games
+2026-11-21 23:39:10 results/benefit/logs/hp_dqn_s2_03_s300000000_2v2_Aon_4000.fcev
+A per-seat win rate 0.252 [0.244, 0.259] (chance 0.250, 2v2) | A 2014 B 1986 truncated 0 of 4000 games
+2026-11-21 23:40:08 results/benefit/logs/hp_dqn_s2_03_s400000000_2v2_Aon_4000.fcev
+A per-seat win rate 0.253 [0.245, 0.260] (chance 0.250, 2v2) | A 2022 B 1978 truncated 0 of 4000 games
+2026-11-21 23:40:58 results/benefit/logs/hp_ppo_s2_01_s0_2v2_Aon_4000.fcev
+A per-seat win rate 0.257 [0.250, 0.265] (chance 0.250, 2v2) | A 2059 B 1941 truncated 0 of 4000 games
+2026-11-21 23:43:33 results/benefit/logs/hp_ppo_s2_01_s100000000_2v2_Aon_4000.fcev
+A per-seat win rate 0.291 [0.283, 0.299] (chance 0.250, 2v2) | A 2329 B 1671 truncated 0 of 4000 games
+2026-11-21 23:44:53 results/benefit/logs/hp_ppo_s2_01_s200000000_2v2_Aon_4000.fcev
+A per-seat win rate 0.279 [0.271, 0.286] (chance 0.250, 2v2) | A 2230 B 1770 truncated 0 of 4000 games
+2026-11-21 23:46:01 results/benefit/logs/hp_ppo_s2_01_s300000000_2v2_Aon_4000.fcev
+A per-seat win rate 0.278 [0.271, 0.286] (chance 0.250, 2v2) | A 2227 B 1773 truncated 0 of 4000 games
+2026-11-21 23:47:03 results/benefit/logs/hp_ppo_s2_01_s400000000_2v2_Aon_4000.fcev
+A per-seat win rate 0.275 [0.267, 0.282] (chance 0.250, 2v2) | A 2197 B 1803 truncated 0 of 4000 games
+2026-11-21 23:48:16 results/benefit/logs/hp_ppo_s2_01_s500000000_2v2_Aon_4000.fcev
+A per-seat win rate 0.280 [0.272, 0.288] (chance 0.250, 2v2) | A 2239 B 1761 truncated 0 of 4000 games
+2026-11-21 23:49:17 results/benefit/logs/hp_ppo_s2_01_s600000000_2v2_Aon_4000.fcev
+A per-seat win rate 0.275 [0.268, 0.283] (chance 0.250, 2v2) | A 2203 B 1797 truncated 0 of 4000 games

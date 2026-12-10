@@ -31,6 +31,7 @@ EPS_END, EPS_DECAY = 0.05, 0.02  # epsilon falls linearly to EPS_END over the fi
 P_SELFPLAY = 0.8  # share of pure self-play games (the same in every trainer)
 WIDTH, DEPTH = 1024, 5  # hidden units per layer, hidden layers
 SNAPSHOT_EVERY = 20_000  # finished games between league snapshots (the same in every trainer)
+POOL_SIZE = 20  # most frozen past copies in the league pool, random anchor included (the same in every trainer)
 POOL_EPS = 0.02  # epsilon of the league's frozen copies
 LOG_EVERY = 500  # in batched steps
 CKPT_EVERY = 100_000_000  # env steps between kept checkpoints (the same in every trainer)
@@ -132,7 +133,7 @@ def train(name, seed=1, hours=None, trades=True, config=None, resume=False):
     env = fc.BatchedEnv(NUM_ENVS, seed=rs)
     env.reset()
     rules = TradeRules(NUM_ENVS, trades)
-    league = League(NUM_ENVS, P_SELFPLAY, seed=rs)
+    league = League(NUM_ENVS, P_SELFPLAY, size=POOL_SIZE, seed=rs)
     replay = Replay(REPLAY)
     history = [[[] for _ in range(4)] for _ in range(NUM_ENVS)]  # the last N_STEP (obs, action) per seat
     done, no_mask = np.zeros(NUM_ENVS, np.uint8), np.ones(fc.NUM_ACTIONS, bool)

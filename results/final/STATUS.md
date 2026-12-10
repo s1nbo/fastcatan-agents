@@ -1,0 +1,71 @@
+# Status of the final evaluations
+
+Spec: `EXPERIMENTS.md` (repo root, 2026-12-10). It replaces `PLAN.md`. Deviations: `DEVIATIONS.md` (this folder).
+
+## Code changes
+
+| Change | Status |
+| --- | --- |
+| C1 `metrics.py`: `gap_p`, `gap_o`, `stage`; `split_slope_*`, `stage_slope` (H5), `*_per_turn_by_stage`; H5 in `--verdicts`, `--control` removed; B3 and B_AB descriptive | done 2026-12-10, test `test_metrics_stage_and_common_threat_slopes` |
+| C2 `probe.py`: army swap never touches R; `stage`, `by_stage`; third-player probe (`city_up_bytes`, `third_*`) | done 2026-12-10, tests `test_probe_lead_edits_...` (updated) and `test_probe_city_up_bytes_is_the_engine_city` |
+| C3 `robber.py` | done 2026-12-10 (user: "do the p2 code now as well"), test `test_robber_reads_the_observation_and_finds_no_bias_in_a_uniform_choice`; `--workers` added for AZ (section 4: AZ commands add `--workers 12`) |
+| C4 `CLAUDE.md` | done (the az_long2_s1 pick entered by the selection's session; the final AZ model after az_big_s1) |
+| AZ search settings: `AZAgent.load` (alphazero.py) sets TOP_K, C_PUCT, C_VISIT, C_SCALE from the checkpoint's run `config.json`, so `evaluate.py`, `probe.py`, `counterfactual.py` and `robber.py` all search with TOP_K 8 | done 2026-12-10 13:41 (user asked to do it now), test `test_az_checkpoints_search_with_their_runs_settings` |
+
+`pytest -q test_core.py` on 2026-12-10 04:10: 17 of 18 pass. `test_ppo_resume_after_a_crash` failed on
+`state["snapshots"] > 0`: no game finished in its 0.006 h budget while the AZ selection held ~20 cores
+(`total_games 0`). Rerun when the machine is idle; it must pass on the commit that produces the results.
+
+## Runs
+
+`$PPO` = `runs/ppo_big_s1/ckpt_006000000000.pt`, `$DQN` = `runs/dqn_long_s1/ckpt_019000000000.pt`, `$AZ` = pending.
+
+| Run | PPO | DQN | AZ |
+| --- | --- | --- | --- |
+| `random` (1v3, 2,400) | to run | to run | after az_big_s1 and the AZ pick |
+| `ab` (2v2, 1,000, K = 8, `--workers 10`) | **reuse** eval.jsonl 2026-11-30 16:25: 0.1455 | **reuse** eval.jsonl 2026-12-07 15:51: 0.313 | rerun after the AZ pick (the selection's own `ab` row searches with TOP_K 16) |
+| `b2` (10,000 [2,400]) + random control | to run | to run | after az_big_s1 and the AZ pick |
+| `b3` (10,000 [2,400]) + random control | to run | to run | after az_big_s1 and the AZ pick |
+| `logs` (10,000 [2,400]) + `metrics.py` | to run | to run | after az_big_s1 and the AZ pick |
+| `rollouts` (200 trades x 2 x 200) | to run | to run | after az_big_s1 and the AZ pick |
+| `probe` (1,000 states) | to run | to run | after az_big_s1 and the AZ pick |
+| `verdicts` | after the above | | |
+| `crossplay` (P1, 2,400 per pair) | PPO-DQN | | PPO-AZ, DQN-AZ |
+| `b-ab` (P1, 2,000 per condition) | to run | to run | after az_big_s1 and the AZ pick |
+| `b2-training` (P2; per checkpoint: PPO, DQN 4,000; AZ 1,000, `--workers 10`, DEVIATIONS 4) | | | |
+| `robber` (P2, 10,000 [2,400]) | | | |
+
+Thesis Table 4.2 (user, 2026-12-10): it said 2,400 games for the event logs and the robber moves of PPO and DQN.
+The runs keep EXPERIMENTS.md's 10,000, and the user changes those two cells to 10,000. AZ stays at 2,400.
+
+Random controls: `evaluate.py vs random random --trades-a on --trades-b off --games 10000` and
+`evaluate.py vs random random --seats 1v3 --trades-a off --trades-b on --games 10000`.
+
+## AZ selection (done 2026-12-10 08:13)
+
+`az_long2_s1` pick: `runs/az_long2_s1/ckpt_000400000000.pt` (`results/az_long/final.md`, not `results/az_long2/final.md`
+as section 1 says). Searched with TOP_K 16 throughout; its `ab` (K = 8) row, 0.011 [0.008, 0.017], is not the `ab` run.
+
+## How the runs are started
+
+**2026-12-10, user: one more AZ try first ("we are doing one more try with az with a different network
+architecture. after that we can run our experiments").** `results/az_long/start_big.sh` waits for the selection
+(`results/az_long/select.sh`) to exit, then trains `az_big_s1` (2048 x 3, otherwise az_long2_s1's settings,
+`results/az_long/big.json`) with `results/ppo_long/run.sh` (stop rule, at most 168 h). No run of this file starts
+before that training ends. The AZ final model is then picked (az_long2_s1 or az_big_s1: user decision).
+
+1. The selection of az_long2_s1 runs to its end unchanged (its last match, the pick against `ab` K = 8 with
+   TOP_K 16, is not used as the `ab` run; DEVIATIONS 1).
+2. The TOP_K fix is in (`AZAgent.load`, 2026-12-10 13:41, while az_big_s1 trained). `pytest -q test_core.py`: 20 passed.
+3. `results/final/run_ppo_dqn.sh`: every PPO and DQN run of section 4 plus the random controls, P0 first, then
+   P1 (`crossplay` PPO-DQN, `b-ab`), 8 jobs at once. It records the code it ran on (`runlogs/commit.txt` = HEAD,
+   `runlogs/code.diff` = uncommitted changes) and one console log per job (`runlogs/<job>.log`).
+4. P2 `b2-training`: `results/final/run_b2_training.sh` (PPO 17 and DQN 43 checkpoints, 4,000 games each; with
+   `AZRUN=<final AZ run>` every kept AZ checkpoint, 1,000 games, `--workers 10`; refuses AZ without the TOP_K fix).
+   `robber`: `robber.py $X --games 10000` (AZ: `--games 2400 --workers 12`).
+5. AZ: a two-minute pilot of each run, the estimates below, then the runs with `--workers 12` (10 where 12 does
+   not divide), the bracketed game counts.
+
+## AZ pilots (section 5: two minutes of each AZ run, estimated duration)
+
+(none yet)

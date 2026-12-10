@@ -19,6 +19,8 @@ Protocol (the same for ppo, dqn and az):
   as a per-seat win rate with a Wilson 95% interval (chance 0.25; truncated games count for
   nobody). Then SELFPLAY_GAMES games against itself with trade logs give its trading: offers,
   trades and acceptance per game, acceptance by the proposer's lead and the lead slope (metrics.py).
+  AZ searches every move in Python, so its matches are split over EVAL_WORKERS processes, process k
+  on the boards of EVAL_SEED + 100k: the same boards for every AZ trial, not those of PPO and DQN.
 - Ranking: by RANK_BY (vs_ref), then vs_ab1, then vs_random. Between agents this close, head to
   head has the most statistical power; after short trials Alpha-Beta beats nearly every agent and
   every agent beats random, so those two separate little. The winner's settings go to
@@ -34,7 +36,8 @@ Files, all under results/hpsearch_<algo>_<search>/ (the data for the write-up):
 - figures/      ranking, sensitivity (stage 1) or sizes and speed (stage 2), learning curves,
                 trading; each as .pdf (LaTeX) and .png.
 Each trial's run is runs/hp_<algo>_<search>_NN/: config.json, metrics.jsonl (the learning curve),
-ckpt_*.pt and the self-play trade logs selfplay.A02.fcev / .A13.fcev. Its pool/ and resume.pt are
+ckpt_*.pt and the self-play trade logs selfplay.A02.fcev / .A13.fcev (AZ: selfplay.wNN.A02.fcev,
+one pair per process). Its pool/ and resume.pt are
 deleted after the evaluation to save disk.
 
 A search is resumable: after a crash, rerun the same command (same --search). Finished trials are
@@ -81,6 +84,7 @@ EVAL_GAMES, SELFPLAY_GAMES, EVAL_SEED, TRIAL_SEED = 400, 200, 7_000, 1
 RANK_BY = "vs_ref"  # the ranking score: "vs_ref" or "vs_ab1"
 EVALS = {"vs_ref": "the reference (trial 00), trades on", "vs_ab1": "Alpha-Beta K=1, player trades off",
          "vs_random": "random, trades on"}
+EVAL_WORKERS = dict(ppo=1, dqn=1, az=10)  # processes per match: AZ searches in Python, ~2 h per trial in one
 
 
 def draw(space, rng):
@@ -116,11 +120,21 @@ def make_plan(algo, search, stage, trials, hours, seed, out):
     return dict(algo=algo, search=search, stage=stage, hours=hours, trials=len(configs), configs=configs,
                 space=SIZES if stage == 2 else SPACE[algo], defaults=defaults, rank_by=RANK_BY, evals=EVALS,
                 eval_games=EVAL_GAMES, selfplay_games=SELFPLAY_GAMES, eval_seed=EVAL_SEED, trial_seed=TRIAL_SEED,
-                draw_seed=seed, created=time.strftime("%Y-%m-%d %H:%M"),
+                eval_workers=EVAL_WORKERS[algo], draw_seed=seed, created=time.strftime("%Y-%m-%d %H:%M"),
                 code=dict(commit=git("rev-parse", "HEAD").strip(), dirty=dirty),
                 versions=dict(fastcatan=fc.__version__, torch=torch.__version__, python=platform.python_version()),
                 machine=dict(host=platform.node(), cpus=os.cpu_count(),
                              gpu=torch.cuda.get_device_name() if torch.cuda.is_available() else None))
+
+
+def match_part(spec_a, spec_b, games, seed, trades, events, labels):
+    """One process's share of a split match: loads both agents itself and plays on the boards of `seed`."""
+    import torch
+
+    torch.manual_seed(seed)
+    a = load(spec_a, seed=seed)
+    b = a if spec_b == spec_a else load(spec_b, seed=seed + 1)
+    return match(a, b, games, seed, trades, trades, events=events, labels=labels)
 
 
 def trial(algo, search, i, config, hours):
@@ -139,26 +153,47 @@ def trial(algo, search, i, config, hours):
     def final(run_name):
         return str(sorted((ROOT / "runs" / run_name).glob("ckpt_*.pt"))[-1])
 
-    torch.manual_seed(EVAL_SEED)
-    agent = load(final(name), seed=1)
-    ref = agent if i == 0 else load(final(f"hp_{algo}_{search}_00"), seed=2)
-    evals = {}
-    for key, opponent, trades in (("vs_ref", ref, True), ("vs_ab1", load("ab:1", seed=3), False),
-                                  ("vs_random", load("random", seed=4), True)):
-        t = time.time()
-        a_wins, b_wins, truncated, games = match(agent, opponent, EVAL_GAMES, EVAL_SEED, trades, trades)
-        rate, ci = per_seat(a_wins, games)
-        evals[key] = dict(rate=rate, ci95=list(ci), wins=a_wins, opponent_wins=b_wins, truncated=truncated,
-                          games=games, seconds=round(time.time() - t))
-    t = time.time()
     for log in run.glob("selfplay.*.fcev"):  # a trial that crashed during its evaluation
         log.unlink()
-    match(agent, agent, SELFPLAY_GAMES, EVAL_SEED + 1, events=run / "selfplay.fcev", labels=(name, name))
-    stats = summarize(sorted(run.glob("selfplay.A*.fcev")), name)
+    evals, workers, t_eval = {}, EVAL_WORKERS[algo], time.time()
+    if workers == 1:  # in this process, on the boards of EVAL_SEED
+        torch.manual_seed(EVAL_SEED)
+        agent = load(final(name), seed=1)
+        ref = agent if i == 0 else load(final(f"hp_{algo}_{search}_00"), seed=2)
+        for key, opponent, trades in (("vs_ref", ref, True), ("vs_ab1", load("ab:1", seed=3), False),
+                                      ("vs_random", load("random", seed=4), True)):
+            t = time.time()
+            a_wins, b_wins, truncated, games = match(agent, opponent, EVAL_GAMES, EVAL_SEED, trades, trades)
+            rate, ci = per_seat(a_wins, games)
+            evals[key] = dict(rate=rate, ci95=list(ci), wins=a_wins, opponent_wins=b_wins, truncated=truncated,
+                              games=games, seconds=round(time.time() - t))
+        t = time.time()
+        match(agent, agent, SELFPLAY_GAMES, EVAL_SEED + 1, events=run / "selfplay.fcev", labels=(name, name))
+        selfplay_seconds = round(time.time() - t)
+    else:  # every match split over `workers` processes, process k on the boards of seed + 100 k
+        assert EVAL_GAMES % (2 * workers) == 0 and SELFPLAY_GAMES % (2 * workers) == 0, "even shares, 2 seatings"
+        ref = final(name if i == 0 else f"hp_{algo}_{search}_00")
+        jobs = [("vs_ref", ref, True, EVAL_GAMES, EVAL_SEED, None),
+                ("vs_ab1", "ab:1", False, EVAL_GAMES, EVAL_SEED, None),
+                ("vs_random", "random", True, EVAL_GAMES, EVAL_SEED, None),
+                ("selfplay", final(name), True, SELFPLAY_GAMES, EVAL_SEED + 1, run / "selfplay.fcev")]
+        parts = [(final(name), spec, games // workers, seed + 100 * k, trades,
+                  events and str(events.with_suffix(f".w{k:02d}.fcev")), (name, name))
+                 for _, spec, trades, games, seed, events in jobs for k in range(workers)]
+        with mp.get_context("spawn").Pool(workers) as pool:
+            results = pool.starmap(match_part, parts, chunksize=1)
+        for j, (key, *_) in enumerate(jobs[:3]):
+            a_wins, b_wins, truncated, games = map(sum, zip(*results[j * workers:(j + 1) * workers]))
+            rate, ci = per_seat(a_wins, games)
+            evals[key] = dict(rate=rate, ci95=list(ci), wins=a_wins, opponent_wins=b_wins, truncated=truncated,
+                              games=games, seconds=None, workers=workers)
+        selfplay_seconds = None
+    stats = summarize(sorted(run.glob("selfplay.*.fcev")), name)
     trading = {k: stats[k] for k in ("games", "offers_per_game", "trades_per_game", "accept_rate", "accept_by_lead",
                                      "lead_slope", "offers_per_turn_by_lead", "offer_terms_by_lead",
                                      "trade_terms_by_lead", "reciprocity")}
-    trading["seconds"] = round(time.time() - t)
+    trading["seconds"] = selfplay_seconds
+    eval_seconds = round(time.time() - t_eval)
 
     last = [r for r in map(json.loads, open(run / "metrics.jsonl")) if "total_games" in r][-1]
     settings = {k: v for k, v in json.loads((run / "config.json").read_text()).items() if k.isupper()}
@@ -166,7 +201,7 @@ def trial(algo, search, i, config, hours):
                ckpt=final(name), score=evals[RANK_BY]["rate"], eval=evals, trading=trading,
                training=dict(env_steps=last["env_steps"], games=last["total_games"], hours=last["hours"],
                              env_steps_per_s=last["env_steps"] / max(1e-9, last["hours"] * 3600),
-                             wall_seconds=round(wall)))
+                             wall_seconds=round(wall)), eval_seconds=eval_seconds)
     with open(out / "trials.jsonl", "a") as f:
         f.write(json.dumps(row) + "\n")
     shutil.rmtree(run / "pool", ignore_errors=True)  # not needed any more: save the disk
@@ -462,6 +497,9 @@ def report(out):
     reference = ("the hand-set defaults; the others are random draws from the search space (seed "
                  f"{plan['draw_seed']})" if plan["stage"] == 1 else
                  "the stage-1 winner at its own size; the others are the same settings at every other size")
+    workers = plan.get("eval_workers", 1)
+    boards = (f"seed {plan['eval_seed']}" if workers == 1 else
+              f"seeds {plan['eval_seed']} + 100k for k < {workers}, one process each")
     lines = [f"# Hyperparameter search: {plan['algo'].upper()}, stage {plan['stage']} (`{plan['search']}`)", "",
              f"Started {plan['created']}; {len(rows)} of {plan['trials']} trials finished. Code {c['commit'][:10]}"
              + (" with uncommitted changes (`code.diff`)" if c["dirty"] else "")
@@ -471,7 +509,7 @@ def report(out):
              f"{plan['trial_seed']} for every trial. League snapshots every {plan['defaults']['SNAPSHOT_EVERY']:,} "
              f"games, self-play share P_SELFPLAY = {plan['defaults']['P_SELFPLAY']}.",
              f"- Trial 00 is the reference: {reference}.",
-             f"- Each final checkpoint plays {plan['eval_games']} games on the same boards (seed {plan['eval_seed']}), "
+             f"- Each final checkpoint plays {plan['eval_games']} games on the same boards ({boards}), "
              "2v2 with the seats swapped, against " + "; ".join(plan["evals"].values())
              + ". Per-seat win rate with a Wilson 95% interval (chance 0.25; truncated games count for nobody).",
              f"- Trading: {plan['selfplay_games']} games of each agent against itself, with trade logs (metrics.py).",

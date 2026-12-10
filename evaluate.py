@@ -10,6 +10,8 @@ Agents: `random`, `ab` (K = 8 determinizations), `ab:<K>`, or a checkpoint path 
 1+3; --seats 1v3 puts A alone in each seat in turn (strength against 3 x B). It reports A's
 per-seat win rate with a Wilson 95% interval (chance 25%). Truncated games count for nobody.
 Rows are appended to results/eval.jsonl; --events saves one trade log per seating.
+--workers N splits a `vs` match over N processes, process k on the boards of seed + 100 k (for AZ,
+which searches every move in Python: about 100 games per process and seating keep its batches full).
 `crossplay` plays every pair and fits Elo ratings (Bradley-Terry). Ratings that rise with the
 training step mean no cycling.
 """
@@ -21,6 +23,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")  # before numpy/torch/fastcatan lo
 import argparse
 import importlib
 import json
+import multiprocessing as mp
 import time
 from pathlib import Path
 
@@ -71,6 +74,13 @@ def match(a, b, games, seed, trades_a=True, trades_b=True, seats="2v2", events=N
     return a_wins, b_wins, truncated, played
 
 
+def match_part(spec_a, spec_b, games, seed, trades_a, trades_b, seats, events, labels):
+    """One process's share of a split match (--workers): loads both agents itself, boards of `seed`."""
+    torch.manual_seed(seed)
+    a, b = load(spec_a, seed=seed), load(spec_b, seed=seed + 1)
+    return match(a, b, games, seed, trades_a, trades_b, seats, events, labels)
+
+
 def per_seat(a_wins, played, seats="2v2"):
     """A's per-seat win rate and Wilson 95% interval (one trial per game, divided by A's seats)."""
     k = len(SEATINGS[seats][0])
@@ -105,20 +115,31 @@ def main():
     p.add_argument("--trades-b", choices=["on", "off"], default="on")
     p.add_argument("--seats", choices=list(SEATINGS), default="2v2", help="1v3: A alone against three B")
     p.add_argument("--events", help="save trade event logs (<path>.A02.fcev, ...) for metrics.py")
+    p.add_argument("--workers", type=int, default=1,
+                   help="for vs: split the match over processes, process k on the boards of seed + 100 k "
+                        "(for AZ, which searches in Python; logs <path>.wNN.A02.fcev, ...)")
     args = p.parse_args()
     trades_a, trades_b = args.trades_a == "on", args.trades_b == "on"
     torch.manual_seed(args.seed)  # PPO samples its moves with torch's RNG
 
     if args.mode == "vs":
-        a, b = load(args.agents[0], seed=1), load(args.agents[1], seed=2)
-        a_wins, b_wins, truncated, played = match(a, b, args.games, args.seed, trades_a, trades_b, args.seats,
-                                                  args.events, labels=args.agents)
+        if args.workers == 1:
+            a, b = load(args.agents[0], seed=1), load(args.agents[1], seed=2)
+            a_wins, b_wins, truncated, played = match(a, b, args.games, args.seed, trades_a, trades_b, args.seats,
+                                                      args.events, labels=args.agents)
+        else:
+            assert args.games % (args.workers * len(SEATINGS[args.seats])) == 0, "even shares per process and seating"
+            parts = [(*args.agents, args.games // args.workers, args.seed + 100 * k, trades_a, trades_b, args.seats,
+                      args.events and str(Path(args.events).with_suffix(f".w{k:02d}.fcev")), args.agents)
+                     for k in range(args.workers)]
+            with mp.get_context("spawn").Pool(args.workers) as pool:
+                a_wins, b_wins, truncated, played = map(sum, zip(*pool.starmap(match_part, parts, chunksize=1)))
         rate, (lo, hi) = per_seat(a_wins, played, args.seats)
         print(f"A per-seat win rate {rate:.3f} [{lo:.3f}, {hi:.3f}] (chance 0.250, {args.seats}) | "
               f"A {a_wins} B {b_wins} truncated {truncated} of {played} games")
         save(dict(mode="vs", a=args.agents[0], b=args.agents[1], trades_a=trades_a, trades_b=trades_b,
-                  seats=args.seats, games=played, seed=args.seed, a_wins=a_wins, b_wins=b_wins,
-                  truncated=truncated, a_per_seat=rate, ci95=[lo, hi]))
+                  seats=args.seats, games=played, seed=args.seed, workers=args.workers, events=args.events,
+                  a_wins=a_wins, b_wins=b_wins, truncated=truncated, a_per_seat=rate, ci95=[lo, hi]))
     else:
         agents = [load(spec, seed=i) for i, spec in enumerate(args.agents)]
         n = len(agents)

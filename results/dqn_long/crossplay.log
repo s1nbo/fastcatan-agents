@@ -1,0 +1,12 @@
+     -6   9817 wins  runs/dqn_long_s1/ckpt_015000000000.pt
+    -11   9654 wins  runs/dqn_long_s1/ckpt_015500000000.pt
+      3  10105 wins  runs/dqn_long_s1/ckpt_016000000000.pt
+     -8   9743 wins  runs/dqn_long_s1/ckpt_016500000000.pt
+      1  10047 wins  runs/dqn_long_s1/ckpt_017000000000.pt
+      1  10037 wins  runs/dqn_long_s1/ckpt_017500000000.pt
+    -14   9544 wins  runs/dqn_long_s1/ckpt_018000000000.pt
+     12  10378 wins  runs/dqn_long_s1/ckpt_018500000000.pt
+     12  10394 wins  runs/dqn_long_s1/ckpt_019000000000.pt
+      2  10054 wins  runs/dqn_long_s1/ckpt_019500000000.pt
+      7  10227 wins  runs/dqn_long_s1/ckpt_020000000000.pt
+intransitive triples (A>B>C>A): 18

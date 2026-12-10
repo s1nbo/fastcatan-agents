@@ -1,0 +1,191 @@
+{
+  "algo": "az",
+  "search": "s1",
+  "stage": 1,
+  "hours": 1.0,
+  "trials": 16,
+  "configs": [
+    {},
+    {
+      "N_SIMS": 64,
+      "C_PUCT": 1.5,
+      "LR": 0.000186117287211366,
+      "REPLAY_RATIO": 2,
+      "TOP_K": 8
+    },
+    {
+      "N_SIMS": 16,
+      "C_PUCT": 1.0,
+      "LR": 0.0006505343586220125,
+      "REPLAY_RATIO": 4,
+      "TOP_K": 16
+    },
+    {
+      "N_SIMS": 32,
+      "C_PUCT": 1.5,
+      "LR": 0.0005364096237957599,
+      "REPLAY_RATIO": 4,
+      "TOP_K": 16
+    },
+    {
+      "N_SIMS": 32,
+      "C_PUCT": 2.5,
+      "LR": 0.0006544154652815822,
+      "REPLAY_RATIO": 8,
+      "TOP_K": 8
+    },
+    {
+      "N_SIMS": 32,
+      "C_PUCT": 2.5,
+      "LR": 0.00010804024871935048,
+      "REPLAY_RATIO": 8,
+      "TOP_K": 16
+    },
+    {
+      "N_SIMS": 64,
+      "C_PUCT": 1.0,
+      "LR": 0.0007297580969447272,
+      "REPLAY_RATIO": 2,
+      "TOP_K": 16
+    },
+    {
+      "N_SIMS": 16,
+      "C_PUCT": 1.0,
+      "LR": 0.000264659337602369,
+      "REPLAY_RATIO": 4,
+      "TOP_K": 8
+    },
+    {
+      "N_SIMS": 16,
+      "C_PUCT": 1.0,
+      "LR": 0.0004684081195670087,
+      "REPLAY_RATIO": 4,
+      "TOP_K": 16
+    },
+    {
+      "N_SIMS": 16,
+      "C_PUCT": 1.5,
+      "LR": 0.00024192321996616573,
+      "REPLAY_RATIO": 4,
+      "TOP_K": 16
+    },
+    {
+      "N_SIMS": 64,
+      "C_PUCT": 2.5,
+      "LR": 0.00048477697512581817,
+      "REPLAY_RATIO": 8,
+      "TOP_K": 16
+    },
+    {
+      "N_SIMS": 64,
+      "C_PUCT": 2.5,
+      "LR": 0.0002448620177875807,
+      "REPLAY_RATIO": 8,
+      "TOP_K": 8
+    },
+    {
+      "N_SIMS": 32,
+      "C_PUCT": 2.5,
+      "LR": 0.0003352388347848831,
+      "REPLAY_RATIO": 4,
+      "TOP_K": 8
+    },
+    {
+      "N_SIMS": 32,
+      "C_PUCT": 1.5,
+      "LR": 0.0007753322241028393,
+      "REPLAY_RATIO": 2,
+      "TOP_K": 16
+    },
+    {
+      "N_SIMS": 32,
+      "C_PUCT": 1.5,
+      "LR": 0.00037284629405274307,
+      "REPLAY_RATIO": 2,
+      "TOP_K": 8
+    },
+    {
+      "N_SIMS": 64,
+      "C_PUCT": 1.5,
+      "LR": 0.0002177264670397729,
+      "REPLAY_RATIO": 8,
+      "TOP_K": 8
+    }
+  ],
+  "space": {
+    "N_SIMS": [
+      16,
+      32,
+      64
+    ],
+    "C_PUCT": [
+      1.0,
+      1.5,
+      2.5
+    ],
+    "LR": [
+      "log",
+      0.0001,
+      0.001
+    ],
+    "REPLAY_RATIO": [
+      2,
+      4,
+      8
+    ],
+    "TOP_K": [
+      8,
+      16
+    ]
+  },
+  "defaults": {
+    "ACTORS": 12,
+    "NUM_ENVS": 64,
+    "STEPS": 16,
+    "N_SIMS": 32,
+    "TOP_K": 16,
+    "C_PUCT": 1.5,
+    "C_VISIT": 50,
+    "C_SCALE": 0.1,
+    "LR": 0.0003,
+    "BATCH": 1024,
+    "REPLAY": 2000000,
+    "REPLAY_RATIO": 4,
+    "P_SELFPLAY": 0.8,
+    "WIDTH": 1024,
+    "DEPTH": 5,
+    "SNAPSHOT_EVERY": 20000,
+    "CKPT_EVERY": 100000000,
+    "SYNC_EVERY": 60,
+    "LOG_EVERY": 60,
+    "MONITOR_EVERY": 3600,
+    "RESUME_EVERY": 600
+  },
+  "rank_by": "vs_ref",
+  "evals": {
+    "vs_ref": "the reference (trial 00), trades on",
+    "vs_ab1": "Alpha-Beta K=1, player trades off",
+    "vs_random": "random, trades on"
+  },
+  "eval_games": 400,
+  "selfplay_games": 200,
+  "eval_seed": 7000,
+  "trial_seed": 1,
+  "eval_workers": 10,
+  "draw_seed": 0,
+  "created": "2026-11-08 16:41",
+  "code": {
+    "commit": "f3318007e5fc1412befcdb183cf2b5ebb30ffbd6",
+    "dirty": true
+  },
+  "versions": {
+    "fastcatan": "2.2.3",
+    "torch": "2.5.1+cu124",
+    "python": "3.12.4"
+  },
+  "machine": {
+    "host": "macintosh",
+    "cpus": 24,
+    "gpu": "NVIDIA GeForce RTX 4070"
+  }
+}

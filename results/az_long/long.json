@@ -1,0 +1,11 @@
+{
+  "N_SIMS": 64,
+  "C_PUCT": 1.5,
+  "LR": 0.0002177264670397729,
+  "REPLAY_RATIO": 8,
+  "TOP_K": 8,
+  "WIDTH": 1024,
+  "DEPTH": 5,
+  "POOL_SIZE": 50,
+  "SNAPSHOT_EVERY": 50000
+}

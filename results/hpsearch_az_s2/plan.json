@@ -1,0 +1,124 @@
+{
+  "algo": "az",
+  "search": "s2",
+  "stage": 2,
+  "hours": 2.0,
+  "trials": 6,
+  "configs": [
+    {
+      "N_SIMS": 64,
+      "C_PUCT": 1.5,
+      "LR": 0.0002177264670397729,
+      "REPLAY_RATIO": 8,
+      "TOP_K": 8,
+      "WIDTH": 1024,
+      "DEPTH": 5
+    },
+    {
+      "N_SIMS": 64,
+      "C_PUCT": 1.5,
+      "LR": 0.0002177264670397729,
+      "REPLAY_RATIO": 8,
+      "TOP_K": 8,
+      "WIDTH": 1024,
+      "DEPTH": 3
+    },
+    {
+      "N_SIMS": 64,
+      "C_PUCT": 1.5,
+      "LR": 0.0002177264670397729,
+      "REPLAY_RATIO": 8,
+      "TOP_K": 8,
+      "WIDTH": 1024,
+      "DEPTH": 7
+    },
+    {
+      "N_SIMS": 64,
+      "C_PUCT": 1.5,
+      "LR": 0.0002177264670397729,
+      "REPLAY_RATIO": 8,
+      "TOP_K": 8,
+      "WIDTH": 2048,
+      "DEPTH": 3
+    },
+    {
+      "N_SIMS": 64,
+      "C_PUCT": 1.5,
+      "LR": 0.0002177264670397729,
+      "REPLAY_RATIO": 8,
+      "TOP_K": 8,
+      "WIDTH": 2048,
+      "DEPTH": 5
+    },
+    {
+      "N_SIMS": 64,
+      "C_PUCT": 1.5,
+      "LR": 0.0002177264670397729,
+      "REPLAY_RATIO": 8,
+      "TOP_K": 8,
+      "WIDTH": 2048,
+      "DEPTH": 7
+    }
+  ],
+  "space": {
+    "WIDTH": [
+      1024,
+      2048
+    ],
+    "DEPTH": [
+      3,
+      5,
+      7
+    ]
+  },
+  "defaults": {
+    "ACTORS": 12,
+    "NUM_ENVS": 64,
+    "STEPS": 16,
+    "N_SIMS": 32,
+    "TOP_K": 16,
+    "C_PUCT": 1.5,
+    "C_VISIT": 50,
+    "C_SCALE": 0.1,
+    "LR": 0.0003,
+    "BATCH": 1024,
+    "REPLAY": 2000000,
+    "REPLAY_RATIO": 4,
+    "P_SELFPLAY": 0.8,
+    "WIDTH": 1024,
+    "DEPTH": 5,
+    "SNAPSHOT_EVERY": 20000,
+    "CKPT_EVERY": 100000000,
+    "SYNC_EVERY": 60,
+    "LOG_EVERY": 60,
+    "MONITOR_EVERY": 3600,
+    "RESUME_EVERY": 600
+  },
+  "rank_by": "vs_ref",
+  "evals": {
+    "vs_ref": "the reference (trial 00), trades on",
+    "vs_ab1": "Alpha-Beta K=1, player trades off",
+    "vs_random": "random, trades on"
+  },
+  "eval_games": 400,
+  "selfplay_games": 200,
+  "eval_seed": 7000,
+  "trial_seed": 1,
+  "eval_workers": 10,
+  "draw_seed": 0,
+  "created": "2026-11-10 01:11",
+  "code": {
+    "commit": "f3318007e5fc1412befcdb183cf2b5ebb30ffbd6",
+    "dirty": true
+  },
+  "versions": {
+    "fastcatan": "2.2.3",
+    "torch": "2.5.1+cu124",
+    "python": "3.12.4"
+  },
+  "machine": {
+    "host": "macintosh",
+    "cpus": 24,
+    "gpu": "NVIDIA GeForce RTX 4070"
+  }
+}

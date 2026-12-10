@@ -1,0 +1,134 @@
+{
+  "algo": "dqn",
+  "search": "s2",
+  "stage": 2,
+  "hours": 2.0,
+  "trials": 6,
+  "configs": [
+    {
+      "LR": 0.0001589639904074198,
+      "N_STEP": 5,
+      "GAMMA": 0.999,
+      "EPS_DECAY": 0.02,
+      "TARGET_EVERY": 2000,
+      "BATCH": 1024,
+      "TRAIN_EVERY": 4,
+      "WIDTH": 1024,
+      "DEPTH": 5
+    },
+    {
+      "LR": 0.0001589639904074198,
+      "N_STEP": 5,
+      "GAMMA": 0.999,
+      "EPS_DECAY": 0.02,
+      "TARGET_EVERY": 2000,
+      "BATCH": 1024,
+      "TRAIN_EVERY": 4,
+      "WIDTH": 1024,
+      "DEPTH": 3
+    },
+    {
+      "LR": 0.0001589639904074198,
+      "N_STEP": 5,
+      "GAMMA": 0.999,
+      "EPS_DECAY": 0.02,
+      "TARGET_EVERY": 2000,
+      "BATCH": 1024,
+      "TRAIN_EVERY": 4,
+      "WIDTH": 1024,
+      "DEPTH": 7
+    },
+    {
+      "LR": 0.0001589639904074198,
+      "N_STEP": 5,
+      "GAMMA": 0.999,
+      "EPS_DECAY": 0.02,
+      "TARGET_EVERY": 2000,
+      "BATCH": 1024,
+      "TRAIN_EVERY": 4,
+      "WIDTH": 2048,
+      "DEPTH": 3
+    },
+    {
+      "LR": 0.0001589639904074198,
+      "N_STEP": 5,
+      "GAMMA": 0.999,
+      "EPS_DECAY": 0.02,
+      "TARGET_EVERY": 2000,
+      "BATCH": 1024,
+      "TRAIN_EVERY": 4,
+      "WIDTH": 2048,
+      "DEPTH": 5
+    },
+    {
+      "LR": 0.0001589639904074198,
+      "N_STEP": 5,
+      "GAMMA": 0.999,
+      "EPS_DECAY": 0.02,
+      "TARGET_EVERY": 2000,
+      "BATCH": 1024,
+      "TRAIN_EVERY": 4,
+      "WIDTH": 2048,
+      "DEPTH": 7
+    }
+  ],
+  "space": {
+    "WIDTH": [
+      1024,
+      2048
+    ],
+    "DEPTH": [
+      3,
+      5,
+      7
+    ]
+  },
+  "defaults": {
+    "NUM_ENVS": 512,
+    "N_STEP": 5,
+    "GAMMA": 0.999,
+    "LR": 3e-05,
+    "BATCH": 512,
+    "REPLAY": 1000000,
+    "LEARN_START": 100000,
+    "TRAIN_EVERY": 2,
+    "TARGET_EVERY": 2000,
+    "EPS_END": 0.05,
+    "EPS_DECAY": 0.02,
+    "P_SELFPLAY": 0.8,
+    "WIDTH": 1024,
+    "DEPTH": 5,
+    "SNAPSHOT_EVERY": 20000,
+    "POOL_EPS": 0.02,
+    "LOG_EVERY": 500,
+    "CKPT_EVERY": 100000000,
+    "MONITOR_EVERY": 3600,
+    "RESUME_EVERY": 600
+  },
+  "rank_by": "vs_ref",
+  "evals": {
+    "vs_ref": "the reference (trial 00), trades on",
+    "vs_ab1": "Alpha-Beta K=1, player trades off",
+    "vs_random": "random, trades on"
+  },
+  "eval_games": 400,
+  "selfplay_games": 200,
+  "eval_seed": 7000,
+  "trial_seed": 1,
+  "draw_seed": 0,
+  "created": "2026-11-07 07:34",
+  "code": {
+    "commit": "f3318007e5fc1412befcdb183cf2b5ebb30ffbd6",
+    "dirty": true
+  },
+  "versions": {
+    "fastcatan": "2.2.3",
+    "torch": "2.5.1+cu124",
+    "python": "3.12.4"
+  },
+  "machine": {
+    "host": "macintosh",
+    "cpus": 24,
+    "gpu": "NVIDIA GeForce RTX 4070"
+  }
+}
