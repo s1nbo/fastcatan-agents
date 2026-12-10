@@ -62,7 +62,7 @@ before that training ends. The AZ final model is then picked (az_long2_s1 or az_
 clean clone, so the commit that produced the results is recorded and pushed (`runlogs/env.txt`, `commit.txt`):
 
 ```bash
-git clone https://github.com/s1nbo/fastcatan-agents.git && cd fastcatan-agents   # or `git pull` in an existing clone
+git clone -b thesis-release https://github.com/s1nbo/fastcatan-agents.git && cd fastcatan-agents   # main lacks it until merged
 uv venv --python 3.12 && uv pip install -r requirements.txt
 .venv/bin/hf download s1nbo/fastcatan-agents --local-dir runs \
   --include "ppo_big_s1/ckpt_0??[05]00000000.pt" --include "ppo_big_s1/ckpt_000[12]00000000.pt" \
