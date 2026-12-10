@@ -23,3 +23,10 @@ Whatever was run differently from `EXPERIMENTS.md`: what, why, the command used.
 4. **`b2-training` for AZ: 1,000 games per checkpoint, not 4,000.** User decision 2026-12-10, so the run matches
    thesis Table 4.2. Command per kept checkpoint `$CK` of the final AZ run:
    `evaluate.py vs $CK $CK --trades-a on --trades-b off --games 1000 --workers 10`. PPO and DQN keep 4,000.
+5. **PPO and DQN run on another machine, on the CPU.** User decision 2026-12-10: the PPO and DQN runs of section 4
+   (`run_ppo_dqn.sh`, `run_b2_training.sh`) run on the user's MacBook (macOS, CPU only) while `az_big_s1` trains on
+   the workstation, instead of on the workstation after it. Commands, checkpoints, game counts, seeds and workers are
+   those of EXPERIMENTS.md. The checkpoints come from the Hugging Face repo `s1nbo/fastcatan-agents` (byte copies of
+   `runs/`). Consequence: PPO samples its actions on the CPU from another random stream than on the GPU, so the games
+   differ from those a workstation run would play, with the same distribution. DQN (greedy) and the random agents
+   can differ only through floating-point ties. Machine and versions: `runlogs/env.txt`.

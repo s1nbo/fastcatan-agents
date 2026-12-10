@@ -6,7 +6,7 @@
 # the az_long2_s1 driver and trainer have exited. The on run logs trades (on.wNN.A<seat>.fcev).
 cd "$(dirname "$0")/../../.." || exit 1
 while kill -0 1209721 2>/dev/null || kill -0 1209727 2>/dev/null; do sleep 30; done
-PY=/home/sinan/anaconda3/bin/python3
+PY=${PY:-$([ -x .venv/bin/python ] && echo .venv/bin/python || echo python3)}
 AZ=runs/az_long2_s1/ckpt_000500000000.pt
 OUT=results/az_long/trade_check
 echo "$(date '+%F %T') start (az_long2_s1 exited)"

@@ -11,7 +11,7 @@
 # PPO/DQN/random run in one process, AZ split over 12 (--workers), both jobs at once.
 # Rerun to continue after a crash: a match whose row is in eval.jsonl is skipped.
 cd "$(dirname "$0")/../.." || exit 1
-PY=${PY:-/home/sinan/anaconda3/bin/python3}
+PY=${PY:-$([ -x .venv/bin/python ] && echo .venv/bin/python || echo python3)}
 L=results/benefit/logs
 mkdir -p $L
 

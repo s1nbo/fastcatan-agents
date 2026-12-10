@@ -1,0 +1,3 @@
+# results/*.jsonl are append-only logs: one JSON row per run. Two machines appending rows
+# (e.g. the MacBook running PPO/DQN while the workstation runs AZ) merge by keeping both sides.
+results/*.jsonl merge=union

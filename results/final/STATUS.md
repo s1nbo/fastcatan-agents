@@ -51,15 +51,37 @@ as section 1 says). Searched with TOP_K 16 throughout; its `ab` (K = 8) row, 0.0
 **2026-12-10, user: one more AZ try first ("we are doing one more try with az with a different network
 architecture. after that we can run our experiments").** `results/az_long/start_big.sh` waits for the selection
 (`results/az_long/select.sh`) to exit, then trains `az_big_s1` (2048 x 3, otherwise az_long2_s1's settings,
-`results/az_long/big.json`) with `results/ppo_long/run.sh` (stop rule, at most 168 h). No run of this file starts
+`results/az_long/big.json`) with `results/ppo_long/run.sh` (stop rule, at most 168 h). No AZ run of this file starts
 before that training ends. The AZ final model is then picked (az_long2_s1 or az_big_s1: user decision).
+
+**2026-12-10, user: the PPO and DQN runs go on the MacBook now, while az_big_s1 trains on the workstation.** From a
+clean clone, so the commit that produced the results is recorded and pushed (`runlogs/env.txt`, `commit.txt`):
+
+```bash
+git clone https://github.com/s1nbo/fastcatan-agents.git && cd fastcatan-agents   # or `git pull` in an existing clone
+uv venv --python 3.12 && uv pip install -r requirements.txt
+.venv/bin/hf download s1nbo/fastcatan-agents --local-dir runs \
+  --include "ppo_big_s1/ckpt_0??[05]00000000.pt" --include "ppo_big_s1/ckpt_000[12]00000000.pt" \
+  --include "dqn_long_s1/ckpt_0??[05]00000000.pt" --include "dqn_long_s1/ckpt_000[12]00000000.pt" \
+  --include "ppo_big_s1/*.json*" --include "dqn_long_s1/*.json*"      # 60 checkpoints, 3.3 GB
+caffeinate -i bash results/final/run_ppo_dqn.sh       # pytest, then P0 + P1 (19 jobs); rerun after a crash
+caffeinate -i bash results/final/run_b2_training.sh   # P2, only once P0 and P1 are complete
+git add results && git commit -m "PPO and DQN final evaluations (MacBook)" && git push
+```
+
+The pushed rows merge with the workstation's AZ rows (`.gitattributes`: `results/*.jsonl merge=union`). The trade logs
+(`results/final/logs/*.fcev`, several GB) are not in git: keep them on the MacBook, `metrics.py` has already read them
+into `results/metrics.jsonl`. The MacBook runs on the CPU: PPO samples its actions from another random stream than on
+the workstation's GPU, so the games are not the same as a GPU run's, only equally distributed (DEVIATIONS 5).
 
 1. The selection of az_long2_s1 runs to its end unchanged (its last match, the pick against `ab` K = 8 with
    TOP_K 16, is not used as the `ab` run; DEVIATIONS 1).
 2. The TOP_K fix is in (`AZAgent.load`, 2026-12-10 13:41, while az_big_s1 trained). `pytest -q test_core.py`: 20 passed.
-3. `results/final/run_ppo_dqn.sh`: every PPO and DQN run of section 4 plus the random controls, P0 first, then
-   P1 (`crossplay` PPO-DQN, `b-ab`), 8 jobs at once. It records the code it ran on (`runlogs/commit.txt` = HEAD,
-   `runlogs/code.diff` = uncommitted changes) and one console log per job (`runlogs/<job>.log`).
+3. `results/final/run_ppo_dqn.sh`: `pytest -q test_core.py`, then every PPO and DQN run of section 4 plus the random
+   controls, P0 first, then P1 (`crossplay` PPO-DQN), JOBS at once (default: number of cores), then the four `b-ab`
+   jobs one after the other (each splits over 10 processes). It records the machine and versions (`runlogs/env.txt`),
+   the code it ran on (`runlogs/commit.txt` = HEAD, `runlogs/code.diff` = uncommitted changes) and one console log
+   per job (`runlogs/<job>.log`, `<job>.done` once finished; a rerun skips finished jobs). Linux and macOS.
 4. P2 `b2-training`: `results/final/run_b2_training.sh` (PPO 17 and DQN 43 checkpoints, 4,000 games each; with
    `AZRUN=<final AZ run>` every kept AZ checkpoint, 1,000 games, `--workers 10`; refuses AZ without the TOP_K fix).
    `robber`: `robber.py $X --games 10000` (AZ: `--games 2400 --workers 12`).

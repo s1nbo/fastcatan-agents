@@ -4,7 +4,7 @@
 # (ppo_long_s1 4.5B), 2000 games per pair, trades on (GPU); then the 3 best ppo_big_s1 checkpoints against
 # Alpha-Beta K=1, player trades off, 4000 games, and the best of those against Alpha-Beta K=8, 1000 games (CPU).
 cd "$(dirname "$0")/../.." || exit 1
-PY=${PY:-/home/sinan/anaconda3/bin/python3}
+PY=${PY:-$([ -x .venv/bin/python ] && echo .venv/bin/python || echo python3)}
 OUT=results/ppo_long
 ck() { printf "runs/ppo_big_s1/ckpt_%012d.pt" $(( $1 * 100000000 )); }
 C=""; for s in 40 45 50 55 60 65; do C="$C $(ck $s)"; done

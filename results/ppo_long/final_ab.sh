@@ -2,8 +2,8 @@
 # Final model of runs/ppo_long_s1: crossplay top 3 (4.5B, 6.0B, 4.0B) plus 5.0B (best ab:1 at 1000 games)
 # play AB K=1 for 4000 games; the best one plays AB K=8 for 1000 games, and so does the 2 h winner for comparison.
 # On the CPU (CUDA_VISIBLE_DEVICES empty), so the GPU stays free for ppo_big_s1.
-cd /home/sinan/Desktop/fastcatan-agents || exit 1
-PY=/home/sinan/anaconda3/bin/python3
+cd "$(dirname "$0")/../.." || exit 1
+PY=${PY:-$([ -x .venv/bin/python ] && echo .venv/bin/python || echo python3)}
 export CUDA_VISIBLE_DEVICES=
 ck() { printf "runs/ppo_long_s1/ckpt_%012d.pt" $(( $1 * 100000000 )); }
 C=""; for s in 45 60 40 50; do C="$C $(ck $s)"; done

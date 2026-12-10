@@ -1,7 +1,7 @@
 #!/bin/bash
 # Final-model selection for runs/ppo_long_s1: crossplay 3B..7B and a collapse scan (6.5B..8B vs 6B).
-cd /home/sinan/Desktop/fastcatan-agents || exit 1
-PY=/home/sinan/anaconda3/bin/python3
+cd "$(dirname "$0")/../.." || exit 1
+PY=${PY:-$([ -x .venv/bin/python ] && echo .venv/bin/python || echo python3)}
 ck() { printf "runs/ppo_long_s1/ckpt_%012d.pt" $(( $1 * 100000000 )); }
 C=""; for s in 30 35 40 45 50 55 60 65 70; do C="$C $(ck $s)"; done
 ls $C > /dev/null || exit 1

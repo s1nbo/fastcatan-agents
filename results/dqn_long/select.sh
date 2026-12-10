@@ -5,7 +5,7 @@
 # against Alpha-Beta K=1, player trades off, 4000 games, and the best of those against Alpha-Beta K=8, 1000 games (CPU).
 # Worker counts as for PPO (8 and 10), so the boards are the same.
 cd "$(dirname "$0")/../.." || exit 1
-PY=${PY:-/home/sinan/anaconda3/bin/python3}
+PY=${PY:-$([ -x .venv/bin/python ] && echo .venv/bin/python || echo python3)}
 OUT=results/dqn_long
 ck() { printf "runs/dqn_long_s1/ckpt_%012d.pt" $(( $1 * 100000000 )); }
 C=""; for s in 150 155 160 165 170 175 180 185 190 195 200; do C="$C $(ck $s)"; done

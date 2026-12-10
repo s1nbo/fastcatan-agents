@@ -31,7 +31,7 @@
 # After a crash or reboot: rerun; training resumes, evaluated checkpoints are skipped (DQN: empty replay buffer).
 # To train on after a plateau stop: rm results/<algo>_long/NAME.stopped and rerun.
 cd "$(dirname "$0")/../.." || exit 1
-PY=${PY:-/home/sinan/anaconda3/bin/python3}
+PY=${PY:-$([ -x .venv/bin/python ] && echo .venv/bin/python || echo python3)}
 NAME=${1:?run name} CONFIG=${2:?config json} EVERY=${3:-1000000000}
 ALGO=${NAME%%_*}
 RUN=runs/$NAME OUT=results/${ALGO}_long

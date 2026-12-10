@@ -54,13 +54,22 @@ rates?), and consistency across learners (H4). H5: acceptance falls as the game 
 
 ```bash
 uv venv --python 3.12
-uv pip install ../fastcatan torch numpy pytest matplotlib  # viewer ships inside fastcatan since 2.2.3
-uv pip install --reinstall --no-cache ../fastcatan    # after changing fastCatan
+uv pip install -r requirements.txt                    # pinned versions of the runs; fastcatan 2.2.3 from PyPI
+uv pip install --reinstall --no-cache ../fastcatan    # only when testing a local fastCatan change
 .venv/bin/python -m pytest -q test_core.py
 ```
 
-Don't install with `-e`. On this Mac the editable install breaks `import fastcatan`: the
+Don't install with `-e`. On macOS the editable install breaks `import fastcatan`: the
 venv's `.pth` files get the macOS hidden flag, and Python skips hidden `.pth` files.
+The workstation has no `.venv`: it runs `~/anaconda3/bin/python3`. Scripts under `results/` take `PY`, or else
+`.venv/bin/python`, or else `python3`.
+
+**Weights** are not in git. Every run's kept checkpoints, `config.json`, `metrics.jsonl` and `code*.diff` are on
+Hugging Face, [s1nbo/fastcatan-agents](https://huggingface.co/s1nbo/fastcatan-agents). That repo mirrors `runs/`, so
+`hf download s1nbo/fastcatan-agents --local-dir runs --include ...` restores the paths (README, "Weights").
+`results/hf/upload.sh` uploads them (one commit per run; re-run to resume or to add a run). `az_big_s1` goes up
+once it has finished. `results/*.jsonl` merge with `merge=union` (`.gitattributes`), so a second machine can run part of
+the evaluations and push its rows.
 
 ## Files
 
@@ -118,8 +127,11 @@ the crossplay rating decides.
   from the run's `config.json` (TOP_K = 8 here), so every script searches as the run trained. Before that every AZ
   evaluation, the selection included, used alphazero.py's default TOP_K = 16.
 - `az_big_s1` (AZ at 2048 × 3, `results/az_long/big.json`) trains since 2026-12-10 08:13 at the user's request
-  (12 actor processes + the GPU for up to 168 h): AZ matches run alongside it at about half speed. The final
-  evaluations (`EXPERIMENTS.md`) start after it; which AZ model is final is decided then.
+  (12 actor processes + the GPU for up to 168 h): AZ matches run alongside it at about half speed. The AZ runs of the
+  final evaluations (`EXPERIMENTS.md`) start after it; which AZ model is final is decided then.
+- **PPO and DQN final evaluations run on the user's MacBook (CPU) while az_big_s1 trains** (user, 2026-12-10):
+  `results/final/run_ppo_dqn.sh`, then `run_b2_training.sh` (steps in `results/final/STATUS.md`). The MacBook pushes
+  its `results/*.jsonl` rows and `runlogs/` to git. The workstation runs only AZ.
 
 ## fastCatan notes (v2.2.3, OBS_VERSION 1)
 

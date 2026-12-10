@@ -8,7 +8,7 @@
 # (10 workers, two pairs at a time) and the ratings are fitted here with evaluate.elo from those rows.
 # Worker counts 8 (K=1) and 10 (K=8) as for PPO and DQN, so the Alpha-Beta boards are the same.
 cd "$(dirname "$0")/../.." || exit 1
-PY=${PY:-/home/sinan/anaconda3/bin/python3}
+PY=${PY:-$([ -x .venv/bin/python ] && echo .venv/bin/python || echo python3)}
 OUT=results/az_long
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 ck() { printf "runs/az_long2_s1/ckpt_%012d.pt" $(( $1 * 100000000 )); }
