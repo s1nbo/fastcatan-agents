@@ -19,6 +19,9 @@
 cd "$(dirname "$0")/../.." || exit 1
 PY=${PY:-$([ -x .venv/bin/python ] && echo .venv/bin/python || echo python3)}
 JOBS=${JOBS:-$(getconf _NPROCESSORS_ONLN)}
+# One BLAS/OpenMP thread per job. metrics.py does not set it itself: with a thread per core its bootstrap fits took
+# 19+ min instead of 8 s on 40 games while other jobs ran (CLAUDE.md, "OpenMP threads").
+export OMP_NUM_THREADS=${OMP_NUM_THREADS:-1}
 PPO=runs/ppo_big_s1/ckpt_006000000000.pt
 DQN=runs/dqn_long_s1/ckpt_019000000000.pt
 L=results/final/logs

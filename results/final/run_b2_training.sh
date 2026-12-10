@@ -9,6 +9,7 @@
 cd "$(dirname "$0")/../.." || exit 1
 PY=${PY:-$([ -x .venv/bin/python ] && echo .venv/bin/python || echo python3)}
 JOBS=${JOBS:-$(getconf _NPROCESSORS_ONLN)}
+export OMP_NUM_THREADS=${OMP_NUM_THREADS:-1}  # one BLAS/OpenMP thread per job (run_ppo_dqn.sh)
 R=results/final/runlogs
 export R
 mkdir -p $R

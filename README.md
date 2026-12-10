@@ -126,8 +126,11 @@ bash results/ppo_long/run.sh az_big_s1   results/az_long/big.json 100000000     
 ```bash
 caffeinate -i bash results/final/run_ppo_dqn.sh    # PPO and DQN: tests, then 19 jobs (drop caffeinate on Linux)
 bash results/final/run_b2_training.sh              # P2: b2 over the training checkpoints
-.venv/bin/python metrics.py --verdicts ppo=runs/ppo_big_s1/ckpt_006000000000.pt dqn=runs/dqn_long_s1/ckpt_019000000000.pt az=<AZ>
+OMP_NUM_THREADS=1 .venv/bin/python metrics.py --verdicts ppo=runs/ppo_big_s1/ckpt_006000000000.pt dqn=runs/dqn_long_s1/ckpt_019000000000.pt az=<AZ>
 ```
+
+Run `metrics.py` with `OMP_NUM_THREADS=1`. Unlike the other scripts it doesn't set this itself, and with one BLAS
+thread per core its bootstrap is more than 100 times slower on a busy machine. The run scripts set it.
 
 The runs append to `results/eval.jsonl`, `metrics.jsonl`, `probe.jsonl`, `counterfactual.jsonl` and
 `verdicts.jsonl`. These files merge by keeping both sides' rows (`.gitattributes`), so several machines can run
