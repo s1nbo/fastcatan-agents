@@ -14,11 +14,13 @@ the two outsiders. Several trades share one batch of rollout games (BATCH). Sear
 collect the trades with search (the trades they really make) but play the rollouts with their
 network alone (a full search per move would take days).
 H1 (primary): the trade effect, the mean over trades of (effect on proposer + effect on partner) / 2,
-as [estimate, 95% low, 95% high, p, se], bootstrapped over trades.
+as [estimate, 95% low, 95% high, p, se].
 Terms in win probability (H3, descriptive): the partner's advantage D = effect on the partner -
 effect on the proposer, and the least-squares slope of D on the proposer's lead (public VP, and
-true VP, clipped to -3..+3), bootstrapped over trades.
-Rows go to results/counterfactual.jsonl: the summary and every trade with its context.
+true VP, clipped to -3..+3).
+Every interval resamples the self-play games the trades come from (`game`), not single trades:
+trades of one game are not independent.
+Rows go to results/counterfactual.jsonl: the summary and every trade with its context and game.
 """
 
 import os
@@ -43,8 +45,8 @@ rng = np.random.default_rng(0)
 
 
 def collect(agent, n):
-    """n trades about to be confirmed, with the turn of that moment, drawn uniformly from a quarter of all
-    trades in whole games (every batch is played to the end, so late trades count)."""
+    """n trades about to be confirmed, with the turn of that moment and the game they come from, drawn uniformly
+    from a quarter of all trades in whole games (every batch is played to the end, so late trades count)."""
     found, seed = [], 0
     while len(found) < n:
         rules = TradeRules(64, True)
@@ -53,7 +55,8 @@ def collect(agent, n):
             for i in np.flatnonzero((actions >= A.TRADE_CONFIRM_BASE) & (actions < A.TRADE_CONFIRM_BASE + 4)):
                 if rng.random() < 0.25:  # spread over games
                     found.append(dict(snapshot=env.snapshot(int(i)), proposer=int(seat[i]),
-                                      partner=int(actions[i] - A.TRADE_CONFIRM_BASE), turn=int(rules.turn[i])))
+                                      partner=int(actions[i] - A.TRADE_CONFIRM_BASE), turn=int(rules.turn[i]),
+                                      game=64 * seed + int(i)))
 
         env = fc.BatchedEnv(64, seed=5_000 + seed)
         env.reset()
@@ -126,22 +129,21 @@ def context(trade):
                 gives=sum(env.trade_give(r) for r in range(5)), gets=sum(env.trade_want(r) for r in range(5)))
 
 
-def ci(x):
-    boot = x[rng.integers(len(x), size=(1000, len(x)))].mean(1)
-    return [round(float(x.mean()), 4), round(float(np.percentile(boot, 2.5)), 4), round(float(np.percentile(boot, 97.5)), 4)]
-
-
 def summarize(rows):
-    """Mean effects, the share of trades both partners gain from, and the partner's advantage D by lead."""
+    """Mean effects, the share of trades both partners gain from, and the partner's advantage D by lead, each
+    interval from resampling whole games (metrics.boot_test)."""
+    games = np.array([r["game"] for r in rows])
+    mean = lambda x: lambda w: (w * x).sum() / w.sum()
+    ci = lambda x: boot_test(games, mean(x))[:3]  # [mean, 95% low, 95% high]
     summary = {k: ci(np.array([r[k] for r in rows])) for k in ("proposer", "partner", "outsiders")}
     summary["both_gain"] = round(float(np.mean([r["proposer"] > 0 and r["partner"] > 0 for r in rows])), 3)
-    gain = np.array([(r["proposer"] + r["partner"]) / 2 for r in rows])
-    summary["trader_gain"] = boot_test(np.arange(len(rows)), lambda w: (w * gain).sum() / w.sum())
+    summary["trader_gain"] = boot_test(games, mean(np.array([(r["proposer"] + r["partner"]) / 2 for r in rows])))
     D = np.array([r["partner"] - r["proposer"] for r in rows])
     summary["partner_advantage"] = ci(D)
     for sfx in ("", "_true"):
         lead = np.clip([r["proposer_lead" + sfx] for r in rows], -3, 3).astype(float)
-        summary["advantage_slope" + sfx] = boot_test(np.arange(len(rows)), lambda w: ols_slope(lead, D, w))
+        summary["advantage_slope" + sfx] = boot_test(games, lambda w: ols_slope(lead, D, w))
+    summary["games"] = len(np.unique(games))
     return summary
 
 
@@ -163,11 +165,13 @@ def main():
     for c in range(0, len(trades), m):
         for trade, d in zip(trades[c:c + m], effects(roll, trades[c:c + m], args.rollouts, first=c)):
             outsiders = [s for s in range(4) if s not in (trade["proposer"], trade["partner"])]
-            rows.append(dict(context(trade), proposer=float(d[trade["proposer"]]), partner=float(d[trade["partner"]]),
+            rows.append(dict(context(trade), game=trade["game"], proposer=float(d[trade["proposer"]]),
+                             partner=float(d[trade["partner"]]),
                              outsiders=float(d[outsiders].mean())))
         if (c + m) // 100 > c // 100 or c + m >= len(trades):
             print(f"{len(rows)} trades done", flush=True)
     summary = summarize(rows)
+    print(f"{len(rows)} trades from {summary['games']} games; every interval resamples whole games")
     print("change in win probability from a trade [mean, 95% CI]:")
     for k in ("proposer", "partner", "outsiders"):
         print(f"  {k:>9}: {summary[k]}")

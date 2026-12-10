@@ -43,6 +43,10 @@ Whatever was run differently from `EXPERIMENTS.md`: what, why, the command used.
    `both_gain` counts trades whose estimated effects are both > 0, so with 40 pairs per trade it carries more noise
    than with 200 (descriptive only). AZ collects its trades with search, which makes a trade far dearer than a
    rollout: its counts follow its two-minute pilot (section 5) by the same rule, at 80,000 rollout games.
+   (d) User, 2026-12-10: every interval of `counterfactual.py` (`trader_gain`, `proposer`, `partner`, `outsiders`,
+   `partner_advantage`, `advantage_slope`) resamples the self-play games the trades come from, not single trades, since
+   more trades per run means more trades from one game. Each trade row carries `game`; the summary has `games`. Test
+   `test_counterfactual_intervals_resample_games`.
 6. **PPO and DQN run on another machine, on the CPU.** User decision 2026-12-10: the PPO and DQN runs of section 4
    (`run_ppo_dqn.sh`, `run_b2_training.sh`) run on the user's MacBook (macOS, CPU only) while `az_big_s1` trains on
    the workstation, instead of on the workstation after it. Commands, checkpoints, game counts, seeds and workers are

@@ -475,6 +475,22 @@ def test_rollouts_trade_no_more_that_turn_and_pair_their_seeds():
     assert cf.effects(RandomAgent(0), trades, k, 0).shape == (3, 4)
 
 
+def test_counterfactual_intervals_resample_games():
+    import counterfactual as cf
+
+    rng = np.random.default_rng(0)
+    once = [dict(game=g, proposer=float(p), partner=float(q), outsiders=0.0, proposer_lead=int(l), proposer_lead_true=int(l))
+            for g, (p, q, l) in enumerate(zip(rng.normal(0.02, 0.1, 60), rng.normal(0.01, 0.1, 60), rng.integers(-3, 4, 60)))]
+    four = [r for r in once for _ in range(4)]  # every game's trade four times: no new information
+    a, b = cf.summarize(once), cf.summarize(four)
+    for k in ("trader_gain", "advantage_slope", "proposer", "partner_advantage"):
+        assert a[k] == b[k], k
+    assert a["games"] == b["games"] == 60
+    naive = cf.summarize([dict(r, game=i) for i, r in enumerate(four)])  # the copies taken as separate games
+    width = lambda s: s["trader_gain"][2] - s["trader_gain"][1]
+    assert width(naive) < 0.6 * width(b)
+
+
 def test_league_state_round_trip():
     league = League(8, 0.5, size=4, seed=0)
     for i in range(1, 7):  # 6 snapshots into 3 slots: random evictions

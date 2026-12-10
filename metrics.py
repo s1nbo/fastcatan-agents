@@ -39,7 +39,7 @@ results/metrics.jsonl.
 (results/verdicts.jsonl).
 - H1: the single-trade effect, the mean change in win probability of the two trading partners
   (confirm vs cancel), from the counterfactual.py row of CKPT with the most trades (then the latest),
-  bootstrapped over trades. B2 (the 2v2 row of CKPT against itself in results/eval.jsonl with A
+  bootstrapped over the games the trades come from. B2 (the 2v2 row of CKPT against itself in results/eval.jsonl with A
   trading and B not; exact binomial test among decided games) is printed as a secondary test.
 - H2 (lead_slope), H3 (trade_terms_slope) and H5 (stage_slope): from the latest results/metrics.jsonl
   row named NAME.

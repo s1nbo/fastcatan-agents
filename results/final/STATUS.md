@@ -10,14 +10,15 @@ Spec: `EXPERIMENTS.md` (repo root, 2026-12-10). It replaces `PLAN.md`. Deviation
 | C2 `probe.py`: army swap never touches R; `stage`, `by_stage`; third-player probe (`city_up_bytes`, `third_*`) | done 2026-12-10, tests `test_probe_lead_edits_...` (updated) and `test_probe_city_up_bytes_is_the_engine_city` |
 | C3 `robber.py` | done 2026-12-10 (user: "do the p2 code now as well"), test `test_robber_reads_the_observation_and_finds_no_bias_in_a_uniform_choice`; `--workers` added for AZ (section 4: AZ commands add `--workers 12`) |
 | C4 `CLAUDE.md` | done (the az_long2_s1 pick entered by the selection's session; the final AZ model after az_big_s1) |
-| `counterfactual.py` rollouts (user, 2026-12-10): no offer in either branch for the rest of the trade's turn, the same seeds in both branches of a pair (common random numbers), several trades per batch; PPO and DQN 1,000 trades x 40 pairs (DEVIATIONS 5) | done 2026-12-10, test `test_rollouts_trade_no_more_that_turn_and_pair_their_seeds` |
+| `counterfactual.py` rollouts (user, 2026-12-10): no offer in either branch for the rest of the trade's turn, the same seeds in both branches of a pair (common random numbers), several trades per batch; PPO and DQN 1,000 trades x 40 pairs; intervals resample games (DEVIATIONS 5) | done 2026-12-10, tests `test_rollouts_trade_no_more_that_turn_and_pair_their_seeds`, `test_counterfactual_intervals_resample_games` |
 | AZ search settings: `AZAgent.load` (alphazero.py) sets TOP_K, C_PUCT, C_VISIT, C_SCALE from the checkpoint's run `config.json`, so `evaluate.py`, `probe.py`, `counterfactual.py` and `robber.py` all search with TOP_K 8 | done 2026-12-10 13:41 (user asked to do it now), test `test_az_checkpoints_search_with_their_runs_settings` |
 
 `pytest -q test_core.py` on 2026-12-10 04:10: 17 of 18 pass. `test_ppo_resume_after_a_crash` failed on
 `state["snapshots"] > 0`: no game finished in its 0.006 h budget while the AZ selection held ~20 cores
 (`total_games 0`). Rerun when the machine is idle; it must pass on the commit that produces the results.
 2026-12-10 ~18:30, after the `counterfactual.py` change: 20 of 21 pass, and the same test fails the same way
-(`snapshots` 0) while az_big_s1 and its progress match hold the machine.
+(`snapshots` 0) while az_big_s1 and its progress match hold the machine. ~19:00, after the game bootstrap
+(DEVIATIONS 5d): 21 of 22 pass, the same test failing the same way.
 
 ## Runs
 
@@ -80,7 +81,7 @@ the workstation's GPU, so the games are not the same as a GPU run's, only equall
 1. The selection of az_long2_s1 runs to its end unchanged (its last match, the pick against `ab` K = 8 with
    TOP_K 16, is not used as the `ab` run; DEVIATIONS 1).
 2. The TOP_K fix is in (`AZAgent.load`, 2026-12-10 13:41, while az_big_s1 trained). `pytest -q test_core.py`: 20 passed.
-   The `counterfactual.py` fix (DEVIATIONS 5) is in; 21 tests, run them again on an idle machine before step 3.
+   The `counterfactual.py` fix (DEVIATIONS 5) is in; 22 tests, run them again on an idle machine before step 3.
 3. `results/final/run_ppo_dqn.sh`: `pytest -q test_core.py`, then every PPO and DQN run of section 4 plus the random
    controls, P0 first, then P1 (`crossplay` PPO-DQN), JOBS at once (default: number of cores), then the four `b-ab`
    jobs one after the other (each splits over 10 processes). It records the machine and versions (`runlogs/env.txt`),
