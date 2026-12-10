@@ -34,7 +34,7 @@ jobs() {  # name|command; the long ones first
     echo "logs_$x|$PY evaluate.py vs $X $X --games 10000 --events $L/$x.fcev && $PY metrics.py $L/$x.*.fcev --name $x"
     echo "b2_$x|$PY evaluate.py vs $X $X --trades-a on --trades-b off --games 10000"
     echo "b3_$x|$PY evaluate.py vs $X $X --seats 1v3 --trades-a off --trades-b on --games 10000"
-    echo "rollouts_$x|$PY counterfactual.py $X --trades 200 --rollouts 200"
+    echo "rollouts_$x|$PY counterfactual.py $X --trades 1000 --rollouts 40"
     echo "probe_$x|$PY probe.py $X --states 1000"
     echo "random_$x|$PY evaluate.py vs $X random --seats 1v3 --games 2400"
   done

@@ -434,6 +434,47 @@ def test_robber_reads_the_observation_and_finds_no_bias_in_a_uniform_choice():
     assert out["tile_share"]["moves"] > 1000 and abs(out["tile_share"]["difference"][0]) < 0.03
 
 
+def test_rollouts_trade_no_more_that_turn_and_pair_their_seeds():
+    import counterfactual as cf
+    from common import run
+
+    found = []
+
+    def grab(env, obs, mask, seat, status, actions):  # moments where a proposer confirms a trade
+        for i in np.flatnonzero((actions >= A.TRADE_CONFIRM_BASE) & (actions < A.TRADE_CONFIRM_BASE + 4)):
+            found.append(dict(snapshot=env.snapshot(int(i)), proposer=int(seat[i]),
+                              partner=int(actions[i] - A.TRADE_CONFIRM_BASE), turn=int(status[i, 2])))
+        return len(found) >= 3
+
+    env = fc.BatchedEnv(16, seed=7)
+    env.reset()
+    run([RandomAgent(0)] * 4, env, TradeRules(16, True), on_step=grab)
+    trades, k = found[:3], 8
+    player = np.r_[ADD.start:ADD.stop, A.TRADE_OPEN, A.TRADE_ACCEPT, A.TRADE_DECLINE, A.TRADE_CANCEL,
+                   A.TRADE_CONFIRM_BASE:A.TRADE_CONFIRM_BASE + 4]
+    later = []
+
+    def no_trade(env, obs, mask, seat, status, actions):  # the trade's turn: no player-trade move is legal
+        now = (status[:, 0] == 0) & (status[:, 2] == turn)
+        assert not mask[now][:, player].any()
+        later.append(((status[:, 2] > turn) & (actions == A.TRADE_OPEN)).sum())
+
+    env, rules, moves, seeds = cf.branches(trades, k, 0)
+    turn = rules.turn.copy()
+    assert (moves[:k] == A.TRADE_CONFIRM_BASE + trades[0]["partner"]).all() and (moves[k:2 * k] == A.TRADE_CANCEL).all()
+    env.step(moves, np.zeros(env.num_envs, np.uint8))
+    run([cf.Paired(RandomAgent(0), seeds)] * 4, env, rules, on_step=no_trade)
+    assert sum(later) > 0  # later turns trade as usual
+
+    env, rules, moves, seeds = cf.branches(trades, k, 0)
+    moves[:] = A.TRADE_CANCEL  # both branches cancel: with the same seeds, each pair plays the same game
+    env.step(moves, np.zeros(env.num_envs, np.uint8))
+    status = run([cf.Paired(RandomAgent(0), seeds)] * 4, env, rules).reshape(3, 2, k, -1)
+    assert (status[:, 0] == status[:, 1]).all()
+    assert len({tuple(r) for r in status[0, 0]}) > 1  # while the copies of one branch differ
+    assert cf.effects(RandomAgent(0), trades, k, 0).shape == (3, 4)
+
+
 def test_league_state_round_trip():
     league = League(8, 0.5, size=4, seed=0)
     for i in range(1, 7):  # 6 snapshots into 3 slots: random evictions

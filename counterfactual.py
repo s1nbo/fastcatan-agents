@@ -1,11 +1,16 @@
 """Per-trade counterfactuals (question 2): who gains from a trade?
 
-    python counterfactual.py runs/a/ckpt_01000.pt --trades 200 --rollouts 200
+    python counterfactual.py runs/a/ckpt_01000.pt --trades 1000 --rollouts 40
 
 From the agent's own self-play, take moments where a proposer is about to confirm a trade. Each
 moment is copied 2 x ROLLOUTS times: half confirm the trade, half cancel it, and every copy is
-played to the end with fresh dice and the same agent in every seat. The difference in win rate
-is the trade's effect on the proposer, on the partner and on the two outsiders. Search agents
+played to the end with the same agent in every seat. In both branches no seat may build or open
+another offer for the rest of that turn, so the branches differ in this one trade (later turns
+trade as usual). Copy j plays both branches with the same seeds (common random numbers): the
+engine's RNG (dice, dev cards, steals; one stream, so a pair's dice part once one branch draws
+more) and the uniform behind every move the agent samples. A pair parts only where the trade makes
+it part. The difference in win rate is the trade's effect on the proposer, on the partner and on
+the two outsiders. Several trades share one batch of rollout games (BATCH). Search agents
 collect the trades with search (the trades they really make) but play the rollouts with their
 network alone (a full search per move would take days).
 H1 (primary): the trade effect, the mean over trades of (effect on proposer + effect on partner) / 2,
@@ -28,16 +33,18 @@ import fastcatan as fc
 import numpy as np
 import torch
 
-from common import ROOT, A, TradeRules, run
+from common import MAX_OFFERS, ROOT, A, TradeRules, run
 from evaluate import load
 from metrics import boot_test, ols_slope
+
+BATCH = 512  # rollout games per BatchedEnv: the rollouts of several trades when --rollouts is small
 
 rng = np.random.default_rng(0)
 
 
 def collect(agent, n):
-    """n trades about to be confirmed, with the trade-rule counters of that moment, drawn uniformly from
-    a quarter of all trades in whole games (every batch is played to the end, so late trades count)."""
+    """n trades about to be confirmed, with the turn of that moment, drawn uniformly from a quarter of all
+    trades in whole games (every batch is played to the end, so late trades count)."""
     found, seed = [], 0
     while len(found) < n:
         rules = TradeRules(64, True)
@@ -46,8 +53,7 @@ def collect(agent, n):
             for i in np.flatnonzero((actions >= A.TRADE_CONFIRM_BASE) & (actions < A.TRADE_CONFIRM_BASE + 4)):
                 if rng.random() < 0.25:  # spread over games
                     found.append(dict(snapshot=env.snapshot(int(i)), proposer=int(seat[i]),
-                                      partner=int(actions[i] - A.TRADE_CONFIRM_BASE), adds=rules.adds[i].copy(),
-                                      offers=rules.offers[i].copy(), turn=int(rules.turn[i])))
+                                      partner=int(actions[i] - A.TRADE_CONFIRM_BASE), turn=int(rules.turn[i])))
 
         env = fc.BatchedEnv(64, seed=5_000 + seed)
         env.reset()
@@ -56,17 +62,56 @@ def collect(agent, n):
     return [found[i] for i in sorted(rng.choice(len(found), n, replace=False))]
 
 
-def effect(agent, trade, k, seed):
-    """Win rate per seat with the trade minus without it, over k rollouts each."""
-    env = fc.BatchedEnv(2 * k, seed=seed)
-    env.load_snapshots(np.repeat(np.frombuffer(trade["snapshot"], np.uint8)[None], 2 * k, axis=0))
-    env.reseed(np.arange(2 * k, dtype=np.uint64) + np.uint64(seed) * np.uint64(1_000_003))  # fresh dice per copy
-    first = np.r_[np.full(k, A.TRADE_CONFIRM_BASE + trade["partner"]), np.full(k, A.TRADE_CANCEL)].astype(np.uint32)
-    env.step(first, np.zeros(2 * k, np.uint8))
-    rules = TradeRules(2 * k, True)
-    rules.adds[:], rules.offers[:], rules.turn[:] = trade["adds"], trade["offers"], trade["turn"]
-    won = run([agent] * 4, env, rules)[:, 1][:, None] == np.arange(4)
-    return won[:k].mean(0) - won[k:].mean(0)
+def mix(z):
+    """splitmix64's finalizer, a bijection of uint64 (wraps around)."""
+    z = z + np.uint64(0x9E3779B97F4A7C15)
+    z = (z ^ (z >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)
+    z = (z ^ (z >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)
+    return z ^ (z >> np.uint64(31))
+
+
+class Paired:
+    """Plays `agent`'s own action distribution (agent.probs), drawing move n of game i from a uniform that
+    depends only on seeds[i] and n: games with the same seed draw the same uniforms, move for move."""
+
+    def __init__(self, agent, seeds):
+        self.agent, self.key = agent, mix(seeds.astype(np.uint64) ^ np.uint64(0x243F6A8885A308D3))
+        self.moves = np.zeros(len(seeds), np.uint64)
+
+    def act(self, env, idx, obs, mask, seat, rules):
+        cdf = np.cumsum(self.agent.probs(env, idx, obs, mask, seat, rules), 1, dtype=np.float64)
+        u = (mix(self.key[idx] + self.moves[idx]) >> np.uint64(11)) * 2.0**-53  # in [0, 1)
+        self.moves[idx] += np.uint64(1)
+        actions = (cdf <= u[:, None] * cdf[:, -1:]).sum(1)  # the first action whose cdf passes u
+        assert mask[np.arange(len(idx)), actions].all()
+        return actions.astype(np.uint32), None
+
+
+def branches(trades, k, first):
+    """The rollout games of `trades`, before their first move: per trade k games that confirm it, then k that
+    cancel it. Returns env, rules, the first moves and the seed of each game. Copy j of trade `first` + t has
+    seed (first + t) * 1_000_003 + j in both branches. The rules allow no other offer for the rest of the turn."""
+    n = 2 * k * len(trades)
+    env = fc.BatchedEnv(n, seed=first)
+    env.load_snapshots(np.stack([np.frombuffer(t["snapshot"], np.uint8) for t in trades]).repeat(2 * k, 0))
+    seeds = (np.arange(first, first + len(trades), dtype=np.uint64)[:, None] * np.uint64(1_000_003)
+             + np.tile(np.arange(k, dtype=np.uint64), 2)).ravel()
+    env.reseed(seeds)
+    moves = np.concatenate([np.r_[np.full(k, A.TRADE_CONFIRM_BASE + t["partner"]), np.full(k, A.TRADE_CANCEL)]
+                            for t in trades]).astype(np.uint32)
+    rules = TradeRules(n, True)
+    rules.turn[:] = np.repeat([t["turn"] for t in trades], 2 * k)
+    rules.offers[:] = MAX_OFFERS  # every seat, until the turn ends (TradeRules resets the counters then)
+    return env, rules, moves, seeds
+
+
+def effects(agent, trades, k, first):
+    """Per trade, the win rate per seat with the trade minus without it, over k pairs of rollouts: (trades, 4)."""
+    env, rules, moves, seeds = branches(trades, k, first)
+    env.step(moves, np.zeros(env.num_envs, np.uint8))
+    won = run([Paired(agent, seeds)] * 4, env, rules)[:, 1][:, None] == np.arange(4)
+    won = won.reshape(len(trades), 2, k, 4).mean(2)
+    return won[:, 0] - won[:, 1]
 
 
 def context(trade):
@@ -103,8 +148,8 @@ def summarize(rows):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("agent")
-    p.add_argument("--trades", type=int, default=200)
-    p.add_argument("--rollouts", type=int, default=200, help="per branch")
+    p.add_argument("--trades", type=int, default=1000)
+    p.add_argument("--rollouts", type=int, default=40, help="pairs per trade (one game per branch)")
     args = p.parse_args()
     torch.manual_seed(0)  # PPO samples its moves with torch's RNG
     agent = load(args.agent)
@@ -113,14 +158,15 @@ def main():
         roll = copy.copy(agent)
         roll.n_sims = 0
 
-    rows = []
-    for t, trade in enumerate(collect(agent, args.trades)):
-        d = effect(roll, trade, args.rollouts, seed=t)
-        outsiders = [s for s in range(4) if s not in (trade["proposer"], trade["partner"])]
-        rows.append(dict(context(trade), proposer=float(d[trade["proposer"]]), partner=float(d[trade["partner"]]),
-                         outsiders=float(d[outsiders].mean())))
-        if (t + 1) % 20 == 0:
-            print(f"{t + 1} trades done", flush=True)
+    rows, trades = [], collect(agent, args.trades)
+    m = max(1, BATCH // (2 * args.rollouts))  # trades per batch
+    for c in range(0, len(trades), m):
+        for trade, d in zip(trades[c:c + m], effects(roll, trades[c:c + m], args.rollouts, first=c)):
+            outsiders = [s for s in range(4) if s not in (trade["proposer"], trade["partner"])]
+            rows.append(dict(context(trade), proposer=float(d[trade["proposer"]]), partner=float(d[trade["partner"]]),
+                             outsiders=float(d[outsiders].mean())))
+        if (c + m) // 100 > c // 100 or c + m >= len(trades):
+            print(f"{len(rows)} trades done", flush=True)
     summary = summarize(rows)
     print("change in win probability from a trade [mean, 95% CI]:")
     for k in ("proposer", "partner", "outsiders"):

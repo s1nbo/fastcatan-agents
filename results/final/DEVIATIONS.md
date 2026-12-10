@@ -23,7 +23,27 @@ Whatever was run differently from `EXPERIMENTS.md`: what, why, the command used.
 4. **`b2-training` for AZ: 1,000 games per checkpoint, not 4,000.** User decision 2026-12-10, so the run matches
    thesis Table 4.2. Command per kept checkpoint `$CK` of the final AZ run:
    `evaluate.py vs $CK $CK --trades-a on --trades-b off --games 1000 --workers 10`. PPO and DQN keep 4,000.
-5. **PPO and DQN run on another machine, on the CPU.** User decision 2026-12-10: the PPO and DQN runs of section 4
+5. **`counterfactual.py` rollouts (user, 2026-12-10, before any `rollouts` run).** Two flaws the spec froze in:
+   after a cancel the proposer could open another offer in the same turn, so the no-trade branch could still hold a
+   trade (random agents in 640 rollout games: 120 offers and 21 confirmed trades in that turn), and the two branches
+   ran on independent seeds. Now (a) in both branches no seat may build or open an offer for the rest of that turn
+   (the agent-side offer counter is set to its cap; later turns trade as usual), so the branches differ in this one
+   trade; (b) pair j of a trade plays both branches with the same seeds: the engine's RNG and the uniform behind each
+   move the agent samples (`Paired` over `agent.probs`, the agent's own distribution). Test
+   `test_rollouts_trade_no_more_that_turn_and_pair_their_seeds`. (c) PPO and DQN: 1,000 trades x 40 rollout pairs
+   (`--trades 1000 --rollouts 40`), not 200 x 200: the same 80,000 games per learner. The user asked to consider more
+   trades with fewer rollouts each, since the interval is bootstrapped over trades. The choice comes from a design
+   pilot that measured only variance components and costs, never an effect, on other boards (seed 50,000+) and other
+   rollout seeds (`results/final/counterfactual_pilot.py`, rows in `counterfactual_pilot.jsonl`; 48 trades x 32 pairs
+   each). With s2 = variance of one pair's difference in (proposer + partner) / 2 (CRN: 70% of PPO pairs and 76% of DQN
+   pairs end the same), sigma_b2 = variance of the true per-trade effects, c_t and c_r = seconds per collected trade
+   and per rollout game: PPO s2 0.073, sigma_b2 0.00075; DQN s2 0.060, sigma_b2 0.00090; the best pairs per trade,
+   sqrt(s2 c_t / (2 sigma_b2 c_r)), is about 30 for both. Predicted standard error of `trader_gain`: PPO 0.0016
+   (200 x 200: 0.0024), DQN 0.0016 (0.0025), for about 15-25% more time (the extra trades must be collected).
+   `both_gain` counts trades whose estimated effects are both > 0, so with 40 pairs per trade it carries more noise
+   than with 200 (descriptive only). AZ collects its trades with search, which makes a trade far dearer than a
+   rollout: its counts follow its two-minute pilot (section 5) by the same rule, at 80,000 rollout games.
+6. **PPO and DQN run on another machine, on the CPU.** User decision 2026-12-10: the PPO and DQN runs of section 4
    (`run_ppo_dqn.sh`, `run_b2_training.sh`) run on the user's MacBook (macOS, CPU only) while `az_big_s1` trains on
    the workstation, instead of on the workstation after it. Commands, checkpoints, game counts, seeds and workers are
    those of EXPERIMENTS.md. The checkpoints come from the Hugging Face repo `s1nbo/fastcatan-agents` (byte copies of
