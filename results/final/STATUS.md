@@ -9,10 +9,10 @@ Spec: `EXPERIMENTS.md` (repo root, 2026-12-10). It replaces `PLAN.md`. Deviation
 | C1 `metrics.py`: `gap_p`, `gap_o`, `stage`; `split_slope_*`, `stage_slope` (H4), `*_per_turn_by_stage`; H4 in `--verdicts`, `--control` removed; B3 and B_AB descriptive | done 2026-12-10, test `test_metrics_stage_and_common_threat_slopes` |
 | C2 `probe.py`: army swap never touches R; `stage`, `by_stage`; third-player probe (`city_up_bytes`, `third_*`) | done 2026-12-10, tests `test_probe_lead_edits_...` (updated) and `test_probe_city_up_bytes_is_the_engine_city` |
 | C3 `robber.py` | done 2026-12-10 (user: "do the p2 code now as well"), test `test_robber_reads_the_observation_and_finds_no_bias_in_a_uniform_choice`; `--workers` added for AZ (section 4: AZ commands add `--workers 12`) |
-| C4 `CLAUDE.md` | done (the az_long2_s1 pick entered by the selection's session; the final AZ model after az_big_s1) |
+| C4 `CLAUDE.md` | done (the az_long2_s1 pick entered by the selection's session; the final AZ model after az_boot_s1, DEVIATIONS 8) |
 | `counterfactual.py` rollouts (user, 2026-12-10): no offer in either branch for the rest of the trade's turn, the same seeds in both branches of a pair (common random numbers), several trades per batch; PPO and DQN 1,000 trades x 40 pairs; intervals resample games (DEVIATIONS 5) | done 2026-12-10, tests `test_rollouts_trade_no_more_that_turn_and_pair_their_seeds`, `test_counterfactual_intervals_resample_games` |
 | AZ search settings: `AZAgent.load` (alphazero.py) sets TOP_K, C_PUCT, C_VISIT, C_SCALE from the checkpoint's run `config.json`, so `evaluate.py`, `probe.py`, `counterfactual.py` and `robber.py` all search with TOP_K 8 | done 2026-12-10 13:41 (user asked to do it now), test `test_az_checkpoints_search_with_their_runs_settings` |
-| After the freeze (user-approved, DEVIATIONS 7): H4 = stage slope, H5 = consistency, as in the thesis; choice sets only where the leads differ (`metrics.py`, `robber.py`); `fastcatan` version in probe, counterfactual and robber rows | done 2026-12-10, test `test_metrics_choice_sets_are_offers_whose_acceptors_differ_in_lead`, robber test extended; pytest 22 of 23 (`test_ppo_resume_after_a_crash` fails under az_big_s1's load as before) |
+| After the freeze (user-approved, DEVIATIONS 7): H4 = stage slope, H5 = consistency, as in the thesis; choice sets only where the leads differ (`metrics.py`, `robber.py`); `fastcatan` version in probe, counterfactual and robber rows | done 2026-12-10, test `test_metrics_choice_sets_are_offers_whose_acceptors_differ_in_lead`, robber test extended; pytest 22 of 23 on the workstation (`test_ppo_resume_after_a_crash` fails under az_big_s1's load as before), 23 of 23 on the MacBook's clean clone of aff8090, the commit of its PPO and DQN results (`runlogs/pytest.log`) |
 
 `pytest -q test_core.py` on 2026-12-10 04:10: 17 of 18 pass. `test_ppo_resume_after_a_crash` failed on
 `state["snapshots"] > 0`: no game finished in its 0.006 h budget while the AZ selection held ~20 cores
@@ -27,16 +27,16 @@ Spec: `EXPERIMENTS.md` (repo root, 2026-12-10). It replaces `PLAN.md`. Deviation
 
 | Run | PPO | DQN | AZ |
 | --- | --- | --- | --- |
-| `random` (1v3, 2,400) | done 2026-12-10 (MacBook): 1.000 [0.998, 1.000] | done: 0.999 [0.997, 1.000] | after az_big_s1 and the AZ pick |
+| `random` (1v3, 2,400) | done 2026-12-10 (MacBook): 1.000 [0.998, 1.000] | done: 0.999 [0.997, 1.000] | after az_boot_s1 and the AZ pick |
 | `ab` (2v2, 1,000, K = 8, `--workers 10`) | **reuse** eval.jsonl 2026-11-30 16:25: 0.1455 | **reuse** eval.jsonl 2026-12-07 15:51: 0.313 | rerun after the AZ pick (the selection's own `ab` row searches with TOP_K 16) |
-| `b2` (10,000 [2,400]) + random control | done: 0.332 [0.327, 0.336] | done: 0.264 [0.259, 0.269] | after az_big_s1 and the AZ pick |
-| `b3` (10,000 [2,400]) + random control | done: 0.107 [0.101, 0.113] | done: 0.224 [0.216, 0.232] | after az_big_s1 and the AZ pick |
-| `logs` (10,000 [2,400]) + `metrics.py` | done (`metrics.jsonl` `ppo`) | done (`metrics.jsonl` `dqn`) | after az_big_s1 and the AZ pick |
-| `rollouts` (PPO, DQN 1,000 trades x 2 x 40; AZ from its pilot, DEVIATIONS 5) | done: `trader_gain` 0.0111 [0.0083, 0.0139] | done: 0.0158 [0.0126, 0.0194] | after az_big_s1 and the AZ pick |
-| `probe` (1,000 states) | done: 568 usable states, `sanity.gap` 0.255 [0.228, 0.282] | done: 592 usable states, 0.184 [0.152, 0.216] | after az_big_s1 and the AZ pick |
+| `b2` (10,000 [2,400]) + random control | done: 0.332 [0.327, 0.336] | done: 0.264 [0.259, 0.269] | after az_boot_s1 and the AZ pick |
+| `b3` (10,000 [2,400]) + random control | done: 0.107 [0.101, 0.113] | done: 0.224 [0.216, 0.232] | after az_boot_s1 and the AZ pick |
+| `logs` (10,000 [2,400]) + `metrics.py` | done (`metrics.jsonl` `ppo`) | done (`metrics.jsonl` `dqn`) | after az_boot_s1 and the AZ pick |
+| `rollouts` (PPO, DQN 1,000 trades x 2 x 40; AZ from its pilot, DEVIATIONS 5) | done: `trader_gain` 0.0111 [0.0083, 0.0139] | done: 0.0158 [0.0126, 0.0194] | after az_boot_s1 and the AZ pick |
+| `probe` (1,000 states) | done: 568 usable states, `sanity.gap` 0.255 [0.228, 0.282] | done: 592 usable states, 0.184 [0.152, 0.216] | after az_boot_s1 and the AZ pick |
 | `verdicts` | after AZ (one Holm family over all learners) | | |
 | `crossplay` (P1, 2,400 per pair) | PPO-DQN done: PPO 0.132 [0.123, 0.141] (`metrics.jsonl` `x_ppo_dqn`) | | PPO-AZ, DQN-AZ |
-| `b-ab` (P1, 2,000 per condition) | done: AB 0.219 [0.201, 0.238] (on), 0.464 [0.442, 0.485] (off) | done: 0.168 [0.152, 0.185] (on), 0.210 [0.193, 0.229] (off) | after az_big_s1 and the AZ pick |
+| `b-ab` (P1, 2,000 per condition) | done: AB 0.219 [0.201, 0.238] (on), 0.464 [0.442, 0.485] (off) | done: 0.168 [0.152, 0.185] (on), 0.210 [0.193, 0.229] (off) | after az_boot_s1 and the AZ pick |
 | `b2-training` (P2; per checkpoint: PPO, DQN 4,000; AZ 1,000, `--workers 10`, DEVIATIONS 4) | done: 17 checkpoints | done: 43 checkpoints (step 0: 1,569 of 4,000 truncated; step 1e8: 12) | |
 | `robber` (P2, 10,000 [2,400]) | done: 58,091 choice sets | done: 45,039 choice sets | |
 
@@ -58,6 +58,12 @@ architecture. after that we can run our experiments").** `results/az_long/start_
 (`results/az_long/select.sh`) to exit, then trains `az_big_s1` (2048 x 3, otherwise az_long2_s1's settings,
 `results/az_long/big.json`) with `results/ppo_long/run.sh` (stop rule, at most 168 h). No AZ run of this file starts
 before that training ends. The AZ final model is then picked (az_long2_s1 or az_big_s1: user decision).
+
+**2026-12-11: `az_big_s1` stopped at 17.7 h, replaced by `az_boot_s1` (DEVIATIONS 8).** The AZ value heads memorized
+their replay games; `az_boot_s1` (`results/az_long/boot.json` = big.json + `VALUE_TURNS` 4) trains on the workstation
+since 2026-12-11 02:03 for at most 48 h (until about 13 Dec 02:00). The AZ runs of this file start after it and its
+selection; which AZ model is final is decided then. The `VALUE_TURNS` code is in the workstation checkout and joins
+this branch with the sync after that run.
 
 **2026-12-10, user: the PPO and DQN runs go on the MacBook now, while az_big_s1 trains on the workstation.** From a
 clean clone, so the commit that produced the results is recorded and pushed (`runlogs/env.txt`, `commit.txt`):
@@ -113,7 +119,7 @@ only), Python 3.12.13, torch 2.5.1, numpy 1.26.4, fastcatan 2.2.3 (PyPI wheel), 
 
 (none yet)
 
-## Exploratory tests for Chapter 5 (explain.py, DEVIATIONS 8)
+## Exploratory tests for Chapter 5 (explain.py, DEVIATIONS 9)
 
 User, 2026-12-11: tests that explain why PPO and DQN differ. Commit `explain.py`, `test_core.py` and
 `results/final/run_explain.sh` first, then on the MacBook: `caffeinate -i bash results/final/run_explain.sh` (44 jobs,

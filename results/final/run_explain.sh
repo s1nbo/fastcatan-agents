@@ -1,5 +1,5 @@
 #!/bin/bash
-# Exploratory tests for thesis Chapter 5 (explain.py; DEVIATIONS.md 8): why do PPO and DQN trade differently?
+# Exploratory tests for thesis Chapter 5 (explain.py; DEVIATIONS.md 9): why do PPO and DQN trade differently?
 # Not part of EXPERIMENTS.md. Rows go to results/explain.jsonl only. Runs on macOS (CPU) and Linux, like
 # run_ppo_dqn.sh, and needs the checkpoints that run_ppo_dqn.sh and run_b2_training.sh downloaded.
 #
