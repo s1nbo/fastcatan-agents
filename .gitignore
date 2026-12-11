@@ -14,3 +14,4 @@ __pycache__/
 .DS_Store
 # completion markers of results/final/run_*.sh
 results/final/runlogs/*.done
+results/final/explain_runlogs/*.done
