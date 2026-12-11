@@ -1,0 +1,19 @@
+102 trades done
+204 trades done
+300 trades done
+402 trades done
+504 trades done
+600 trades done
+702 trades done
+804 trades done
+900 trades done
+1000 trades done
+1000 trades from 684 games; every interval resamples whole games
+change in win probability from a trade [mean, 95% CI]:
+   proposer: [0.0325, 0.0258, 0.0396]
+    partner: [-0.001, -0.0056, 0.0038]
+  outsiders: [-0.0158, -0.0194, -0.0126]
+  trades where proposer and partner both gain: 0.095
+H1 trade effect, (proposer + partner) / 2 [estimate, 95% low, 95% high, p, se]: [0.0158, 0.0126, 0.0194, 2.69e-20, 0.00171]
+partner's advantage D = partner - proposer [mean, 95% CI]: [-0.0335, -0.043, -0.0238]
+slope of D per VP of the proposer's lead [estimate, 95% low, 95% high, p]: public [-0.0072, -0.0164, 0.0015, 0.108, 0.0045] | true [-0.0116, -0.0204, -0.0027, 0.00982, 0.0045]

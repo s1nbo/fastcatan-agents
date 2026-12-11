@@ -27,18 +27,18 @@ Spec: `EXPERIMENTS.md` (repo root, 2026-12-10). It replaces `PLAN.md`. Deviation
 
 | Run | PPO | DQN | AZ |
 | --- | --- | --- | --- |
-| `random` (1v3, 2,400) | to run | to run | after az_big_s1 and the AZ pick |
+| `random` (1v3, 2,400) | done 2026-12-10 (MacBook): 1.000 [0.998, 1.000] | done: 0.999 [0.997, 1.000] | after az_big_s1 and the AZ pick |
 | `ab` (2v2, 1,000, K = 8, `--workers 10`) | **reuse** eval.jsonl 2026-11-30 16:25: 0.1455 | **reuse** eval.jsonl 2026-12-07 15:51: 0.313 | rerun after the AZ pick (the selection's own `ab` row searches with TOP_K 16) |
-| `b2` (10,000 [2,400]) + random control | to run | to run | after az_big_s1 and the AZ pick |
-| `b3` (10,000 [2,400]) + random control | to run | to run | after az_big_s1 and the AZ pick |
-| `logs` (10,000 [2,400]) + `metrics.py` | to run | to run | after az_big_s1 and the AZ pick |
-| `rollouts` (PPO, DQN 1,000 trades x 2 x 40; AZ from its pilot, DEVIATIONS 5) | to run | to run | after az_big_s1 and the AZ pick |
-| `probe` (1,000 states) | to run | to run | after az_big_s1 and the AZ pick |
-| `verdicts` | after the above | | |
-| `crossplay` (P1, 2,400 per pair) | PPO-DQN | | PPO-AZ, DQN-AZ |
-| `b-ab` (P1, 2,000 per condition) | to run | to run | after az_big_s1 and the AZ pick |
-| `b2-training` (P2; per checkpoint: PPO, DQN 4,000; AZ 1,000, `--workers 10`, DEVIATIONS 4) | | | |
-| `robber` (P2, 10,000 [2,400]) | | | |
+| `b2` (10,000 [2,400]) + random control | done: 0.332 [0.327, 0.336] | done: 0.264 [0.259, 0.269] | after az_big_s1 and the AZ pick |
+| `b3` (10,000 [2,400]) + random control | done: 0.107 [0.101, 0.113] | done: 0.224 [0.216, 0.232] | after az_big_s1 and the AZ pick |
+| `logs` (10,000 [2,400]) + `metrics.py` | done (`metrics.jsonl` `ppo`) | done (`metrics.jsonl` `dqn`) | after az_big_s1 and the AZ pick |
+| `rollouts` (PPO, DQN 1,000 trades x 2 x 40; AZ from its pilot, DEVIATIONS 5) | done: `trader_gain` 0.0111 [0.0083, 0.0139] | done: 0.0158 [0.0126, 0.0194] | after az_big_s1 and the AZ pick |
+| `probe` (1,000 states) | done: 568 usable states, `sanity.gap` 0.255 [0.228, 0.282] | done: 592 usable states, 0.184 [0.152, 0.216] | after az_big_s1 and the AZ pick |
+| `verdicts` | after AZ (one Holm family over all learners) | | |
+| `crossplay` (P1, 2,400 per pair) | PPO-DQN done: PPO 0.132 [0.123, 0.141] (`metrics.jsonl` `x_ppo_dqn`) | | PPO-AZ, DQN-AZ |
+| `b-ab` (P1, 2,000 per condition) | done: AB 0.219 [0.201, 0.238] (on), 0.464 [0.442, 0.485] (off) | done: 0.168 [0.152, 0.185] (on), 0.210 [0.193, 0.229] (off) | after az_big_s1 and the AZ pick |
+| `b2-training` (P2; per checkpoint: PPO, DQN 4,000; AZ 1,000, `--workers 10`, DEVIATIONS 4) | done: 17 checkpoints | done: 43 checkpoints (step 0: 1,569 of 4,000 truncated; step 1e8: 12) | |
+| `robber` (P2, 10,000 [2,400]) | done: 58,091 choice sets | done: 45,039 choice sets | |
 
 Thesis Table 4.2 (user, 2026-12-10): it said 2,400 games for the event logs and the robber moves of PPO and DQN.
 The runs keep EXPERIMENTS.md's 10,000, and the user changes those two cells to 10,000. AZ stays at 2,400.
@@ -93,6 +93,21 @@ the workstation's GPU, so the games are not the same as a GPU run's, only equall
    `robber`: `robber.py $X --games 10000` (AZ: `--games 2400 --workers 12`).
 5. AZ: a two-minute pilot of each run, the estimates below, then the runs with `--workers 12` (10 where 12 does
    not divide), the bracketed game counts.
+
+## PPO and DQN runs on the MacBook (done 2026-12-10 19:30 to 23:02)
+
+Every PPO and DQN run of section 4 (P0, P1, P2) and the two random controls, from a clean clone of `thesis-release` at
+`aff8090` (0 changed tracked files; `runlogs/env.txt`, `runlogs/commit.txt`). MacBook Pro, Apple M5 (10 cores, CPU
+only), Python 3.12.13, torch 2.5.1, numpy 1.26.4, fastcatan 2.2.3 (PyPI wheel), checkpoints from Hugging Face
+`s1nbo/fastcatan-agents`. `pytest -q test_core.py` on the idle machine: 23 of 23 passed (`runlogs/pytest.log`).
+
+- `run_ppo_dqn.sh` (JOBS 10): 17 jobs, all done, none failed (19:30 to 21:15).
+- Then, as one wrapper once every job of it was done: `JOBS=8 run_b2_training.sh` (60 checkpoints, all done) and
+  alongside it `robber.py $PPO --games 10000` and `robber.py $DQN --games 10000` (`runlogs/robber_*.log`), 21:15 to 23:02.
+- Every `eval.jsonl` row of these runs (75) has `a_wins + b_wins + truncated` = its games. Games per row: 2,400 (`random`,
+  `crossplay`), 10,000 (`b2`, `b3`, `logs`, controls), 2,000 (`b-ab`), 4,000 (`b2-training`). Truncated games only in
+  `b2-training` of DQN at step 0 (1,569) and 1e8 (12).
+- The trade logs (`results/final/logs/*.fcev`, 2.1 GB) stay on the MacBook.
 
 ## AZ pilots (section 5: two minutes of each AZ run, estimated duration)
 

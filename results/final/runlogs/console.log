@@ -1,0 +1,173 @@
+== 2026-12-10 19:30:28 start, JOBS 10
+host MacBook-Pro-76.local, Darwin arm64, 10 cores
+python 3.12.13 | torch 2.5.1 | numpy 1.26.4 | fastcatan 2.2.3 | cuda False
+commit aff809044862b5ed0e9061b6240a8471ac43c1df, 0 changed tracked files
+2026-12-10 19:30:30 pytest -q test_core.py
+23 passed in 26.47s
+2026-12-10 19:30:56 start logs_ppo
+2026-12-10 19:30:56 start b3_ppo
+2026-12-10 19:30:56 start b2_ppo
+2026-12-10 19:30:56 start rollouts_ppo
+2026-12-10 19:30:56 start probe_ppo
+2026-12-10 19:30:56 start random_ppo
+2026-12-10 19:30:56 start logs_dqn
+2026-12-10 19:30:56 start b3_dqn
+2026-12-10 19:30:56 start rollouts_dqn
+2026-12-10 19:30:56 start b2_dqn
+2026-12-10 19:32:16 done  probe_ppo: [agent] third player: slope per VP of T's lead (predicted > 0) [0.0143, -0.0014, 0.0288, 0.0628, 0.0077]; by ratio {'R gets 2 for 1': [0.0096, -0.0128, 0.0313, 0.396, 0.01129], '1 for 1': [0.0193, 0.0007, 0.0372, 0.0375, 0.00926], 'R gives 2 for 1': [0.0141, -0.009, 0.0362, 0.221, 0.01156]}
+2026-12-10 19:32:16 start probe_dqn
+2026-12-10 19:32:56 done  probe_dqn: [agent] third player: slope per VP of T's lead (predicted > 0) [0.1178, 0.063, 0.1715, 4.25e-05, 0.02877]; by ratio {'R gets 2 for 1': [0.1178, 0.0458, 0.1926, 0.00203, 0.03815], '1 for 1': [0.1235, 0.0586, 0.1881, 0.000169, 0.03285], 'R gives 2 for 1': [0.1121, 0.0406, 0.1734, 0.000744, 0.03322]}
+2026-12-10 19:32:56 start random_dqn
+2026-12-10 19:36:26 done  random_dqn: A per-seat win rate 0.999 [0.997, 1.000] (chance 0.250, 1v3) | A 2398 B 2 truncated 0 of 2400 games
+2026-12-10 19:36:26 start b2_control
+2026-12-10 19:37:41 done  random_ppo: A per-seat win rate 1.000 [0.998, 1.000] (chance 0.250, 1v3) | A 2400 B 0 truncated 0 of 2400 games
+2026-12-10 19:37:41 start b3_control
+2026-12-10 19:39:00 done  b2_control: A per-seat win rate 0.252 [0.247, 0.257] (chance 0.250, 2v2) | A 5034 B 4966 truncated 0 of 10000 games
+2026-12-10 19:39:00 start crossplay_ppo_dqn
+2026-12-10 19:40:25 done  b3_control: A per-seat win rate 0.232 [0.224, 0.240] (chance 0.250, 1v3) | A 2319 B 7681 truncated 0 of 10000 games
+2026-12-10 19:51:32 done  b2_dqn: A per-seat win rate 0.264 [0.259, 0.269] (chance 0.250, 2v2) | A 5273 B 4727 truncated 0 of 10000 games
+2026-12-10 19:58:33 done  crossplay_ppo_dqn: benefit  runs/dqn_long_s1/ckpt_019000000000.pt (trades) vs runs/dqn_long_s1/ckpt_019000000000.pt (no trades): A per-seat win rate 0.264 [0.259, 0.269] over 10000 games
+2026-12-10 19:58:49 done  b3_dqn: A per-seat win rate 0.224 [0.216, 0.232] (chance 0.250, 1v3) | A 2242 B 7758 truncated 0 of 10000 games
+2026-12-10 20:06:42 done  b2_ppo: A per-seat win rate 0.332 [0.327, 0.336] (chance 0.250, 2v2) | A 6637 B 3363 truncated 0 of 10000 games
+2026-12-10 20:10:26 done  logs_dqn: benefit  runs/ppo_big_s1/ckpt_006000000000.pt (trades) vs runs/ppo_big_s1/ckpt_006000000000.pt (no trades): A per-seat win rate 0.332 [0.327, 0.336] over 10000 games
+2026-12-10 20:13:13 done  b3_ppo: A per-seat win rate 0.107 [0.101, 0.113] (chance 0.250, 1v3) | A 1070 B 8930 truncated 0 of 10000 games
+2026-12-10 20:25:54 done  logs_ppo: benefit  runs/ppo_big_s1/ckpt_006000000000.pt (trades) vs runs/ppo_big_s1/ckpt_006000000000.pt (no trades): A per-seat win rate 0.332 [0.327, 0.336] over 10000 games
+2026-12-10 20:38:03 done  rollouts_ppo: slope of D per VP of the proposer's lead [estimate, 95% low, 95% high, p]: public [-0.0089, -0.0142, -0.0041, 0.000671, 0.00263] | true [-0.0088, -0.0132, -0.0041, 0.000169, 0.00233]
+2026-12-10 20:41:59 done  rollouts_dqn: slope of D per VP of the proposer's lead [estimate, 95% low, 95% high, p]: public [-0.0072, -0.0164, 0.0015, 0.108, 0.0045] | true [-0.0116, -0.0204, -0.0027, 0.00982, 0.0045]
+2026-12-10 20:41:59 start b-ab_ppo_on
+2026-12-10 20:50:16 done  b-ab_ppo_on: A per-seat win rate 0.219 [0.201, 0.238] (chance 0.250, 1v3) | A 438 B 1562 truncated 0 of 2000 games
+2026-12-10 20:50:16 start b-ab_ppo_off
+2026-12-10 20:59:36 done  b-ab_ppo_off: A per-seat win rate 0.464 [0.442, 0.485] (chance 0.250, 1v3) | A 927 B 1073 truncated 0 of 2000 games
+2026-12-10 20:59:36 start b-ab_dqn_on
+2026-12-10 21:07:20 done  b-ab_dqn_on: A per-seat win rate 0.168 [0.152, 0.185] (chance 0.250, 1v3) | A 336 B 1664 truncated 0 of 2000 games
+2026-12-10 21:07:20 start b-ab_dqn_off
+2026-12-10 21:15:17 done  b-ab_dqn_off: A per-seat win rate 0.210 [0.193, 0.229] (chance 0.250, 1v3) | A 421 B 1579 truncated 0 of 2000 games
+2026-12-10 21:15:17 all done, 0 jobs not finished
+2026-12-10 21:15:17 P0/P1 complete, starting P2
+2026-12-10 21:15:17 start robber_ppo
+2026-12-10 21:15:17 start robber_dqn
+2026-12-10 21:15:17 start, 60 PPO/DQN checkpoints, 8 at once
+2026-12-10 21:15:17 start b2t_ppo_big_s1_0
+2026-12-10 21:15:17 start b2t_ppo_big_s1_500000000
+2026-12-10 21:15:17 start b2t_ppo_big_s1_100000000
+2026-12-10 21:15:17 start b2t_ppo_big_s1_200000000
+2026-12-10 21:15:17 start b2t_ppo_big_s1_1000000000
+2026-12-10 21:15:17 start b2t_ppo_big_s1_1500000000
+2026-12-10 21:15:17 start b2t_ppo_big_s1_2500000000
+2026-12-10 21:15:17 start b2t_ppo_big_s1_2000000000
+2026-12-10 21:34:58 done  b2t_ppo_big_s1_2500000000: A per-seat win rate 0.308 [0.300, 0.315] (chance 0.250, 2v2) | A 2463 B 1537 truncated 0 of 4000 games
+2026-12-10 21:34:58 start b2t_ppo_big_s1_3000000000
+2026-12-10 21:35:00 done  b2t_ppo_big_s1_2000000000: A per-seat win rate 0.287 [0.279, 0.294] (chance 0.250, 2v2) | A 2293 B 1707 truncated 0 of 4000 games
+2026-12-10 21:35:00 start b2t_ppo_big_s1_3500000000
+2026-12-10 21:35:43 done  b2t_ppo_big_s1_1500000000: A per-seat win rate 0.300 [0.292, 0.308] (chance 0.250, 2v2) | A 2400 B 1600 truncated 0 of 4000 games
+2026-12-10 21:35:43 start b2t_ppo_big_s1_4000000000
+2026-12-10 21:36:15 done  b2t_ppo_big_s1_500000000: A per-seat win rate 0.280 [0.273, 0.288] (chance 0.250, 2v2) | A 2243 B 1757 truncated 0 of 4000 games
+2026-12-10 21:36:15 start b2t_ppo_big_s1_4500000000
+2026-12-10 21:36:30 done  b2t_ppo_big_s1_1000000000: A per-seat win rate 0.282 [0.274, 0.289] (chance 0.250, 2v2) | A 2253 B 1747 truncated 0 of 4000 games
+2026-12-10 21:36:30 start b2t_ppo_big_s1_5000000000
+2026-12-10 21:39:52 done  b2t_ppo_big_s1_200000000: A per-seat win rate 0.266 [0.259, 0.274] (chance 0.250, 2v2) | A 2130 B 1870 truncated 0 of 4000 games
+2026-12-10 21:39:52 start b2t_ppo_big_s1_5500000000
+2026-12-10 21:42:15 done  b2t_ppo_big_s1_100000000: A per-seat win rate 0.280 [0.273, 0.288] (chance 0.250, 2v2) | A 2243 B 1757 truncated 0 of 4000 games
+2026-12-10 21:42:15 start b2t_ppo_big_s1_6000000000
+2026-12-10 21:53:24 done  b2t_ppo_big_s1_4000000000: A per-seat win rate 0.308 [0.301, 0.316] (chance 0.250, 2v2) | A 2467 B 1533 truncated 0 of 4000 games
+2026-12-10 21:53:24 start b2t_ppo_big_s1_6500000000
+2026-12-10 21:53:29 done  b2t_ppo_big_s1_3500000000: A per-seat win rate 0.327 [0.320, 0.334] (chance 0.250, 2v2) | A 2616 B 1384 truncated 0 of 4000 games
+2026-12-10 21:53:29 start b2t_ppo_big_s1_7000000000
+2026-12-10 21:54:00 done  b2t_ppo_big_s1_4500000000: A per-seat win rate 0.315 [0.308, 0.323] (chance 0.250, 2v2) | A 2522 B 1478 truncated 0 of 4000 games
+2026-12-10 21:54:00 start b2t_dqn_long_s1_0
+2026-12-10 21:54:00 done  b2t_ppo_big_s1_3000000000: A per-seat win rate 0.310 [0.303, 0.318] (chance 0.250, 2v2) | A 2483 B 1517 truncated 0 of 4000 games
+2026-12-10 21:54:00 start b2t_dqn_long_s1_100000000
+2026-12-10 21:54:17 done  b2t_ppo_big_s1_0: A per-seat win rate 0.260 [0.252, 0.268] (chance 0.250, 2v2) | A 2079 B 1921 truncated 0 of 4000 games
+2026-12-10 21:54:17 start b2t_dqn_long_s1_200000000
+2026-12-10 21:54:18 done  b2t_ppo_big_s1_5000000000: A per-seat win rate 0.321 [0.313, 0.328] (chance 0.250, 2v2) | A 2564 B 1436 truncated 0 of 4000 games
+2026-12-10 21:54:18 start b2t_dqn_long_s1_500000000
+2026-12-10 21:58:19 done  b2t_ppo_big_s1_5500000000: A per-seat win rate 0.325 [0.317, 0.332] (chance 0.250, 2v2) | A 2596 B 1404 truncated 0 of 4000 games
+2026-12-10 21:58:19 start b2t_dqn_long_s1_1000000000
+2026-12-10 22:00:29 done  b2t_ppo_big_s1_6000000000: A per-seat win rate 0.333 [0.326, 0.340] (chance 0.250, 2v2) | A 2664 B 1336 truncated 0 of 4000 games
+2026-12-10 22:00:29 start b2t_dqn_long_s1_1500000000
+2026-12-10 22:03:20 done  b2t_dqn_long_s1_500000000: A per-seat win rate 0.258 [0.250, 0.266] (chance 0.250, 2v2) | A 2063 B 1937 truncated 0 of 4000 games
+2026-12-10 22:03:20 start b2t_dqn_long_s1_2000000000
+2026-12-10 22:05:21 done  b2t_dqn_long_s1_1000000000: A per-seat win rate 0.284 [0.276, 0.291] (chance 0.250, 2v2) | A 2269 B 1731 truncated 0 of 4000 games
+2026-12-10 22:05:21 start b2t_dqn_long_s1_2500000000
+2026-12-10 22:07:28 done  b2t_dqn_long_s1_1500000000: A per-seat win rate 0.259 [0.251, 0.267] (chance 0.250, 2v2) | A 2072 B 1928 truncated 0 of 4000 games
+2026-12-10 22:07:28 start b2t_dqn_long_s1_3000000000
+2026-12-10 22:10:26 done  b2t_dqn_long_s1_2000000000: A per-seat win rate 0.273 [0.265, 0.280] (chance 0.250, 2v2) | A 2181 B 1819 truncated 0 of 4000 games
+2026-12-10 22:10:26 start b2t_dqn_long_s1_3500000000
+2026-12-10 22:11:30 done  b2t_dqn_long_s1_2500000000: A per-seat win rate 0.291 [0.283, 0.298] (chance 0.250, 2v2) | A 2325 B 1675 truncated 0 of 4000 games
+2026-12-10 22:11:30 start b2t_dqn_long_s1_4000000000
+2026-12-10 22:11:50 done  b2t_ppo_big_s1_6500000000: A per-seat win rate 0.325 [0.317, 0.332] (chance 0.250, 2v2) | A 2596 B 1404 truncated 0 of 4000 games
+2026-12-10 22:11:50 start b2t_dqn_long_s1_4500000000
+2026-12-10 22:11:55 done  b2t_dqn_long_s1_200000000: A per-seat win rate 0.249 [0.242, 0.257] (chance 0.250, 2v2) | A 1994 B 2006 truncated 0 of 4000 games
+2026-12-10 22:11:55 start b2t_dqn_long_s1_5000000000
+2026-12-10 22:12:16 done  b2t_ppo_big_s1_7000000000: A per-seat win rate 0.333 [0.326, 0.340] (chance 0.250, 2v2) | A 2664 B 1336 truncated 0 of 4000 games
+2026-12-10 22:12:16 start b2t_dqn_long_s1_5500000000
+2026-12-10 22:15:14 done  b2t_dqn_long_s1_3000000000: A per-seat win rate 0.276 [0.268, 0.284] (chance 0.250, 2v2) | A 2207 B 1793 truncated 0 of 4000 games
+2026-12-10 22:15:14 start b2t_dqn_long_s1_6000000000
+2026-12-10 22:17:57 done  b2t_dqn_long_s1_3500000000: A per-seat win rate 0.278 [0.271, 0.286] (chance 0.250, 2v2) | A 2227 B 1773 truncated 0 of 4000 games
+2026-12-10 22:17:57 start b2t_dqn_long_s1_6500000000
+2026-12-10 22:19:03 done  b2t_dqn_long_s1_4000000000: A per-seat win rate 0.293 [0.285, 0.300] (chance 0.250, 2v2) | A 2342 B 1658 truncated 0 of 4000 games
+2026-12-10 22:19:03 start b2t_dqn_long_s1_7000000000
+2026-12-10 22:19:31 done  b2t_dqn_long_s1_4500000000: A per-seat win rate 0.287 [0.279, 0.294] (chance 0.250, 2v2) | A 2294 B 1706 truncated 0 of 4000 games
+2026-12-10 22:19:31 start b2t_dqn_long_s1_7500000000
+2026-12-10 22:19:56 done  b2t_dqn_long_s1_5000000000: A per-seat win rate 0.265 [0.258, 0.273] (chance 0.250, 2v2) | A 2123 B 1877 truncated 0 of 4000 games
+2026-12-10 22:19:56 start b2t_dqn_long_s1_8000000000
+2026-12-10 22:20:09 done  b2t_dqn_long_s1_5500000000: A per-seat win rate 0.263 [0.255, 0.270] (chance 0.250, 2v2) | A 2101 B 1899 truncated 0 of 4000 games
+2026-12-10 22:20:09 start b2t_dqn_long_s1_8500000000
+2026-12-10 22:22:54 done  b2t_dqn_long_s1_6000000000: A per-seat win rate 0.269 [0.261, 0.277] (chance 0.250, 2v2) | A 2151 B 1849 truncated 0 of 4000 games
+2026-12-10 22:22:54 start b2t_dqn_long_s1_9000000000
+2026-12-10 22:25:11 done  b2t_dqn_long_s1_6500000000: A per-seat win rate 0.283 [0.276, 0.291] (chance 0.250, 2v2) | A 2266 B 1734 truncated 0 of 4000 games
+2026-12-10 22:25:11 start b2t_dqn_long_s1_9500000000
+2026-12-10 22:25:57 done  b2t_dqn_long_s1_7000000000: A per-seat win rate 0.297 [0.290, 0.305] (chance 0.250, 2v2) | A 2380 B 1620 truncated 0 of 4000 games
+2026-12-10 22:25:57 start b2t_dqn_long_s1_10000000000
+2026-12-10 22:26:23 done  b2t_dqn_long_s1_7500000000: A per-seat win rate 0.277 [0.270, 0.285] (chance 0.250, 2v2) | A 2218 B 1782 truncated 0 of 4000 games
+2026-12-10 22:26:23 start b2t_dqn_long_s1_10500000000
+2026-12-10 22:26:37 done  b2t_dqn_long_s1_8000000000: A per-seat win rate 0.268 [0.260, 0.275] (chance 0.250, 2v2) | A 2142 B 1858 truncated 0 of 4000 games
+2026-12-10 22:26:37 start b2t_dqn_long_s1_11000000000
+2026-12-10 22:27:30 done  b2t_dqn_long_s1_100000000: A per-seat win rate 0.253 [0.245, 0.261] (chance 0.250, 2v2) | A 2023 B 1965 truncated 12 of 4000 games
+2026-12-10 22:27:30 start b2t_dqn_long_s1_11500000000
+2026-12-10 22:27:51 done  b2t_dqn_long_s1_8500000000: A per-seat win rate 0.266 [0.259, 0.274] (chance 0.250, 2v2) | A 2130 B 1870 truncated 0 of 4000 games
+2026-12-10 22:27:51 start b2t_dqn_long_s1_12000000000
+2026-12-10 22:28:47 done  b2t_dqn_long_s1_9000000000: A per-seat win rate 0.267 [0.259, 0.274] (chance 0.250, 2v2) | A 2132 B 1868 truncated 0 of 4000 games
+2026-12-10 22:28:47 start b2t_dqn_long_s1_12500000000
+2026-12-10 22:32:35 done  b2t_dqn_long_s1_10500000000: A per-seat win rate 0.270 [0.262, 0.277] (chance 0.250, 2v2) | A 2158 B 1842 truncated 0 of 4000 games
+2026-12-10 22:32:35 start b2t_dqn_long_s1_13000000000
+2026-12-10 22:32:45 done  b2t_dqn_long_s1_11000000000: A per-seat win rate 0.288 [0.280, 0.295] (chance 0.250, 2v2) | A 2303 B 1697 truncated 0 of 4000 games
+2026-12-10 22:32:45 start b2t_dqn_long_s1_13500000000
+2026-12-10 22:32:46 done  b2t_dqn_long_s1_9500000000: A per-seat win rate 0.265 [0.257, 0.272] (chance 0.250, 2v2) | A 2118 B 1882 truncated 0 of 4000 games
+2026-12-10 22:32:46 start b2t_dqn_long_s1_14000000000
+2026-12-10 22:33:39 done  b2t_dqn_long_s1_10000000000: A per-seat win rate 0.273 [0.265, 0.281] (chance 0.250, 2v2) | A 2185 B 1815 truncated 0 of 4000 games
+2026-12-10 22:33:39 start b2t_dqn_long_s1_14500000000
+2026-12-10 22:34:56 done  b2t_dqn_long_s1_12000000000: A per-seat win rate 0.258 [0.251, 0.266] (chance 0.250, 2v2) | A 2066 B 1934 truncated 0 of 4000 games
+2026-12-10 22:34:56 start b2t_dqn_long_s1_15000000000
+2026-12-10 22:35:21 done  b2t_dqn_long_s1_11500000000: A per-seat win rate 0.289 [0.281, 0.296] (chance 0.250, 2v2) | A 2309 B 1691 truncated 0 of 4000 games
+2026-12-10 22:35:21 start b2t_dqn_long_s1_15500000000
+2026-12-10 22:36:24 done  b2t_dqn_long_s1_12500000000: A per-seat win rate 0.253 [0.245, 0.261] (chance 0.250, 2v2) | A 2023 B 1977 truncated 0 of 4000 games
+2026-12-10 22:36:24 start b2t_dqn_long_s1_16000000000
+2026-12-10 22:40:09 done  b2t_dqn_long_s1_13000000000: A per-seat win rate 0.275 [0.268, 0.283] (chance 0.250, 2v2) | A 2202 B 1798 truncated 0 of 4000 games
+2026-12-10 22:40:09 start b2t_dqn_long_s1_16500000000
+2026-12-10 22:40:42 done  b2t_dqn_long_s1_13500000000: A per-seat win rate 0.251 [0.243, 0.259] (chance 0.250, 2v2) | A 2008 B 1992 truncated 0 of 4000 games
+2026-12-10 22:40:42 start b2t_dqn_long_s1_17000000000
+2026-12-10 22:40:46 done  b2t_dqn_long_s1_14000000000: A per-seat win rate 0.261 [0.253, 0.268] (chance 0.250, 2v2) | A 2086 B 1914 truncated 0 of 4000 games
+2026-12-10 22:40:46 start b2t_dqn_long_s1_17500000000
+2026-12-10 22:40:49 done  b2t_dqn_long_s1_14500000000: A per-seat win rate 0.290 [0.282, 0.297] (chance 0.250, 2v2) | A 2318 B 1682 truncated 0 of 4000 games
+2026-12-10 22:40:49 start b2t_dqn_long_s1_18000000000
+2026-12-10 22:42:05 done  b2t_dqn_long_s1_15500000000: A per-seat win rate 0.253 [0.245, 0.260] (chance 0.250, 2v2) | A 2020 B 1980 truncated 0 of 4000 games
+2026-12-10 22:42:05 start b2t_dqn_long_s1_18500000000
+2026-12-10 22:44:05 done  b2t_dqn_long_s1_15000000000: A per-seat win rate 0.282 [0.275, 0.290] (chance 0.250, 2v2) | A 2258 B 1742 truncated 0 of 4000 games
+2026-12-10 22:44:05 start b2t_dqn_long_s1_19000000000
+2026-12-10 22:44:38 done  b2t_dqn_long_s1_16000000000: A per-seat win rate 0.260 [0.252, 0.268] (chance 0.250, 2v2) | A 2079 B 1921 truncated 0 of 4000 games
+2026-12-10 22:44:38 start b2t_dqn_long_s1_19500000000
+2026-12-10 22:47:36 done  b2t_dqn_long_s1_18000000000: A per-seat win rate 0.283 [0.275, 0.290] (chance 0.250, 2v2) | A 2261 B 1739 truncated 0 of 4000 games
+2026-12-10 22:47:36 start b2t_dqn_long_s1_20000000000
+2026-12-10 22:47:50 done  b2t_dqn_long_s1_16500000000: A per-seat win rate 0.283 [0.276, 0.291] (chance 0.250, 2v2) | A 2266 B 1734 truncated 0 of 4000 games
+2026-12-10 22:48:38 done  b2t_dqn_long_s1_17500000000: A per-seat win rate 0.277 [0.269, 0.285] (chance 0.250, 2v2) | A 2217 B 1783 truncated 0 of 4000 games
+2026-12-10 22:48:45 done  b2t_dqn_long_s1_18500000000: A per-seat win rate 0.280 [0.272, 0.287] (chance 0.250, 2v2) | A 2237 B 1763 truncated 0 of 4000 games
+2026-12-10 22:49:09 done  b2t_dqn_long_s1_17000000000: A per-seat win rate 0.275 [0.267, 0.283] (chance 0.250, 2v2) | A 2199 B 1801 truncated 0 of 4000 games
+2026-12-10 22:50:18 done  robber_dqn: tile_share (robber onto a tile of the sole leader): {'moves': 92894, 'observed': 0.5242, 'expected': 0.4531, 'difference': [0.0711, 0.0667, 0.0756, 2.32e-219, 0.00225]}
+2026-12-10 22:50:37 done  b2t_dqn_long_s1_19500000000: A per-seat win rate 0.257 [0.249, 0.264] (chance 0.250, 2v2) | A 2054 B 1946 truncated 0 of 4000 games
+2026-12-10 22:50:56 done  b2t_dqn_long_s1_19000000000: A per-seat win rate 0.264 [0.256, 0.271] (chance 0.250, 2v2) | A 2110 B 1890 truncated 0 of 4000 games
+2026-12-10 22:52:10 done  b2t_dqn_long_s1_20000000000: A per-seat win rate 0.263 [0.255, 0.271] (chance 0.250, 2v2) | A 2104 B 1896 truncated 0 of 4000 games
+2026-12-10 22:55:59 done  b2t_dqn_long_s1_0: A per-seat win rate 0.149 [0.142, 0.156] (chance 0.250, 2v2) | A 1193 B 1238 truncated 1569 of 4000 games
+2026-12-10 22:55:59 all done
+2026-12-10 23:01:58 done  robber_ppo: tile_share (robber onto a tile of the sole leader): {'moves': 91330, 'observed': 0.6519, 'expected': 0.4794, 'difference': [0.1724, 0.1691, 0.1761, 0.0, 0.0018]}
+2026-12-10 23:01:58 P2 all done

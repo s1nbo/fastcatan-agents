@@ -1,0 +1,3 @@
+runs/ppo_big_s1/ckpt_006000000000.pt: 10000 games, 92021 steal choices, 58091 with victims that differ in lead, 2.148 victims each
+victim_slope (conditional logit on the victims' leads, predicted > 0): [-0.0035, -0.009, 0.0021, 0.216, 0.00285]  [estimate, 95% CI, p, se]
+tile_share (robber onto a tile of the sole leader): {'moves': 91330, 'observed': 0.6519, 'expected': 0.4794, 'difference': [0.1724, 0.1691, 0.1761, 0.0, 0.0018]}

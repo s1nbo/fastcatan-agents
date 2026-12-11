@@ -1,0 +1,86 @@
+A per-seat win rate 0.248 [0.244, 0.253] (chance 0.250, 2v2) | A 4969 B 5031 truncated 0 of 10000 games
+10000 games: 87.36 offers, 14.12 trades per game, acceptance [0.087, 0.087, 0.088]  [rate, 95% CI]
+lead:                      -3      -2      -1      +0      +1      +2      +3
+            acceptance  0.118   0.104   0.093   0.077   0.064   0.054   0.045
+       offers per turn  1.063   1.268   1.360   1.355   1.533   1.371   1.012
+      give/ask, offers  0.618   0.638   0.659   0.645   0.569   0.507   0.425
+      give/ask, trades  0.937   0.959   1.002   0.979   0.853   0.781   0.704
+slopes per VP of the lead [estimate, 95% low, 95% high, p, se]; public VP | true VP:
+    H2 acceptance (log-odds, at fixed terms): [-0.1382, -0.1421, -0.1341, 0.0, 0.00214] | [-0.1299, -0.134, -0.1257, 0.0, 0.00217]
+     acceptance on gap_p (with gap_o, terms): [-0.1169, -0.1211, -0.1124, 0.0, 0.00229] | [-0.1024, -0.1065, -0.0981, 0.0, 0.00221]
+     acceptance on gap_o (with gap_p, terms): [0.1071, 0.1029, 0.1108, 0.0, 0.00197] | [0.1026, 0.0983, 0.1062, 0.0, 0.00198]
+  H4 acceptance on stage (lead, terms fixed): [0.0607, 0.0573, 0.0645, 3.54e-243, 0.00182] | [0.057, 0.0539, 0.0601, 1.39e-270, 0.00162]
+  choice among acceptors (conditional logit): [0.0019, -0.0066, 0.01, 0.653, 0.00427] | [-0.0024, -0.0099, 0.0059, 0.557, 0.00409]
+                    H3 log(give/ask), trades: [-0.018, -0.0197, -0.0165, 6.33e-105, 0.00083] | [-0.0225, -0.0241, -0.021, 1.72e-164, 0.00082]
+                       log(give/ask), offers: [-0.0281, -0.0293, -0.027, 0.0, 0.00057] | [-0.0297, -0.0309, -0.0287, 0.0, 0.00057]
+choice sets (2+ acceptors that differ in lead, one confirmed): public VP 24644, true VP 25507
+agent-side caps reached, share of turns with an offer: {'turns_with_offers': 498318, 'offers': 0.217, 'cards': 0.099}
+offers / trades per turn by stage 2..9: [1.158, 1.357, 1.415, 1.346, 1.362, 1.249, 1.16, 1.04] / [0.147, 0.207, 0.241, 0.219, 0.235, 0.217, 0.212, 0.197]
+reciprocity: {'after_partner_accepted': [0.089, 0.089, 0.09], 'otherwise': [0.085, 0.085, 0.086]}
+benefit  runs/ppo_on_s1/ckpt_01579.pt (trades) vs runs/ppo_on_s1/ckpt_01579.pt (no trades): A per-seat win rate 0.282 [0.267, 0.297] over 1000 games
+benefit  runs/hp_ppo_s2_01/ckpt_000626786304.pt (trades) vs runs/hp_ppo_s2_01/ckpt_000626786304.pt (no trades): A per-seat win rate 0.278 [0.274, 0.283] over 10000 games
+benefit  runs/hp_dqn_s2_03/ckpt_000439744512.pt (trades) vs runs/hp_dqn_s2_03/ckpt_000439744512.pt (no trades): A per-seat win rate 0.252 [0.248, 0.257] over 10000 games
+benefit  random (trades) vs random (no trades): A per-seat win rate 0.252 [0.247, 0.257] over 10000 games
+benefit  runs/hp_ppo_s1_00/ckpt_000207355904.pt (trades) vs runs/hp_ppo_s1_00/ckpt_000207355904.pt (no trades): A per-seat win rate 0.282 [0.271, 0.293] over 2000 games
+benefit  runs/hp_ppo_s1_01/ckpt_000308084736.pt (trades) vs runs/hp_ppo_s1_01/ckpt_000308084736.pt (no trades): A per-seat win rate 0.252 [0.241, 0.263] over 2000 games
+benefit  runs/hp_ppo_s1_02/ckpt_000207355904.pt (trades) vs runs/hp_ppo_s1_02/ckpt_000207355904.pt (no trades): A per-seat win rate 0.280 [0.269, 0.291] over 2000 games
+benefit  runs/hp_ppo_s1_03/ckpt_000114950144.pt (trades) vs runs/hp_ppo_s1_03/ckpt_000114950144.pt (no trades): A per-seat win rate 0.298 [0.288, 0.309] over 2000 games
+benefit  runs/hp_ppo_s1_04/ckpt_000348651520.pt (trades) vs runs/hp_ppo_s1_04/ckpt_000348651520.pt (no trades): A per-seat win rate 0.255 [0.244, 0.266] over 2000 games
+benefit  runs/hp_ppo_s1_05/ckpt_000305725440.pt (trades) vs runs/hp_ppo_s1_05/ckpt_000305725440.pt (no trades): A per-seat win rate 0.244 [0.233, 0.255] over 2000 games
+benefit  runs/hp_ppo_s1_06/ckpt_000215744512.pt (trades) vs runs/hp_ppo_s1_06/ckpt_000215744512.pt (no trades): A per-seat win rate 0.263 [0.252, 0.274] over 2000 games
+benefit  runs/hp_ppo_s1_07/ckpt_000117702656.pt (trades) vs runs/hp_ppo_s1_07/ckpt_000117702656.pt (no trades): A per-seat win rate 0.292 [0.282, 0.303] over 2000 games
+benefit  runs/hp_ppo_s1_08/ckpt_000192282624.pt (trades) vs runs/hp_ppo_s1_08/ckpt_000192282624.pt (no trades): A per-seat win rate 0.256 [0.245, 0.266] over 2000 games
+benefit  runs/hp_ppo_s1_09/ckpt_000215744512.pt (trades) vs runs/hp_ppo_s1_09/ckpt_000215744512.pt (no trades): A per-seat win rate 0.267 [0.256, 0.278] over 2000 games
+benefit  runs/hp_ppo_s1_10/ckpt_000114556928.pt (trades) vs runs/hp_ppo_s1_10/ckpt_000114556928.pt (no trades): A per-seat win rate 0.287 [0.277, 0.298] over 2000 games
+benefit  runs/hp_ppo_s1_11/ckpt_000346554368.pt (trades) vs runs/hp_ppo_s1_11/ckpt_000346554368.pt (no trades): A per-seat win rate 0.251 [0.240, 0.262] over 2000 games
+benefit  runs/hp_ppo_s1_12/ckpt_000305659904.pt (trades) vs runs/hp_ppo_s1_12/ckpt_000305659904.pt (no trades): A per-seat win rate 0.249 [0.239, 0.260] over 2000 games
+benefit  runs/hp_ppo_s1_13/ckpt_000115081216.pt (trades) vs runs/hp_ppo_s1_13/ckpt_000115081216.pt (no trades): A per-seat win rate 0.302 [0.291, 0.312] over 2000 games
+benefit  runs/hp_ppo_s1_14/ckpt_000110493696.pt (trades) vs runs/hp_ppo_s1_14/ckpt_000110493696.pt (no trades): A per-seat win rate 0.272 [0.261, 0.283] over 2000 games
+benefit  runs/hp_ppo_s1_15/ckpt_000373293056.pt (trades) vs runs/hp_ppo_s1_15/ckpt_000373293056.pt (no trades): A per-seat win rate 0.256 [0.245, 0.267] over 2000 games
+benefit  runs/hp_ppo_s2_00/ckpt_000421003264.pt (trades) vs runs/hp_ppo_s2_00/ckpt_000421003264.pt (no trades): A per-seat win rate 0.281 [0.271, 0.292] over 2000 games
+benefit  runs/hp_ppo_s2_01/ckpt_000626786304.pt (trades) vs runs/hp_ppo_s2_01/ckpt_000626786304.pt (no trades): A per-seat win rate 0.266 [0.255, 0.277] over 2000 games
+benefit  runs/hp_ppo_s2_02/ckpt_000316407808.pt (trades) vs runs/hp_ppo_s2_02/ckpt_000316407808.pt (no trades): A per-seat win rate 0.263 [0.252, 0.274] over 2000 games
+benefit  runs/hp_ppo_s2_03/ckpt_000274202624.pt (trades) vs runs/hp_ppo_s2_03/ckpt_000274202624.pt (no trades): A per-seat win rate 0.278 [0.267, 0.289] over 2000 games
+benefit  runs/hp_ppo_s2_04/ckpt_000159383552.pt (trades) vs runs/hp_ppo_s2_04/ckpt_000159383552.pt (no trades): A per-seat win rate 0.273 [0.262, 0.284] over 2000 games
+benefit  runs/hp_ppo_s2_05/ckpt_000112197632.pt (trades) vs runs/hp_ppo_s2_05/ckpt_000112197632.pt (no trades): A per-seat win rate 0.269 [0.258, 0.280] over 2000 games
+benefit  runs/hp_dqn_s1_00/ckpt_000258033664.pt (trades) vs runs/hp_dqn_s1_00/ckpt_000258033664.pt (no trades): A per-seat win rate 0.253 [0.242, 0.264] over 2000 games
+benefit  runs/hp_dqn_s1_01/ckpt_000239751168.pt (trades) vs runs/hp_dqn_s1_01/ckpt_000239751168.pt (no trades): A per-seat win rate 0.244 [0.233, 0.255] over 2000 games
+benefit  runs/hp_dqn_s1_02/ckpt_000272992256.pt (trades) vs runs/hp_dqn_s1_02/ckpt_000272992256.pt (no trades): A per-seat win rate 0.241 [0.231, 0.252] over 2000 games
+benefit  runs/hp_dqn_s1_03/ckpt_000146650624.pt (trades) vs runs/hp_dqn_s1_03/ckpt_000146650624.pt (no trades): A per-seat win rate 0.255 [0.244, 0.266] over 2000 games
+benefit  runs/hp_dqn_s1_04/ckpt_000147072000.pt (trades) vs runs/hp_dqn_s1_04/ckpt_000147072000.pt (no trades): A per-seat win rate 0.238 [0.228, 0.249] over 2000 games
+benefit  runs/hp_dqn_s1_05/ckpt_000257667584.pt (trades) vs runs/hp_dqn_s1_05/ckpt_000257667584.pt (no trades): A per-seat win rate 0.242 [0.231, 0.253] over 2000 games
+benefit  runs/az_long_s1/ckpt_000158627840.pt (trades) vs runs/az_long_s1/ckpt_000158627840.pt (no trades): A per-seat win rate 0.255 [0.245, 0.265] over 2400 games
+benefit  runs/hp_dqn_s1_06/ckpt_000266042880.pt (trades) vs runs/hp_dqn_s1_06/ckpt_000266042880.pt (no trades): A per-seat win rate 0.237 [0.226, 0.248] over 2000 games
+benefit  runs/hp_dqn_s1_07/ckpt_000272087040.pt (trades) vs runs/hp_dqn_s1_07/ckpt_000272087040.pt (no trades): A per-seat win rate 0.243 [0.232, 0.254] over 2000 games
+benefit  runs/hp_dqn_s1_08/ckpt_000212025344.pt (trades) vs runs/hp_dqn_s1_08/ckpt_000212025344.pt (no trades): A per-seat win rate 0.249 [0.238, 0.260] over 2000 games
+benefit  runs/hp_dqn_s1_09/ckpt_000198272512.pt (trades) vs runs/hp_dqn_s1_09/ckpt_000198272512.pt (no trades): A per-seat win rate 0.246 [0.235, 0.257] over 2000 games
+benefit  runs/hp_dqn_s1_10/ckpt_000259458560.pt (trades) vs runs/hp_dqn_s1_10/ckpt_000259458560.pt (no trades): A per-seat win rate 0.249 [0.238, 0.260] over 2000 games
+benefit  runs/hp_dqn_s1_11/ckpt_000261201920.pt (trades) vs runs/hp_dqn_s1_11/ckpt_000261201920.pt (no trades): A per-seat win rate 0.253 [0.242, 0.264] over 2000 games
+benefit  runs/hp_dqn_s1_12/ckpt_000209503744.pt (trades) vs runs/hp_dqn_s1_12/ckpt_000209503744.pt (no trades): A per-seat win rate 0.251 [0.240, 0.262] over 2000 games
+benefit  runs/hp_dqn_s1_13/ckpt_000244664320.pt (trades) vs runs/hp_dqn_s1_13/ckpt_000244664320.pt (no trades): A per-seat win rate 0.253 [0.242, 0.264] over 2000 games
+benefit  runs/hp_dqn_s1_14/ckpt_000197996032.pt (trades) vs runs/hp_dqn_s1_14/ckpt_000197996032.pt (no trades): A per-seat win rate 0.245 [0.235, 0.256] over 2000 games
+benefit  runs/hp_dqn_s1_15/ckpt_000146274304.pt (trades) vs runs/hp_dqn_s1_15/ckpt_000146274304.pt (no trades): A per-seat win rate 0.252 [0.241, 0.263] over 2000 games
+benefit  runs/hp_dqn_s2_00/ckpt_000472551936.pt (trades) vs runs/hp_dqn_s2_00/ckpt_000472551936.pt (no trades): A per-seat win rate 0.254 [0.243, 0.265] over 2000 games
+benefit  runs/hp_dqn_s2_01/ckpt_000520771584.pt (trades) vs runs/hp_dqn_s2_01/ckpt_000520771584.pt (no trades): A per-seat win rate 0.253 [0.242, 0.264] over 2000 games
+benefit  runs/hp_dqn_s2_02/ckpt_000441761792.pt (trades) vs runs/hp_dqn_s2_02/ckpt_000441761792.pt (no trades): A per-seat win rate 0.265 [0.254, 0.275] over 2000 games
+benefit  runs/hp_dqn_s2_03/ckpt_000439744512.pt (trades) vs runs/hp_dqn_s2_03/ckpt_000439744512.pt (no trades): A per-seat win rate 0.257 [0.246, 0.267] over 2000 games
+benefit  runs/hp_dqn_s2_04/ckpt_000355212288.pt (trades) vs runs/hp_dqn_s2_04/ckpt_000355212288.pt (no trades): A per-seat win rate 0.250 [0.239, 0.261] over 2000 games
+benefit  runs/hp_dqn_s2_05/ckpt_000309481472.pt (trades) vs runs/hp_dqn_s2_05/ckpt_000309481472.pt (no trades): A per-seat win rate 0.253 [0.242, 0.264] over 2000 games
+benefit  runs/hp_dqn_s2_03/ckpt_000000000000.pt (trades) vs runs/hp_dqn_s2_03/ckpt_000000000000.pt (no trades): A per-seat win rate 0.150 [0.143, 0.157] over 4000 games
+benefit  runs/hp_dqn_s2_03/ckpt_000100000000.pt (trades) vs runs/hp_dqn_s2_03/ckpt_000100000000.pt (no trades): A per-seat win rate 0.245 [0.237, 0.253] over 4000 games
+benefit  runs/hp_dqn_s2_03/ckpt_000200000000.pt (trades) vs runs/hp_dqn_s2_03/ckpt_000200000000.pt (no trades): A per-seat win rate 0.248 [0.240, 0.255] over 4000 games
+benefit  runs/hp_dqn_s2_03/ckpt_000300000000.pt (trades) vs runs/hp_dqn_s2_03/ckpt_000300000000.pt (no trades): A per-seat win rate 0.252 [0.244, 0.259] over 4000 games
+benefit  runs/hp_dqn_s2_03/ckpt_000400000000.pt (trades) vs runs/hp_dqn_s2_03/ckpt_000400000000.pt (no trades): A per-seat win rate 0.253 [0.245, 0.260] over 4000 games
+benefit  runs/hp_ppo_s2_01/ckpt_000000000000.pt (trades) vs runs/hp_ppo_s2_01/ckpt_000000000000.pt (no trades): A per-seat win rate 0.257 [0.250, 0.265] over 4000 games
+benefit  runs/hp_ppo_s2_01/ckpt_000100000000.pt (trades) vs runs/hp_ppo_s2_01/ckpt_000100000000.pt (no trades): A per-seat win rate 0.291 [0.283, 0.299] over 4000 games
+benefit  runs/hp_ppo_s2_01/ckpt_000200000000.pt (trades) vs runs/hp_ppo_s2_01/ckpt_000200000000.pt (no trades): A per-seat win rate 0.279 [0.271, 0.286] over 4000 games
+benefit  runs/hp_ppo_s2_01/ckpt_000300000000.pt (trades) vs runs/hp_ppo_s2_01/ckpt_000300000000.pt (no trades): A per-seat win rate 0.278 [0.271, 0.286] over 4000 games
+benefit  runs/hp_ppo_s2_01/ckpt_000400000000.pt (trades) vs runs/hp_ppo_s2_01/ckpt_000400000000.pt (no trades): A per-seat win rate 0.275 [0.267, 0.282] over 4000 games
+benefit  runs/hp_ppo_s2_01/ckpt_000500000000.pt (trades) vs runs/hp_ppo_s2_01/ckpt_000500000000.pt (no trades): A per-seat win rate 0.280 [0.272, 0.288] over 4000 games
+benefit  runs/hp_ppo_s2_01/ckpt_000600000000.pt (trades) vs runs/hp_ppo_s2_01/ckpt_000600000000.pt (no trades): A per-seat win rate 0.275 [0.268, 0.283] over 4000 games
+benefit  runs/az_long_s1/ckpt_000100000000.pt (trades) vs runs/az_long_s1/ckpt_000100000000.pt (no trades): A per-seat win rate 0.256 [0.242, 0.270] over 1200 games
+benefit  runs/hp_az_s2_00/ckpt_000019787776.pt (trades) vs runs/hp_az_s2_00/ckpt_000019787776.pt (no trades): A per-seat win rate 0.268 [0.254, 0.282] over 1200 games
+benefit  runs/ppo_big_s1/ckpt_006000000000.pt (trades) vs ab (no trades): A per-seat win rate 0.246 [0.231, 0.261] over 1000 games
+benefit  random (trades) vs random (no trades): A per-seat win rate 0.252 [0.247, 0.257] over 10000 games
+benefit  runs/dqn_long_s1/ckpt_019000000000.pt (trades) vs runs/dqn_long_s1/ckpt_019000000000.pt (no trades): A per-seat win rate 0.264 [0.259, 0.269] over 10000 games
+benefit  runs/ppo_big_s1/ckpt_006000000000.pt (trades) vs runs/ppo_big_s1/ckpt_006000000000.pt (no trades): A per-seat win rate 0.332 [0.327, 0.336] over 10000 games
