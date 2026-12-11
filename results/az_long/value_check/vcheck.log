@@ -1,0 +1,8 @@
+../../../runs/az_long2_s1/ckpt_000400000000.pt: 64 games, 93675 positions, truncated 0, mean turns 171
+  value MSE 0.996 (constant predictor ~0.75)   by game progress: 0.0-0.25: 1.218  0.2-0.50: 1.105  0.5-0.75: 0.902  0.8-1.00: 0.737
+../../../runs/az_big_s1/ckpt_000100000000.pt: 64 games, 122538 positions, truncated 0, mean turns 182
+  value MSE 0.944 (constant predictor ~0.75)   by game progress: 0.0-0.25: 1.111  0.2-0.50: 1.021  0.5-0.75: 0.874  0.8-1.00: 0.707
+az_big_s1_163M_from_resume.pt: 64 games, 117126 positions, truncated 0, mean turns 224
+  value MSE 1.076 (constant predictor ~0.75)   by game progress: 0.0-0.25: 1.244  0.2-0.50: 1.106  0.5-0.75: 1.031  0.8-1.00: 0.917
+../../../runs/az_big_s1/ckpt_000000000000.pt: 64 games, 172512 positions, truncated 0, mean turns 318
+  value MSE 1.086 (constant predictor ~0.75)   by game progress: 0.0-0.25: 1.105  0.2-0.50: 1.084  0.5-0.75: 1.076  0.8-1.00: 1.081

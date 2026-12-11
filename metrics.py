@@ -15,10 +15,12 @@ Answers of trade-off seats are left out (they have to decline).
   gap_o = the better outsider's VP minus the responder's (both clipped to -3..+3): split_slope_proposer
   (predicted < 0) and split_slope_outsider (predicted > 0);
 - stage (the highest VP at the table, not clipped): accept ~ lead + terms + stage, whose stage slope is
-  H5's primary statistic (predicted < 0); offers and confirmed trades per END_TURN by stage 2..9;
+  H4's primary statistic (predicted < 0); offers and confirmed trades per END_TURN by stage 2..9;
 - choice of partner: when 2+ seats accept one offer and the proposer confirms one of them, a
   conditional logit of the choice on the acceptors' own leads (beta_c < 0: leaders are passed over).
-  The terms are the same for every acceptor, so only the partner differs;
+  The terms are the same for every acceptor, so only the partner differs. Only offers whose acceptors
+  differ in (clipped) lead count as choice sets (choice_sets, choice_sets_true): the others carry no
+  information about beta_c;
 - terms: cards the proposer gives per card it asks for, by lead, for offers and for trades; the
   least-squares slope of log(gives / asks) on lead over confirmed trades is H3's primary statistic
   (the same slope over offers is descriptive);
@@ -39,9 +41,9 @@ results/metrics.jsonl.
 (results/verdicts.jsonl).
 - H1: the single-trade effect, the mean change in win probability of the two trading partners
   (confirm vs cancel), from the counterfactual.py row of CKPT with the most trades (then the latest),
-  bootstrapped over trades. B2 (the 2v2 row of CKPT against itself in results/eval.jsonl with A
+  bootstrapped over the games the trades come from. B2 (the 2v2 row of CKPT against itself in results/eval.jsonl with A
   trading and B not; exact binomial test among decided games) is printed as a secondary test.
-- H2 (lead_slope), H3 (trade_terms_slope) and H5 (stage_slope): from the latest results/metrics.jsonl
+- H2 (lead_slope), H3 (trade_terms_slope) and H4 (stage_slope): from the latest results/metrics.jsonl
   row named NAME.
 - Descriptive, without a test: B3 (the 1v3 row of CKPT against itself, A alone without trading:
   a_per_seat - 0.25) and B_AB (Alpha-Beta alone against three CKPT, 1v3: its win rate with the learners
@@ -63,7 +65,7 @@ F = {k: v[0] for k, v in fc.EVENT_FIELDS.items()}
 E = fc.log
 LEADS = range(-3, 4)
 BOOT = 1000  # bootstrap resamples of whole games
-PREDICTED = {"H1": 1, "H2": -1, "H3": 1, "H5": -1}  # trade effect > 0, lead slope < 0, terms slope > 0, stage slope < 0
+PREDICTED = {"H1": 1, "H2": -1, "H3": 1, "H4": -1}  # trade effect > 0, lead slope < 0, terms slope > 0, stage slope < 0
 
 
 def lead(row, seat, field="public_vp"):
@@ -233,7 +235,7 @@ def summarize(paths, name):
         out["accept_by_lead" + sfx] = {d: rate(int(yes[L == d].sum()), int((L == d).sum())) for d in LEADS}
 
         # H2: lead slope of acceptance, controlling for how generous the offer is. Common threat: the
-        # proposer's and the better outsider's VP relative to the responder. H5: the stage slope at a fixed
+        # proposer's and the better outsider's VP relative to the responder. H4: the stage slope at a fixed
         # lead and fixed terms.
         for key in ("lead_slope", "split_slope_proposer", "split_slope_outsider", "stage_slope"):
             out[key + sfx] = None  # too few answers (or all the same) for a fit
@@ -261,15 +263,17 @@ def summarize(paths, name):
                 x, y = rows[:, col].astype(float), np.log(rows[:, 3] / rows[:, 4])
                 out[f"{kind}_terms_slope{sfx}"] = boot_test(rows[:, 0], lambda w: ols_slope(x, y, w))
 
-        # choice of partner among the acceptors of one offer (same terms for all of them)
-        sets = [np.clip(c[col], -3, 3) for c in choices]
-        chosen = [c[3] for c in choices]
+        # choice of partner among the acceptors of one offer (same terms for all of them); only offers whose
+        # acceptors differ in lead inform the fit, so only they count as choice sets
+        informative = [c for c in choices if len(set(np.clip(c[col], -3, 3))) > 1]
+        sets = [np.clip(c[col], -3, 3) for c in informative]
+        chosen = [c[3] for c in informative]
+        out["choice_sets" + sfx] = len(informative)
         out["partner_choice_slope" + sfx] = None
-        if len(choices) >= 20 and any(len(set(s)) > 1 for s in sets):
+        if len(informative) >= 20:
             full = choice_logit(sets, chosen)
-            out["partner_choice_slope" + sfx] = boot_test(np.array([c[0] for c in choices]),
+            out["partner_choice_slope" + sfx] = boot_test(np.array([c[0] for c in informative]),
                                                           lambda w: choice_logit(sets, chosen, w, full, iters=6))
-    out["choice_sets"] = len(choices)
     opened = np.array(opened, int).reshape(-1, 2)
     out["cap_share"] = dict(turns_with_offers=len(opened),
                             offers=round(float((opened[:, 0] >= 3).mean()), 3) if len(opened) else None,
@@ -306,7 +310,7 @@ def holm(p):
 
 
 def verdicts(specs):
-    """Primary tests of H1, H2, H3 and H5 for every NAME=CKPT, Holm-corrected together, plus descriptive rows."""
+    """Primary tests of H1 to H4 for every NAME=CKPT, Holm-corrected together, plus descriptive rows."""
     read_rows = lambda name: (list(map(json.loads, (ROOT / "results" / name).read_text().splitlines()))
                               if (ROOT / "results" / name).exists() else [])
     latest = {r["name"]: r for r in read_rows("metrics.jsonl")}
@@ -354,7 +358,7 @@ def verdicts(specs):
         else:
             print(f"{name}: no b-ab rows (evaluate.py vs ab {ckpt} --seats 1v3 --trades-a off --trades-b on/off)")
         m = latest.get(name)
-        for hyp, key in (("H2", "lead_slope"), ("H3", "trade_terms_slope"), ("H5", "stage_slope")):
+        for hyp, key in (("H2", "lead_slope"), ("H3", "trade_terms_slope"), ("H4", "stage_slope")):
             if m and m.get(key) and m[key][3] is not None:
                 tests.append(dict(learner=name, hypothesis=hyp, statistic=key, n=m["games"],
                                   estimate=m[key][0], interval=m[key][1:3], p=m[key][3], primary=True))
@@ -389,7 +393,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("logs", nargs="*")
     p.add_argument("--name", default="")
-    p.add_argument("--verdicts", nargs="+", metavar="NAME=CKPT", help="primary tests of H1-H3 and H5, Holm-corrected")
+    p.add_argument("--verdicts", nargs="+", metavar="NAME=CKPT", help="primary tests of H1-H4, Holm-corrected")
     args = p.parse_args()
     if args.verdicts:
         return verdicts(args.verdicts)
@@ -407,12 +411,13 @@ def main():
     for key, label in (("lead_slope", "H2 acceptance (log-odds, at fixed terms)"),
                        ("split_slope_proposer", "acceptance on gap_p (with gap_o, terms)"),
                        ("split_slope_outsider", "acceptance on gap_o (with gap_p, terms)"),
-                       ("stage_slope", "H5 acceptance on stage (lead, terms fixed)"),
+                       ("stage_slope", "H4 acceptance on stage (lead, terms fixed)"),
                        ("partner_choice_slope", "choice among acceptors (conditional logit)"),
                        ("trade_terms_slope", "H3 log(give/ask), trades"),
                        ("offer_terms_slope", "log(give/ask), offers")):
         print(f"  {label:>42}: {out[key]} | {out[key + '_true']}")
-    print(f"offers with 2+ acceptors and a confirmed partner: {out['choice_sets']}")
+    print(f"choice sets (2+ acceptors that differ in lead, one confirmed): public VP {out['choice_sets']}, "
+          f"true VP {out['choice_sets_true']}")
     print(f"agent-side caps reached, share of turns with an offer: {out['cap_share']}")
     print(f"offers / trades per turn by stage 2..9: {list(out['offers_per_turn_by_stage'].values())} / "
           f"{list(out['trades_per_turn_by_stage'].values())}")

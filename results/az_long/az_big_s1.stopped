@@ -1,0 +1,1 @@
+2026-12-11 01:54:53 az_big_s1 stopped by hand at 187M env steps (17.7 h; user 2026-12-11: 'change it if u think the results will be better'): its value head memorizes the replay games (board -> winner; worse than a constant guess on new games), so it is replaced by az_boot_s1 (value target = the search's value 4 turns later). Kept: ckpt 0 and 100M (evaluated), resume.pt.

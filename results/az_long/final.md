@@ -78,7 +78,35 @@ themselves (`trade_check/on.w*.fcev`).
 All matches are 2v2 on the boards of seed 2026 (split runs: process k on seed + 100 k). Rows are in
 `results/eval.jsonl`.
 
+## Its value head memorized the games (found 2026-12-11)
+
+The training value loss of az_long2_s1 was about 0.005 for the whole run, far too low for a 4-player dice game. Every
+sample of a game has the same board and the same target (the final result), the replay holds only the last ~1500
+games, and each sample is trained on about 8 times, so the net can recall "this board: seat 2 wins" instead of judging
+the position. Checks on positions it never trained on (`value_check/`: `vcheck.py`, `vstart.py` and their logs;
+the 163M net is az_big_s1's `resume.pt` of 2026-12-10 23:38, copied there):
+
+| network | value error on 64 new games (constant guess 0.75) | empty boards where some seat gets > 75% to win |
+|---|---|---|
+| untrained (az_big_s1 step 0) | 1.086 | 11% |
+| az_long2_s1 100M | | 59% |
+| **az_long2_s1 400M (final)** | **0.996** | **67%** |
+| az_long2_s1 700M | | 72% |
+| az_big_s1 100M | 0.944 | 62% |
+| az_big_s1 at 163M | 1.076 | 60% |
+
+Value error: mean squared error of the value against the result, from every position of 64 games of each net's
+policy without search. Empty boards: the first decision of 2000 new boards, before any move, where no one can know
+the winner. So the search scores its leaves with values that carry no information, apart from game ends it reaches.
+This fits the 1% against Alpha-Beta. The AlphaGo paper (Silver et al. 2016) reports the same overfitting for a value
+network trained on all positions of whole games.
+
 ## Next
 
-`az_big_s1`: the same settings at 2048 × 3 (the PPO and DQN size; `results/az_long/big.json`), asked by the user on
-2026-12-10, started 08:13 right after this selection by `start_big.sh` (log `az_big_s1.run.log`).
+- `az_big_s1`: the same settings at 2048 × 3 (the PPO and DQN size; `results/az_long/big.json`), asked by the user
+  on 2026-12-10, started 08:13 right after this selection by `start_big.sh` (log `az_big_s1.run.log`). 100M (8.1 h,
+  TOP_K 8): 0.481 against step 0, 0.377 against the 2 h search winner, 0.008 against Alpha-Beta K=1. Stopped by hand
+  2026-12-11 01:55 at 17.7 h because of the value memorization (`az_big_s1.stopped`).
+- `az_boot_s1` (`boot.json` = big.json + `VALUE_TURNS` 4: the value target is the search's root value 4 turns later,
+  the result if the game ends first): asked by the user on 2026-12-11, started 02:03 for at most 48 h (log
+  `az_boot_s1.run.log`). The final AZ model is picked from it, or stays 400M, after its own selection.

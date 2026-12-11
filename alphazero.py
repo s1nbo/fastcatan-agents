@@ -23,7 +23,8 @@ Search, for each decision of the acting seat (SO-ISMCTS: one shared tree):
 - the tree branches on dice results; dev draws and steals are sampled by stepping;
 - the root uses Gumbel top-k with sequential halving down to 2 candidates (N_SIMS
   simulations, the mctx schedule); interior nodes use PUCT.
-Training targets: the improved Gumbel policy and the final result of the game per seat.
+Training targets: the improved Gumbel policy, and per seat either the final result of the game
+(VALUE_TURNS = 0) or the search's value VALUE_TURNS turns later (n-step bootstrapping, see value_targets).
 """
 
 import os
@@ -48,6 +49,13 @@ from league import League
 ACTORS, NUM_ENVS, STEPS = 12, 64, 16  # self-play processes (12: fastest here); games in each; decisions per message
 N_SIMS, TOP_K, C_PUCT, C_VISIT, C_SCALE = 32, 16, 1.5, 50, 0.1
 LR, BATCH, REPLAY, REPLAY_RATIO = 3e-4, 1024, 2_000_000, 4  # each sample is trained on ~REPLAY_RATIO times
+# Value target: 0 = the game's final result (every run up to az_big_s1). The value heads of az_long2_s1 and
+# az_big_s1 memorized it: all ~1300 samples of a game share one board and one result, the replay holds only the
+# last ~1500 games and each sample is trained on ~8 times, so a net can recall "this board: seat 2 wins" instead
+# of judging the position (training value loss 0.005, worse than a constant guess on new games; 2026-12-11).
+# K > 0: the search's root value at the first sample K turns later, the result if the game ends before (n-step
+# bootstrapping as in MuZero). That target changes along a game, so the board alone does not predict it.
+VALUE_TURNS = 0
 P_SELFPLAY = 0.8  # share of pure self-play games (the same in every trainer)
 WIDTH, DEPTH = 1024, 5  # hidden units per layer, hidden layers of the shared trunk
 SNAPSHOT_EVERY = 20_000  # finished games (all actors) between league snapshots (the same in every trainer)
@@ -135,7 +143,7 @@ class AZAgent:
                 logits, _ = self.net(torch.from_numpy(obs).to(device))
             return torch.softmax(logits.masked_fill(~torch.from_numpy(mask).to(device), -1e8), -1).cpu().numpy()
         actions, _ = self.act(env, idx, obs, mask, seat, rules)
-        targets, searched = self.last
+        targets, searched, _ = self.last
         return np.where(searched[:, None], targets, one_hot(actions))
 
     def run(self, searches):
@@ -145,7 +153,8 @@ class AZAgent:
     def search(self, snapshot, seat, legal, on, adds, offers, turn):
         """Generator: yields leaf observations, receives (logits, values).
 
-        Returns (action, improved policy over all actions, root value)."""
+        Returns (action, improved policy over all actions, the network's root value for `seat`, the search's root
+        value per absolute seat: the mean over the simulations)."""
         root = Node()
         self.env.load_snapshot(snapshot)
         self.env.write_obs(seat, self.obs)
@@ -164,7 +173,7 @@ class AZAgent:
         target = np.zeros(fc.NUM_ACTIONS, np.float32)
         logits = prior + self.sigma(root, legal, seat, (v[0] + 1) / 2)
         target[legal] = np.exp(logits - logits.max()) / np.exp(logits - logits.max()).sum()
-        return legal[cand[0]], target, v[0]
+        return legal[cand[0]], target, v[0], (root.W / max(root.N, 1)).astype(np.float32)
 
     def sigma(self, root, legal, seat, default):
         """Gumbel's monotone transform of the root Q values (unvisited actions get `default`)."""
@@ -275,14 +284,15 @@ def act_together(calls, env, rules):
     in a step added N_SIMS rounds of tiny batches to the learner's search (az_long_s1 slowed 2.3x
     with 3 snapshots in its pool). Together, each distinct agent still adds a forward pass per
     round (so the pool games go to few actors, see selfplay_share). Each AZ agent's policy targets
-    are left in agent.last."""
+    are left in agent.last = (targets, searched rows, the search's root values per absolute seat)."""
     out, jobs, where = [], [], []
     for c, (agent, idx, obs, mask, seat) in enumerate(calls):
         if not isinstance(agent, AZAgent) or agent.n_sims == 0:  # no search, e.g. the random anchor
             out.append(agent.act(env, idx, obs, mask, seat, rules))
             continue
         out.append((np.zeros(len(idx), np.uint32), np.full(len(idx), np.nan, np.float32)))
-        agent.last = np.zeros((len(idx), fc.NUM_ACTIONS), np.float32), np.zeros(len(idx), bool)
+        agent.last = np.zeros((len(idx), fc.NUM_ACTIONS), np.float32), np.zeros(len(idx), bool), \
+            np.zeros((len(idx), 4), np.float32)
         for r, i in enumerate(idx):
             legal = np.flatnonzero(mask[r])
             if len(legal) == 1:  # forced move: no search, no training sample
@@ -291,9 +301,9 @@ def act_together(calls, env, rules):
             where.append((c, agent, r))
             jobs.append((agent, agent.search(env.snapshot(int(i)), int(seat[r]), legal, rules.on[i],
                                              rules.adds[i], rules.offers[i], rules.turn[i])))
-    for (c, agent, r), (action, target, value) in zip(where, drive(jobs)):
+    for (c, agent, r), (action, target, value, root_value) in zip(where, drive(jobs)):
         out[c][0][r], out[c][1][r] = action, value
-        agent.last[0][r], agent.last[1][r] = target, True
+        agent.last[0][r], agent.last[1][r], agent.last[2][r] = target, True, root_value
     return out
 
 
@@ -371,6 +381,19 @@ class Replay:
                 for x in (self.obs, self.mask, self.pi, self.z)]
 
 
+def value_targets(z, seats, q, turns, k=None):
+    """Value targets of one finished game's samples (in play order), each relative to its sample's seat.
+    z: the result per absolute seat; seats, q (the search's root value per absolute seat), turns: per sample.
+    k = VALUE_TURNS: 0 -> z for every sample; k > 0 -> q of the first sample at least k turns later, z if none."""
+    k = VALUE_TURNS if k is None else k
+    target = np.tile(np.asarray(z, np.float32), (len(seats), 1))
+    if k:
+        j = np.searchsorted(turns, turns + k)  # turns never decrease within a game
+        later = j < len(turns)
+        target[later] = q[j[later]]
+    return target[np.arange(len(seats))[:, None], (np.arange(4) + seats[:, None]) % 4]  # = np.roll(row, -seat)
+
+
 def selfplay_share(rank):
     """Actor rank's share of pure self-play games. The pool games go to as few actors as possible,
     so the rest search with one network: a step with a pool opponent needs a second forward pass
@@ -419,7 +442,7 @@ def actor(rank, seed, trades, config, out, samples, weights, stop):
                 for r in np.flatnonzero(agent.last[1]):  # copies: a row view would keep the whole step alive
                     i = idx[r]
                     pending[i].append((obs[i].astype(np.float16), mask[i].copy(), agent.last[0][r].astype(np.float16),
-                                       int(seat[i])))
+                                       int(seat[i]), agent.last[2][r].copy(), int(status[i, 2])))
             env.step_autoreset(actions, done)
             rules.count(actions, seat)
             steps_in_game += 1
@@ -427,9 +450,9 @@ def actor(rank, seed, trades, config, out, samples, weights, stop):
                 winner = env.last_winner(int(i))
                 z = np.zeros(4) if winner == fc.NO_PLAYER else np.where(np.arange(4) == winner, 1.0, -1.0)
                 if pending[i]:
-                    o, m, pi, s = zip(*pending[i])  # result per seat, relative to each sample's seat
+                    o, m, pi, s, q, t = zip(*pending[i])
                     games.append((np.array(o, np.float16), np.array(m), np.array(pi, np.float16),
-                                  np.array([np.roll(z, -s_) for s_ in s], np.float32)))
+                                  value_targets(z, np.array(s), np.array(q), np.array(t))))
                 pending[i] = []
                 league.game_over(i, winner)
                 lengths.append((int(steps_in_game[i]), int(status[i, 2])))

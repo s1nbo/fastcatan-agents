@@ -23,3 +23,40 @@ Whatever was run differently from `EXPERIMENTS.md`: what, why, the command used.
 4. **`b2-training` for AZ: 1,000 games per checkpoint, not 4,000.** User decision 2026-12-10, so the run matches
    thesis Table 4.2. Command per kept checkpoint `$CK` of the final AZ run:
    `evaluate.py vs $CK $CK --trades-a on --trades-b off --games 1000 --workers 10`. PPO and DQN keep 4,000.
+5. **`counterfactual.py` rollouts (user, 2026-12-10, before any `rollouts` run).** Two flaws the spec froze in:
+   after a cancel the proposer could open another offer in the same turn, so the no-trade branch could still hold a
+   trade (random agents in 640 rollout games: 120 offers and 21 confirmed trades in that turn), and the two branches
+   ran on independent seeds. Now (a) in both branches no seat may build or open an offer for the rest of that turn
+   (the agent-side offer counter is set to its cap; later turns trade as usual), so the branches differ in this one
+   trade; (b) pair j of a trade plays both branches with the same seeds: the engine's RNG and the uniform behind each
+   move the agent samples (`Paired` over `agent.probs`, the agent's own distribution). Test
+   `test_rollouts_trade_no_more_that_turn_and_pair_their_seeds`. (c) PPO and DQN: 1,000 trades x 40 rollout pairs
+   (`--trades 1000 --rollouts 40`), not 200 x 200: the same 80,000 games per learner. The user asked to consider more
+   trades with fewer rollouts each, since the interval is bootstrapped over trades. The choice comes from a design
+   pilot that measured only variance components and costs, never an effect, on other boards (seed 50,000+) and other
+   rollout seeds (`results/final/counterfactual_pilot.py`, rows in `counterfactual_pilot.jsonl`; 48 trades x 32 pairs
+   each). With s2 = variance of one pair's difference in (proposer + partner) / 2 (CRN: 70% of PPO pairs and 76% of DQN
+   pairs end the same), sigma_b2 = variance of the true per-trade effects, c_t and c_r = seconds per collected trade
+   and per rollout game: PPO s2 0.073, sigma_b2 0.00075; DQN s2 0.060, sigma_b2 0.00090; the best pairs per trade,
+   sqrt(s2 c_t / (2 sigma_b2 c_r)), is about 30 for both. Predicted standard error of `trader_gain`: PPO 0.0016
+   (200 x 200: 0.0024), DQN 0.0016 (0.0025), for about 15-25% more time (the extra trades must be collected).
+   `both_gain` counts trades whose estimated effects are both > 0, so with 40 pairs per trade it carries more noise
+   than with 200 (descriptive only). AZ collects its trades with search, which makes a trade far dearer than a
+   rollout: its counts follow its two-minute pilot (section 5) by the same rule, at 80,000 rollout games.
+   (d) User, 2026-12-10: every interval of `counterfactual.py` (`trader_gain`, `proposer`, `partner`, `outsiders`,
+   `partner_advantage`, `advantage_slope`) resamples the self-play games the trades come from, not single trades, since
+   more trades per run means more trades from one game. Each trade row carries `game`; the summary has `games`. Test
+   `test_counterfactual_intervals_resample_games`.
+6. **`az_big_s1` replaced by `az_boot_s1`: a new AZ value target (user, 2026-12-11).** A held-out check showed that
+   the AZ value heads memorize their replay games: all ~1300 samples of a game share one board and one result, the
+   replay holds only the last ~1500 games, and each sample is trained on ~8 times. Training value loss 0.005, but on
+   64 new games (policy-only self-play) the mean squared error against the result is 0.94-1.08, worse than a
+   constant guess (0.75); on 2000 empty boards the trained nets give some seat > 75% to win on 59-72% of boards
+   (az_long2_s1 400M: 67%). This holds for the final AZ model az_long2_s1 400M too. The user asked for the change
+   ("change it if u think the results will be better"). `alphazero.py` got `VALUE_TURNS` (default 0 = the old
+   target, so earlier runs resume unchanged; K > 0 = the search's root value K turns later, the result if the game
+   ends first) and test `test_az_value_targets_bootstrap_from_the_search_k_turns_later`; evaluation code paths are
+   unchanged. `az_big_s1` was stopped at 17.7 h (`results/az_long/az_big_s1.stopped`; checkpoints 0 and 100M kept and
+   evaluated). `az_boot_s1` (`results/az_long/boot.json` = big.json + `VALUE_TURNS` 4) started 2026-12-11 02:03:
+   `HOURS=48 setsid nohup bash results/ppo_long/run.sh az_boot_s1 results/az_long/boot.json 100000000`. The AZ
+   evaluation runs start after it and its final-model selection; the P0 date moves again.

@@ -43,6 +43,7 @@ RUNS = {  # name: (label, color, marker); runs of one algorithm share a figure
     "dqn_long_s1": ("2048 × 3, pool 50 (new copy every 50k games)", "#c4560c", "o"),
     "az_long2_s1": ("1024 × 5, 64 simulations, pool 50 (new copy every 50k games)", "#1f7a4d", "o"),
     "az_big_s1": ("2048 × 3, 64 simulations, pool 50 (new copy every 50k games)", "#0b4a2e", "s"),
+    "az_boot_s1": ("2048 × 3, 64 simulations, pool 50, value target = search value 4 turns later", "#7fbf3f", "^"),
 }
 
 

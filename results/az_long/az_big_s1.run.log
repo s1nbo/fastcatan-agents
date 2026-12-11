@@ -32,3 +32,21 @@ AZ search settings from runs/az_big_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 
 AZ search settings from runs/az_big_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
 AZ search settings from runs/az_big_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
 AZ search settings from runs/az_big_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+A per-seat win rate 0.377 [0.363, 0.389] (chance 0.250, 2v2) | A 753 B 247 truncated 0 of 1000 games
+2026-12-10 19:16:04 runs/az_big_s1/ckpt_000100000000.pt vs ab:1
+AZ search settings from runs/az_big_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+AZ search settings from runs/az_big_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+AZ search settings from runs/az_big_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+AZ search settings from runs/az_big_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+AZ search settings from runs/az_big_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+AZ search settings from runs/az_big_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+AZ search settings from runs/az_big_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+AZ search settings from runs/az_big_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+AZ search settings from runs/az_big_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+AZ search settings from runs/az_big_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+A per-seat win rate 0.008 [0.005, 0.013] (chance 0.250, 2v2) | A 16 B 984 truncated 0 of 1000 games
+ppo_long_s1: 13 checkpoints, latest 8.0B steps at 28.9 h: ab 0.035 [0.028, 0.044]  ref 0.114 [0.108, 0.121]  lag 0.088 [0.082, 0.094]  -> plateau
+ppo_big_s1: 17 checkpoints, latest 7.0B steps at 59.4 h: ab 0.110 [0.098, 0.123]  ref 0.326 [0.319, 0.334]  lag 0.200 [0.192, 0.207]  -> plateau
+dqn_long_s1: 43 checkpoints, latest 20.0B steps at 152.5 h: ab 0.315 [0.307, 0.322]  ref 0.458 [0.453, 0.462]  lag 0.244 [0.236, 0.251]  -> plateau
+az_long2_s1: 8 checkpoints, latest 0.7B steps at 69.8 h: ab 0.012 [0.010, 0.014]  ref 0.356 [0.342, 0.370]  lag 0.232 [0.216, 0.247]  -> plateau
+az_big_s1: 2 checkpoints, latest 0.1B steps at 8.1 h: ab 0.008 [0.005, 0.013]  ref 0.377 [0.363, 0.389]  lag 0.481 [0.475, 0.487]

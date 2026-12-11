@@ -4,6 +4,9 @@ Evaluation runs on the final models for the thesis. Frozen on 10 Dec 2026. Lives
 
 ## 0. Read this first
 
+**Numbering (changed 2026-12-10, after the freeze, user-approved).** Hypothesis numbers follow the thesis: H4 = acceptance falls
+toward the end of the game (`stage_slope`), H5 = consistency across learners. This file used the reverse before.
+
 **Job.** Run every evaluation of thesis Chapter 4 ("Experimental Design") on the three final models and hand back the numbers. Almost all code exists. Section 3 lists the only code changes. No model is trained.
 
 **Rules.** Everything in `CLAUDE.md` applies: flat scripts, constants at the top, results appended to `results/*.jsonl`, fastCatan is never modified from here. This file is the go-ahead for the code changes of section 3 and for nothing else. Ask before adding anything beyond them.
@@ -13,7 +16,7 @@ Evaluation runs on the final models for the thesis. Frozen on 10 Dec 2026. Lives
 **What changed since `CLAUDE.md` was written.**
 
 1. The reward-control run is cancelled. Do not train `ppo_vp_s1`. `VP_REWARD` stays in `ppo.py`, unused.
-2. H5 has a new meaning: acceptance falls as the game approaches its end (section 2).
+2. H4 has a new meaning: acceptance falls as the game approaches its end (section 2).
 3. The fourth sub-question is consistency across learners, not stability.
 4. The strength benchmark against Alpha-Beta is 2v2 with 1,000 games and K = 8, as the thesis says. `--seats 1v3` is for the match against random only.
 
@@ -59,10 +62,10 @@ AZ=<to be picked, see below>
 | H1 | Seats that may trade win more than a quarter each against seats with the same policy that may not. A single trade raises the chances of both partners and lowers those of the two outsiders. | Trade effect, `trader_gain` in `counterfactual.jsonl`. B2 is secondary. |
 | H2 | Acceptance falls as the proposer's lead grows, at fixed terms. It rises as the lead of a player outside the trade grows. | `lead_slope` in `metrics.jsonl`, predicted < 0 |
 | H3 | Cards given per card received rise with the proposer's lead. | `trade_terms_slope`, predicted > 0 |
-| H4 | H1 to H3 hold with the same sign for every analyzed learner. | signs across learners |
-| H5 | At a fixed lead and fixed terms, acceptance falls as the game approaches its end. | `stage_slope` (new, C1), predicted < 0 |
+| H4 | At a fixed lead and fixed terms, acceptance falls as the game approaches its end. | `stage_slope` (new, C1), predicted < 0 |
+| H5 | H1 to H3 hold with the same sign for every analyzed learner. | signs across learners |
 
-The primary tests of H1, H2, H3 and H5 of all analyzed learners form one Holm family (up to 12 p-values).
+The primary tests of H1, H2, H3 and H4 of all analyzed learners form one Holm family (up to 12 p-values).
 
 A learner is **analyzed** if it wins at least 90% against random and its good-against-bad gap has a 95% interval above zero. If the lower end of its interval against Alpha-Beta is also above 22.5% per seat, its results count as those of a strong player. Otherwise they are reported and marked "weaker player".
 
@@ -92,7 +95,7 @@ Thesis symbols and where they come from:
 
 Do C1 and C2 first. Runs that need no change (`random`, `ab`, `b2`, `b3`, `logs`, `rollouts`) can start at once and run meanwhile. Add a test to `test_core.py` for each change and keep `pytest -q test_core.py` green.
 
-### C1. `metrics.py`: common threat, stage, new H5
+### C1. `metrics.py`: common threat, stage, new H4
 
 a. In `read()`, every answer also stores, from the row's `public_vp` (and from `true_vp` for the `_true` variants):
 
@@ -105,10 +108,10 @@ Offer, trade and END_TURN rows also keep their `stage`.
 b. In `summarize()`, for the public and the `_true` variant, each as `boot_test` over games like `lead_slope`:
 
 - `split_slope_proposer` and `split_slope_outsider`: the coefficients of `gap_p` and `gap_o` in `logistic([gap_p, gap_o, terms], yes)`. Predicted < 0 and > 0.
-- `stage_slope`: the coefficient of `stage` in `logistic([lead, terms, stage], yes)`. Predicted < 0. This is H5's primary statistic.
+- `stage_slope`: the coefficient of `stage` in `logistic([lead, terms, stage], yes)`. Predicted < 0. This is H4's primary statistic.
 - `offers_per_turn_by_stage` and `trades_per_turn_by_stage` for stage 2 to 9: offers (confirmed trades) at that stage divided by END_TURN rows at that stage.
 
-c. In `verdicts()`: add H5 = `stage_slope` per learner as a primary test in the same Holm family, with `PREDICTED["H5"] = -1`. Remove the `--control` argument and the old H5 block.
+c. In `verdicts()`: add H4 = `stage_slope` per learner as a primary test in the same Holm family, with `PREDICTED["H4"] = -1`. Remove the `--control` argument and the old block of the cancelled reward control.
 
 d. In `verdicts()`, also print and store as descriptive rows without Holm:
 
@@ -178,7 +181,7 @@ Notes per run:
 - **`random`.** Trading on for all seats. Prerequisite part 1: `a_per_seat >= 0.90`.
 - **`ab`.** Prerequisite part 3: lower end of `ci95` above 0.225.
 - **`b2`, `b3`.** Also run both with four random agents as the control: `evaluate.py vs random random --trades-a on --trades-b off --games 10000` and `evaluate.py vs random random --seats 1v3 --trades-a off --trades-b on --games 10000`. B2 = `a_per_seat - 0.25` of the `b2` row. B3 = `a_per_seat - 0.25` of the `b3` row, where A is the seat without trading.
-- **`logs`.** Gives, per learner in `metrics.jsonl`: `accept_by_lead`, `lead_slope` (H2), `offers_per_turn_by_lead`, `partner_choice_slope` with `choice_sets`, `offer_terms_by_lead`, `trade_terms_by_lead`, `trade_terms_slope` (H3), `cap_share`, and after C1 `split_slope_*`, `stage_slope` (H5) and the two `*_by_stage` tables. The log files can be written before C1 is done. Run `metrics.py` on them again afterwards.
+- **`logs`.** Gives, per learner in `metrics.jsonl`: `accept_by_lead`, `lead_slope` (H2), `offers_per_turn_by_lead`, `partner_choice_slope` with `choice_sets`, `offer_terms_by_lead`, `trade_terms_by_lead`, `trade_terms_slope` (H3), `cap_share`, and after C1 `split_slope_*`, `stage_slope` (H4) and the two `*_by_stage` tables. The log files can be written before C1 is done. Run `metrics.py` on them again afterwards.
 - **`rollouts`.** Gives `trader_gain` (H1 primary), `proposer`, `partner`, `outsiders`, `both_gain`, `partner_advantage` and `advantage_slope`. H1 predicts `proposer` > 0, `partner` > 0, `outsiders` < 0.
 - **`probe`.** Run it after C2. Gives `sanity.gap` (prerequisite part 2: interval above zero), `lead_slope` and `lead_slope_by_ratio` (H2 and H3 in the probe), `by_edit`, `value_slope` (must be > 0, otherwise mark that learner's probe as unreliable), and after C2 `by_stage` and the `third_*` keys. For AZ every block exists for 0, 64 and 256 simulations.
 - **`crossplay`.** Trading on for all seats. `accept_by_pair` gives the acceptance of each learner toward its own copy and toward the other learner at the same table. Also report `a_per_seat` of each match.
@@ -206,7 +209,7 @@ No P0 run is reduced. If one cannot finish, stop and report.
    - thesis Table 4.2 filled in, per learner,
    - prerequisite per learner with pass or fail,
    - the verdict table of `metrics.py --verdicts` with raw and Holm-corrected p-values,
-   - H4: the signs of the H1 to H3 statistics across the analyzed learners,
+   - H5: the signs of the H1 to H3 statistics across the analyzed learners,
    - logs next to probes: `lead_slope` (logs) and `lead_slope` (probe), `split_slope_outsider` and `third_slope`, `stage_slope` and the probe's `by_stage`,
    - the descriptive statistics: B2, B3, B_AB, `cap_share`, `partner_choice_slope`, the robber statistics, cross-play acceptance by pair, the search budgets for AZ.
 2. `results/final/DEVIATIONS.md`.

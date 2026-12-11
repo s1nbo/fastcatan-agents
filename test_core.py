@@ -149,8 +149,9 @@ def test_mcts_returns_a_legal_move_and_samples_from_the_root_view():
     az.env = Spy(az.env)
     rules = TradeRules(1, False)
     search = az.search(env.snapshot(), me, legal, rules.on[0], rules.adds[0], rules.offers[0], env.turn_count)
-    (action, target, _), = az.run([search])
+    (action, target, _, root_value), = az.run([search])
     assert action in legal and abs(target.sum() - 1) < 1e-5 and target[legal].sum() == pytest.approx(1, abs=1e-5)
+    assert root_value.shape == (4,) and (np.abs(root_value) <= 1).all()
     assert len(az.env.views) == az.sims > 0 and all((v == root_view).all() for v in az.env.views)
 
 
@@ -201,6 +202,18 @@ def test_actor_league_starts_pool_games_against_one_opponent_at_a_time(tmp_path)
     league.winrate[j] = 0.5
     league.game_over(pool_games[0], 1)  # its opponent left the pool: no PFSP update
     assert league.winrate[j] == 0.5
+
+
+def test_az_value_targets_bootstrap_from_the_search_k_turns_later():
+    from alphazero import value_targets
+
+    z = np.array([-1, 1, -1, -1], np.float32)  # seat 1 won (absolute seats)
+    seats, turns = np.array([0, 2, 1, 3, 0]), np.array([0, 0, 1, 4, 9])
+    q = np.arange(20, dtype=np.float32).reshape(5, 4) / 20  # the search's root value per absolute seat
+    rel = lambda v, s: np.roll(v, -s)  # absolute -> relative to the sample's seat
+    assert np.allclose(value_targets(z, seats, q, turns, k=0), [rel(z, s) for s in seats])  # the game's result
+    want = [rel(q[3], 0), rel(q[3], 2), rel(q[4], 1), rel(q[4], 3), rel(z, 0)]  # first sample >= 4 turns later
+    assert np.allclose(value_targets(z, seats, q, turns, k=4), want)
 
 
 def test_az_checkpoints_search_with_their_runs_settings(tmp_path, monkeypatch):
@@ -404,6 +417,27 @@ def test_metrics_stage_and_common_threat_slopes(tmp_path):
     assert np.allclose(metrics.logistic(keys[:, 1:], np.bincount(inv.ravel(), y) / n, n), full)
 
 
+def test_metrics_choice_sets_are_offers_whose_acceptors_differ_in_lead(tmp_path):
+    import metrics
+
+    F = {k: v[0] for k, v in fc.EVENT_FIELDS.items()}
+    rows, vp = [], np.array([5, 5, 3, 0])  # leads: seats 0 and 1 tie at 0, seat 2 is at -2; seat 3 proposes
+    for k, (a, b) in enumerate([(0, 1)] * 30 + [(0, 2)] * 25):  # 30 sets without information, 25 with
+        row = np.zeros(fc.EVENT_INTS, np.int32)
+        row[F["env_idx"]], row[F["turn"]], row[F["proposer"]] = k, 0, 3
+        row[F["give"]], row[F["want"] + 1] = 1, 1
+        row[F["public_vp"]: F["public_vp"] + 4] = row[F["true_vp"]: F["true_vp"] + 4] = vp
+        for kind, actor in ((fc.log.TRADE_OPEN, 3), (fc.log.TRADE_ACCEPT, a), (fc.log.TRADE_ACCEPT, b),
+                            (fc.log.TRADE_CONFIRM, 3)):
+            row[F["event_type"]], row[F["actor"]] = kind, actor
+            row[F["partner"]] = (a if k % 3 else b) if kind == fc.log.TRADE_CONFIRM else 0
+            rows.append(row.copy())
+    with fc.events.EventWriter(tmp_path / "c.fcev", agents=["x"] * 4, meta=dict(trades=[True] * 4)) as writer:
+        writer.write(np.array(rows))
+    out = metrics.summarize([tmp_path / "c.fcev"], "c")
+    assert out["choice_sets"] == out["choice_sets_true"] == 25
+    assert out["partner_choice_slope"] is not None
+
 def test_robber_reads_the_observation_and_finds_no_bias_in_a_uniform_choice():
     import robber
     from alphabeta import HEX_NODES
@@ -431,7 +465,67 @@ def test_robber_reads_the_observation_and_finds_no_bias_in_a_uniform_choice():
     assert all(len(s) >= 2 and 0 <= c < len(s) for _, s, c in steals)
     out = robber.summarize(steals, moves, 256)
     assert out["choice_sets"] > 300 and abs(out["victim_slope"][0]) < 0.1
+    tied = robber.summarize(steals + [(10**6, [1, 1], 0)] * 50, moves, 256)  # victims with the same lead
+    assert tied["steals"] == out["steals"] + 50 and tied["choice_sets"] == out["choice_sets"] <= out["steals"]
+    assert tied["victim_slope"] == out["victim_slope"]  # sets without information are left out of the fit
     assert out["tile_share"]["moves"] > 1000 and abs(out["tile_share"]["difference"][0]) < 0.03
+
+
+def test_rollouts_trade_no_more_that_turn_and_pair_their_seeds():
+    import counterfactual as cf
+    from common import run
+
+    found = []
+
+    def grab(env, obs, mask, seat, status, actions):  # moments where a proposer confirms a trade
+        for i in np.flatnonzero((actions >= A.TRADE_CONFIRM_BASE) & (actions < A.TRADE_CONFIRM_BASE + 4)):
+            found.append(dict(snapshot=env.snapshot(int(i)), proposer=int(seat[i]),
+                              partner=int(actions[i] - A.TRADE_CONFIRM_BASE), turn=int(status[i, 2])))
+        return len(found) >= 3
+
+    env = fc.BatchedEnv(16, seed=7)
+    env.reset()
+    run([RandomAgent(0)] * 4, env, TradeRules(16, True), on_step=grab)
+    trades, k = found[:3], 8
+    player = np.r_[ADD.start:ADD.stop, A.TRADE_OPEN, A.TRADE_ACCEPT, A.TRADE_DECLINE, A.TRADE_CANCEL,
+                   A.TRADE_CONFIRM_BASE:A.TRADE_CONFIRM_BASE + 4]
+    later = []
+
+    def no_trade(env, obs, mask, seat, status, actions):  # the trade's turn: no player-trade move is legal
+        now = (status[:, 0] == 0) & (status[:, 2] == turn)
+        assert not mask[now][:, player].any()
+        later.append(((status[:, 2] > turn) & (actions == A.TRADE_OPEN)).sum())
+
+    env, rules, moves, seeds = cf.branches(trades, k, 0)
+    turn = rules.turn.copy()
+    assert (moves[:k] == A.TRADE_CONFIRM_BASE + trades[0]["partner"]).all() and (moves[k:2 * k] == A.TRADE_CANCEL).all()
+    env.step(moves, np.zeros(env.num_envs, np.uint8))
+    run([cf.Paired(RandomAgent(0), seeds)] * 4, env, rules, on_step=no_trade)
+    assert sum(later) > 0  # later turns trade as usual
+
+    env, rules, moves, seeds = cf.branches(trades, k, 0)
+    moves[:] = A.TRADE_CANCEL  # both branches cancel: with the same seeds, each pair plays the same game
+    env.step(moves, np.zeros(env.num_envs, np.uint8))
+    status = run([cf.Paired(RandomAgent(0), seeds)] * 4, env, rules).reshape(3, 2, k, -1)
+    assert (status[:, 0] == status[:, 1]).all()
+    assert len({tuple(r) for r in status[0, 0]}) > 1  # while the copies of one branch differ
+    assert cf.effects(RandomAgent(0), trades, k, 0).shape == (3, 4)
+
+
+def test_counterfactual_intervals_resample_games():
+    import counterfactual as cf
+
+    rng = np.random.default_rng(0)
+    once = [dict(game=g, proposer=float(p), partner=float(q), outsiders=0.0, proposer_lead=int(l), proposer_lead_true=int(l))
+            for g, (p, q, l) in enumerate(zip(rng.normal(0.02, 0.1, 60), rng.normal(0.01, 0.1, 60), rng.integers(-3, 4, 60)))]
+    four = [r for r in once for _ in range(4)]  # every game's trade four times: no new information
+    a, b = cf.summarize(once), cf.summarize(four)
+    for k in ("trader_gain", "advantage_slope", "proposer", "partner_advantage"):
+        assert a[k] == b[k], k
+    assert a["games"] == b["games"] == 60
+    naive = cf.summarize([dict(r, game=i) for i, r in enumerate(four)])  # the copies taken as separate games
+    width = lambda s: s["trader_gain"][2] - s["trader_gain"][1]
+    assert width(naive) < 0.6 * width(b)
 
 
 def test_league_state_round_trip():
