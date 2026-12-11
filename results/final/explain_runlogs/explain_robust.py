@@ -12,6 +12,8 @@
     python explain.py tradeeffect CKPT --n-trades 300 --rollouts 40
     python explain.py threat2x2 CKPT --states 1000
     python explain.py robberfit CKPT --games 2400
+    python explain.py h4logs LOG.fcev [LOG.fcev ...] --name ppo
+    python explain.py h4payable CKPT --games 4000
 
 Every row goes to results/explain.jsonl (key "test"), never to the files of the primary tests, and every test is
 reported as exploratory, outside the Holm family (results/final/DEVIATIONS.md, 9 and 10). Fixed on 2026-12-11, after the
@@ -57,6 +59,12 @@ Robustness checks after external feedback (2026-12-11, DEVIATIONS.md 10; results
 - threat2x2. Common rival or own deficit: T, R, both or neither get a city.
 - robberfit. Robber placement against the leader with the production a hex blocks as covariate, and the hit rate
   of a robber that always blocks the most opponent production.
+Second feedback (2026-12-11, DEVIATIONS.md 11):
+- probesplit now replays probe.py's loop exactly (third-player edits included, for the module RNG), so its rows are
+  probe.py's rows and only the split is new (`exact` in the row).
+- h4logs / h4payable. Test of Chapter 5's reading of H4 ("late in the game a player that is behind has nothing left
+  to protect"): logistic acceptance ~ lead + terms + stage + deficit + stage x deficit (+ hand), deficit = minus the
+  responder's own lead; predicted stage x deficit > 0. On the existing logs (all answers) and on payable answers.
 Slopes are [estimate, 95% low, 95% high, p, se] from a bootstrap over games (probe: over states).
 """
 
@@ -509,13 +517,17 @@ def logfit(args):
 
 # ------------------------------------------------------------------------------------------------- probesplit
 def probesplit(args):
+    """probe.py's lead probe split by edit, on probe.py's own dataset: the loop below is probe.py's (its states, its
+    picks, its P edits and its third-player edits, in its order), so the module RNG draws the same numbers and every
+    (state, edit, offer) row is probe.py's. Only the P edits are used here; the third-player edits run for the RNG."""
     torch.manual_seed(0)  # as probe.py
     agent = load(args.ckpt)
     rows = []
-    for s, snapshot in enumerate(pr.collect(agent, args.states)):  # probe.py's loop over its own edits
+    for s, snapshot in enumerate(pr.collect(agent, args.states)):  # probe.py main(), unchanged order of RNG use
         choice = pr.pick(snapshot)
         if not choice:
             continue
+        pr.check_layout(snapshot)
         P, R = choice[:2]
         for name, edit in pr.EDITS.items():
             edited = edit(snapshot, P, R)
@@ -527,8 +539,14 @@ def probesplit(args):
                     break
                 continue
             rows.append(dict(state=s, edit=name, offers=offers, lead=pr.public_lead(edited, P), income=pr.income(edited, P)))
+        if not rows or rows[-1]["state"] != s:
+            continue
+        T = pr.third_player(snapshot, P, R)
+        for name, edit in pr.THIRD_EDITS.items():  # for the RNG only (probe.py's third-player probe)
+            edited = edit(snapshot, T)
+            if edited is not None:
+                {ratio: pr.offer(edited, *choice, *size) for ratio, size in pr.OFFERS.items()}
     base = {r["state"]: r for r in rows if r["edit"] == "none"}
-    rows = [r for r in rows if r["state"] in base]
     for r in rows:
         r["dlead"], r["dincome"] = r["lead"] - base[r["state"]]["lead"], r["income"] - base[r["state"]]["income"]
     flat = [(r, q) for r in rows for q in pr.OFFERS]
@@ -537,7 +555,7 @@ def probesplit(args):
     ratio = np.array([q for _, q in flat])
     x, z = (np.array([r[k] for r, _ in flat], float) for k in ("dlead", "dincome"))
     group = st * len(pr.OFFERS) + np.array([list(pr.OFFERS).index(q) for q in ratio])
-    out = dict(test="probesplit", agent=args.ckpt, states=len(base),
+    out = dict(test="probesplit", exact=True, agent=args.ckpt, states=len(base),
                edits={e: int((edit == e).sum() // len(pr.OFFERS)) for e in pr.EDITS},
                army_up=sum(r["edit"] == "army" and r["dlead"] > 0 for r in rows),
                army_down=sum(r["edit"] == "army" and r["dlead"] < 0 for r in rows))
@@ -550,7 +568,6 @@ def probesplit(args):
         d = np.array([(p_ - none[s_, q_]) / x_ for s_, q_, p_, x_ in zip(st[m], ratio[m], pa[m], x[m])])
         out[f"raw_per_point_{e}"] = pr.ci(d) if len(d) else None
     save(out)
-
 
 # ------------------------------------------------------------------------------------------- robustness (feedback)
 def ckpt_step(ckpt):
@@ -786,11 +803,88 @@ def robberfit(args):
     save(out)
 
 
+
+# ----------------------------------------------------------------------------------------------- H4 explanation
+H4_STAGES = {"early": (0, 5), "middle": (6, 7), "late": (8, 99)}
+H4_OWN = {"behind": (-3, -1), "level": (0, 0), "ahead": (1, 3)}
+
+
+def h4fits(game, yes, lead, terms, stage, own, hand, reps):
+    """Does the rise of acceptance toward the end come from players who are behind? deficit = -own lead (clipped);
+    the reading "a player behind has nothing left to protect" predicts deficit x stage > 0."""
+    deficit = -own
+    out = dict(answers=len(yes), accept_rate=rate(int(yes.sum()), len(yes)), table={})
+    for sn, (slo, shi) in H4_STAGES.items():
+        for on, (olo, ohi) in H4_OWN.items():
+            m = (stage >= slo) & (stage <= shi) & (own >= olo) & (own <= ohi)
+            out["table"][f"{sn}/{on}"] = rate(int(yes[m].sum()), int(m.sum()))
+    for key, cols, X in (("interaction", ("lead", "terms", "stage", "deficit", "stage_x_deficit"),
+                          [lead, terms, stage, deficit, stage * deficit]),
+                         ("interaction_hand", ("lead", "terms", "stage", "deficit", "stage_x_deficit", "hand"),
+                          [lead, terms, stage, deficit, stage * deficit, np.minimum(hand, 15)])):
+        f = logit_fit(game, np.column_stack(X), yes, reps)
+        out[key] = dict(zip(cols, f)) if f else None
+    return out
+
+
+def h4logs(args):
+    """The H4 interaction on existing event logs (all answers, as the primary tests count them)."""
+    rows, games = [], 0
+    for path in args.logs:
+        for game in read_events(path).games():
+            on = game.meta.get("trades", [True] * 4)
+            g, games = games, games + 1
+            for row in game.rows:
+                kind, P, R = row[F["event_type"]], row[F["proposer"]], row[F["actor"]]
+                if kind not in (E.TRADE_ACCEPT, E.TRADE_DECLINE) or not on[R]:
+                    continue
+                vp = row[F["public_vp"]: F["public_vp"] + 4].astype(int)
+                gets, gives = int(row[F["give"]: F["give"] + 5].sum()), int(row[F["want"]: F["want"] + 5].sum())
+                gp, go, lead, own = answer_features(vp, P, R)
+                rows.append((g, kind == E.TRADE_ACCEPT, lead, np.log((gets + 0.5) / (gives + 0.5)), int(vp.max()), own,
+                             int(row[F["handsize"] + R])))
+    d = np.array(rows, float)
+    save(dict(test="h4logs", name=args.name, logs=[str(p) for p in args.logs], games=games,
+              **h4fits(d[:, 0].astype(int), d[:, 1], d[:, 2], d[:, 3], d[:, 4], d[:, 5], d[:, 6], args.reps)))
+
+
+def h4payable(args):
+    """The H4 interaction on the answers the responder could pay, from new self-play games (boards of PAYABLE_SEED,
+    as `payable`)."""
+    torch.manual_seed(EVAL_SEED)
+    agent = load(args.ckpt)
+    n = args.games
+    env = fc.BatchedEnv(n, seed=PAYABLE_SEED)
+    env.reset()
+    size, rows = len(env.snapshot(0)), []
+
+    def grab(env, obs, mask, seat, status, actions):
+        idx = np.flatnonzero((status[:, 0] == 0) & mask[:, A.TRADE_ACCEPT])
+        if not len(idx):
+            return
+        snaps = np.empty((n, size), np.uint8)
+        env.save_snapshots(snaps)
+        hands = snaps[:, pr.RES: pr.RES + 20].reshape(-1, 4, 5)
+        for i in map(int, idx):
+            R, P = int(seat[i]), env.trade_proposer(i)
+            give, want = ([get(i, r) for r in range(5)] for get in (env.trade_give, env.trade_want))
+            if not all(hands[i, R, r] >= want[r] for r in range(5)):
+                continue
+            vp = [env.player_vp_public(i, s) for s in range(4)]
+            gp, go, lead, own = answer_features(vp, P, R)
+            rows.append((i, actions[i] == A.TRADE_ACCEPT, lead, np.log((sum(give) + 0.5) / (sum(want) + 0.5)), max(vp),
+                         own, env.player_handsize(i, R)))
+
+    status = run([agent] * 4, env, TradeRules(n, True), on_step=grab)
+    d = np.array(rows, float)
+    save(dict(test="h4payable", agent=args.ckpt, games=n, truncated=int(status[:, 4].sum()),
+              **h4fits(d[:, 0].astype(int), d[:, 1], d[:, 2], d[:, 3], d[:, 4], d[:, 5], d[:, 6], args.reps)))
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="test", required=True)
     for name in ("margins", "probe", "greedy", "profile", "dynamics", "probesplit", "payable", "tradeeffect",
-                 "threat2x2", "robberfit"):
+                 "threat2x2", "robberfit", "h4payable"):
         q = sub.add_parser(name)
         q.add_argument("ckpt")
         q.add_argument("--games", type=int, default=2000)
@@ -805,6 +899,10 @@ def main():
     q.add_argument("dqn")
     q.add_argument("--games", type=int, default=2400)
     q.add_argument("--logs", nargs="*", default=[])
+    q = sub.add_parser("h4logs")
+    q.add_argument("logs", nargs="+")
+    q.add_argument("--name", required=True)
+    q.add_argument("--reps", type=int, default=200, help="bootstrap resamples (10,000-game logs are large)")
     q = sub.add_parser("logfit")
     q.add_argument("logs", nargs="+")
     q.add_argument("--name", required=True)
