@@ -131,5 +131,5 @@ and `dynamics` in `results/final/logs/explain/`, not in git). Status: done 2026-
 User, 2026-12-11. Commit first, then `caffeinate -i bash results/final/run_robust.sh` (40 jobs, pytest first; logs in
 `results/final/explain_runlogs/`; rows in `results/explain.jsonl`), then
 `.venv/bin/python metrics.py --verdicts ppo=runs/ppo_big_s1/ckpt_006000000000.pt dqn=runs/dqn_long_s1/ckpt_019000000000.pt`.
-Status: to run.
+Status: done 2026-12-11, commit `44a0ae6` (code `53b2d9e`, pytest 25 of 25, 40 of 40 jobs).
 
