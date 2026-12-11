@@ -515,6 +515,66 @@ def test_counterfactual_intervals_resample_games():
     assert width(naive) < 0.6 * width(b)
 
 
+def test_explain_stage_edit_raises_the_stage_and_moves_no_lead():
+    import explain
+    import probe
+    from common import run
+
+    found = []
+
+    def grab(env, obs, mask, seat, status, actions):
+        found.extend(env.snapshot(int(i)) for i in np.flatnonzero((status[:, 0] == 0) & (status[:, 2] >= 20)))
+        return len(found) >= 40
+
+    env = fc.BatchedEnv(8, seed=11)
+    env.reset()
+    run([RandomAgent(0)] * 4, env, TradeRules(8, True), on_step=grab)
+    tested = 0
+    for snap in found:
+        up = explain.all_up(snap)
+        if up is None:
+            continue
+        e0, e1 = probe.scratch(snap), probe.scratch(up)
+        assert [e1.player_vp(p) - e0.player_vp(p) for p in range(4)] == [1] * 4
+        assert [probe.public_lead(up, p) for p in range(4)] == [probe.public_lead(snap, p) for p in range(4)]
+        assert probe.stage_of(up) == probe.stage_of(snap) + 1
+        down = explain.all_down(up)  # every seat has a city now
+        assert down is not None and [probe.public_lead(down, p) for p in range(4)] == [probe.public_lead(snap, p) for p in range(4)]
+        tested += 1
+    assert tested >= 20
+
+
+def test_an_accept_the_responder_cannot_pay_is_logged_as_a_decline():
+    """The premise of explain.py margins: fastCatan offers TRADE_ACCEPT even when the responder lacks the cards
+    asked for, and turns it into a decline."""
+    import probe
+    from common import run
+    from metrics import E, F
+
+    found = []
+
+    def grab(env, obs, mask, seat, status, actions):
+        found.extend((env.snapshot(int(i)), int(seat[i])) for i in np.flatnonzero((status[:, 0] == 0) & mask[:, A.TRADE_ACCEPT]))
+        return len(found) >= 300
+
+    env = fc.BatchedEnv(8, seed=12)
+    env.reset()
+    run([RandomAgent(0)] * 4, env, TradeRules(8, True), on_step=grab)
+    seen = set()
+    for snap, R in found:
+        e = probe.scratch(snap)
+        payable = all(e.player_resource(R, r) >= e.trade_want(r) for r in range(5))
+        b = fc.BatchedEnv(1, seed=0)
+        b.enable_log(fc.log.LOG_ALL, capacity_per_env=64)
+        b.load_snapshots(np.frombuffer(snap, np.uint8)[None].copy())
+        b.step(np.array([A.TRADE_ACCEPT], np.uint32), np.zeros(1, np.uint8))
+        rows = np.empty((b.pending_events(), fc.EVENT_INTS), np.int32)
+        kinds = {int(r[F["event_type"]]) for r in rows[:b.drain_events(rows)]}
+        assert (E.TRADE_ACCEPT if payable else E.TRADE_DECLINE) in kinds
+        seen.add(payable)
+    assert seen == {True, False}
+
+
 def test_league_state_round_trip():
     league = League(8, 0.5, size=4, seed=0)
     for i in range(1, 7):  # 6 snapshots into 3 slots: random evictions

@@ -64,3 +64,21 @@ Whatever was run differently from `EXPERIMENTS.md`: what, why, the command used.
    (c) `probe.jsonl`, `counterfactual.jsonl` and `robber.jsonl` rows record `fastcatan` (the version), as
    `eval.jsonl` does. Tests `test_metrics_choice_sets_are_offers_whose_acceptors_differ_in_lead` and the extended
    robber test.
+8. **Exploratory tests for Chapter 5 (user, 2026-12-11, after the PPO and DQN results were seen).** The user asked for
+   tests that explain why PPO and DQN differ, for the discussion in Chapter 5. New flat script `explain.py` and
+   `results/final/run_explain.sh`. Rows go only to `results/explain.jsonl`: no primary file, statistic or test changes,
+   and none of these tests enters the Holm family. They are reported as exploratory, chosen after the primary results.
+   Tests: `margins` (decision margins at every real answer), `probe` (probe.py's states read as margins, plus a stage
+   edit: every seat gets or loses a city), `greedy` (PPO playing its argmax), `profile` (strategy, trades on and off),
+   `dynamics` and `margins` on 8 earlier checkpoints per run, `crossplay` (PPO vs DQN without player trades, and trade
+   directions in the crossplay logs), `logfit` (the existing 10,000-game logs). Tests
+   `test_explain_stage_edit_raises_the_stage_and_moves_no_lead` and
+   `test_an_accept_the_responder_cannot_pay_is_logged_as_a_decline`.
+   Found while writing them, and it changes how the primary acceptance statistics are read, not how they were
+   computed: fastCatan offers `TRADE_ACCEPT` to every responder, also one that lacks the cards asked for, and turns
+   such an accept into a decline (logged as `TRADE_DECLINE`). So `metrics.py`'s answers include offers the responder
+   could not take (in a 64-game check about 67% of PPO's answers and 50% of DQN's). `accept_rate`, `accept_by_lead`,
+   `lead_slope`, `split_slope_*` and `stage_slope` count accepted trades per answer: willingness and the ability to
+   pay together. The logs hold each seat's hand size but not its cards, so they cannot separate the two. `probe.py` is
+   not affected (its responder always holds the cards). `explain.py margins` reports willingness on the payable
+   answers only. The thesis should define acceptance this way (accepted per answer, payable or not).

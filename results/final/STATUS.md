@@ -112,3 +112,10 @@ only), Python 3.12.13, torch 2.5.1, numpy 1.26.4, fastcatan 2.2.3 (PyPI wheel), 
 ## AZ pilots (section 5: two minutes of each AZ run, estimated duration)
 
 (none yet)
+
+## Exploratory tests for Chapter 5 (explain.py, DEVIATIONS 8)
+
+User, 2026-12-11: tests that explain why PPO and DQN differ. Commit `explain.py`, `test_core.py` and
+`results/final/run_explain.sh` first, then on the MacBook: `caffeinate -i bash results/final/run_explain.sh` (44 jobs,
+pytest first; console logs in `results/final/explain_runlogs/`; rows in `results/explain.jsonl`; trade logs of `greedy`
+and `dynamics` in `results/final/logs/explain/`, not in git). Status: to run.
