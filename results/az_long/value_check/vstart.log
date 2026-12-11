@@ -1,0 +1,6 @@
+../../../runs/az_big_s1/ckpt_000000000000.pt: own value mean -0.72 sd 0.09, |v| > 0.8 in 4% of seat values, 'sure to win' (v > 0.5) for some seat on 11% of boards
+../../../runs/az_big_s1/ckpt_000100000000.pt: own value mean -0.26 sd 0.78, |v| > 0.8 in 69% of seat values, 'sure to win' (v > 0.5) for some seat on 62% of boards
+az_big_s1_163M_from_resume.pt: own value mean -0.31 sd 0.75, |v| > 0.8 in 65% of seat values, 'sure to win' (v > 0.5) for some seat on 60% of boards
+../../../runs/az_long2_s1/ckpt_000100000000.pt: own value mean -0.50 sd 0.66, |v| > 0.8 in 65% of seat values, 'sure to win' (v > 0.5) for some seat on 59% of boards
+../../../runs/az_long2_s1/ckpt_000400000000.pt: own value mean -0.40 sd 0.75, |v| > 0.8 in 74% of seat values, 'sure to win' (v > 0.5) for some seat on 67% of boards
+../../../runs/az_long2_s1/ckpt_000700000000.pt: own value mean -0.51 sd 0.70, |v| > 0.8 in 77% of seat values, 'sure to win' (v > 0.5) for some seat on 72% of boards

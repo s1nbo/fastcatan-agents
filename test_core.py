@@ -149,8 +149,9 @@ def test_mcts_returns_a_legal_move_and_samples_from_the_root_view():
     az.env = Spy(az.env)
     rules = TradeRules(1, False)
     search = az.search(env.snapshot(), me, legal, rules.on[0], rules.adds[0], rules.offers[0], env.turn_count)
-    (action, target, _), = az.run([search])
+    (action, target, _, root_value), = az.run([search])
     assert action in legal and abs(target.sum() - 1) < 1e-5 and target[legal].sum() == pytest.approx(1, abs=1e-5)
+    assert root_value.shape == (4,) and (np.abs(root_value) <= 1).all()
     assert len(az.env.views) == az.sims > 0 and all((v == root_view).all() for v in az.env.views)
 
 
@@ -201,6 +202,18 @@ def test_actor_league_starts_pool_games_against_one_opponent_at_a_time(tmp_path)
     league.winrate[j] = 0.5
     league.game_over(pool_games[0], 1)  # its opponent left the pool: no PFSP update
     assert league.winrate[j] == 0.5
+
+
+def test_az_value_targets_bootstrap_from_the_search_k_turns_later():
+    from alphazero import value_targets
+
+    z = np.array([-1, 1, -1, -1], np.float32)  # seat 1 won (absolute seats)
+    seats, turns = np.array([0, 2, 1, 3, 0]), np.array([0, 0, 1, 4, 9])
+    q = np.arange(20, dtype=np.float32).reshape(5, 4) / 20  # the search's root value per absolute seat
+    rel = lambda v, s: np.roll(v, -s)  # absolute -> relative to the sample's seat
+    assert np.allclose(value_targets(z, seats, q, turns, k=0), [rel(z, s) for s in seats])  # the game's result
+    want = [rel(q[3], 0), rel(q[3], 2), rel(q[4], 1), rel(q[4], 3), rel(z, 0)]  # first sample >= 4 turns later
+    assert np.allclose(value_targets(z, seats, q, turns, k=4), want)
 
 
 def test_az_checkpoints_search_with_their_runs_settings(tmp_path, monkeypatch):

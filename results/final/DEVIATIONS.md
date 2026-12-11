@@ -77,8 +77,8 @@ Whatever was run differently from `EXPERIMENTS.md`: what, why, the command used.
    evaluated). `az_boot_s1` (`results/az_long/boot.json` = big.json + `VALUE_TURNS` 4) started 2026-12-11 02:03:
    `HOURS=48 setsid nohup bash results/ppo_long/run.sh az_boot_s1 results/az_long/boot.json 100000000`. The AZ
    evaluation runs start after it and its final-model selection; the P0 date moves again. (Written in the workstation
-   checkout as item 6; it is 8 here because 6 and 7 were taken on this branch. The code joins this branch with the
-   sync after `az_boot_s1`.)
+   checkout as item 6; it is 8 here because 6 and 7 were taken on this branch. The code (`alphazero.py`
+   `VALUE_TURNS`, its test) joined this branch on 2026-12-11 with the merge of the workstation's work.)
 9. **Exploratory tests for Chapter 5 (user, 2026-12-11, after the PPO and DQN results were seen).** The user asked for
    tests that explain why PPO and DQN differ, for the discussion in Chapter 5. New flat script `explain.py` and
    `results/final/run_explain.sh`. Rows go only to `results/explain.jsonl`: no primary file, statistic or test changes,
