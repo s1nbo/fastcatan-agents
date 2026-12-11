@@ -121,4 +121,13 @@ Whatever was run differently from `EXPERIMENTS.md`: what, why, the command used.
    (e) `probesplit` rerun on the MacBook (its first two rows came from another computer, DEVIATIONS 9). (f) Verdicts:
    `metrics.py --verdicts` for PPO and DQN alone, Holm over their 8 primary tests, before the MCTS agent; rerun with
    all learners if the MCTS agent is analyzed.
+11. **Second external feedback on Chapter 5 (user, 2026-12-11).** Exploratory, rows only to `results/explain.jsonl`,
+   jobs added to `results/final/run_robust.sh`. (a) `explain.py probesplit` now replays probe.py's loop exactly
+   (third-player edits included, for the module RNG), so its rows are probe.py's rows and only the split by edit is
+   new; rows carry `exact: true`. Checked on DQN (deterministic) in Claude's cloud workspace: 592 states, the same edit
+   counts and the same pooled slope as probe.py's MacBook row. The earlier rows (DEVIATIONS 9, 10 e) drew other
+   proposer/responder pairs from the same collected states. (b) `explain.py h4logs` (the existing 10,000-game logs,
+   all answers) and `h4payable` (4,000 new games, payable answers): the test of Chapter 5's reading of H4, acceptance
+   ~ lead + terms + stage + deficit + stage x deficit (+ hand), deficit = minus the responder's own lead, predicted
+   stage x deficit > 0, plus acceptance by stage group x own-lead group.
 

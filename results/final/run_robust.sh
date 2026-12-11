@@ -12,6 +12,7 @@
 # 3. threat2x2: common rival or own deficit (cities for T, for R, for both).
 # 4. robberfit: robber placement against the leader with the blocked production as covariate.
 # 5. probesplit on this machine (its two rows so far came from another computer, DEVIATIONS.md 9).
+# 6. DEVIATIONS.md 11: probesplit_exact (probe.py's own rows), h4logs and h4payable (stage x own deficit).
 # Console output per job: results/final/explain_runlogs/<job>.log, <job>.done once it succeeded. Rerun after a crash.
 cd "$(dirname "$0")/../.." || exit 1
 PY=${PY:-$([ -x .venv/bin/python ] && echo .venv/bin/python || echo python3)}
@@ -40,6 +41,10 @@ jobs() {  # name|command; the long ones first
     echo "robberfit_$x|$PY explain.py robberfit $X --games 2400"
     echo "threat2x2_$x|$PY explain.py threat2x2 $X --states 1000"
     echo "probesplit_$x|$PY explain.py probesplit $X --states 1000"
+    # second feedback (DEVIATIONS.md 11): the split on probe.py's own rows, and the test of the H4 reading
+    echo "probesplit_exact_$x|$PY explain.py probesplit $X --states 1000"
+    echo "h4logs_$x|$PY explain.py h4logs results/final/logs/$x.A02.fcev results/final/logs/$x.A13.fcev --name $x"
+    echo "h4payable_$x|$PY explain.py h4payable $X --games 4000"
   done
 }
 
