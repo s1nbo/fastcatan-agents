@@ -64,3 +64,18 @@ Whatever was run differently from `EXPERIMENTS.md`: what, why, the command used.
    (c) `probe.jsonl`, `counterfactual.jsonl` and `robber.jsonl` rows record `fastcatan` (the version), as
    `eval.jsonl` does. Tests `test_metrics_choice_sets_are_offers_whose_acceptors_differ_in_lead` and the extended
    robber test.
+8. **`az_big_s1` replaced by `az_boot_s1`: a new AZ value target (user, 2026-12-11).** A held-out check showed that
+   the AZ value heads memorize their replay games: all ~1300 samples of a game share one board and one result, the
+   replay holds only the last ~1500 games, and each sample is trained on ~8 times. Training value loss 0.005, but on
+   64 new games (policy-only self-play) the mean squared error against the result is 0.94-1.08, worse than a
+   constant guess (0.75); on 2000 empty boards the trained nets give some seat > 75% to win on 59-72% of boards
+   (az_long2_s1 400M: 67%). This holds for the final AZ model az_long2_s1 400M too. The user asked for the change
+   ("change it if u think the results will be better"). `alphazero.py` got `VALUE_TURNS` (default 0 = the old
+   target, so earlier runs resume unchanged; K > 0 = the search's root value K turns later, the result if the game
+   ends first) and test `test_az_value_targets_bootstrap_from_the_search_k_turns_later`; evaluation code paths are
+   unchanged. `az_big_s1` was stopped at 17.7 h (`results/az_long/az_big_s1.stopped`; checkpoints 0 and 100M kept and
+   evaluated). `az_boot_s1` (`results/az_long/boot.json` = big.json + `VALUE_TURNS` 4) started 2026-12-11 02:03:
+   `HOURS=48 setsid nohup bash results/ppo_long/run.sh az_boot_s1 results/az_long/boot.json 100000000`. The AZ
+   evaluation runs start after it and its final-model selection; the P0 date moves again. (Written in the workstation
+   checkout as item 6; it is 8 here because 6 and 7 were taken on this branch. The code joins this branch with the
+   sync after `az_boot_s1`.)
