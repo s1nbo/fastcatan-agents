@@ -136,5 +136,5 @@ Status: done 2026-12-11, commit `44a0ae6` (code `53b2d9e`, pytest 25 of 25, 40 o
 ## Second feedback (DEVIATIONS 11)
 
 User, 2026-12-11. Commit `explain.py` and `results/final/run_robust.sh`, then `caffeinate -i bash
-results/final/run_robust.sh` (6 new jobs; finished jobs are skipped). Status: to run.
+results/final/run_robust.sh` (6 new jobs; finished jobs are skipped). Status: done 2026-12-11, commit `487aab9` (code `287972a`, pytest 26 of 26, 6 of 6 jobs).
 
