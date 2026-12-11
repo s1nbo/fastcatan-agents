@@ -99,3 +99,26 @@ Whatever was run differently from `EXPERIMENTS.md`: what, why, the command used.
    answers only. The thesis should define acceptance this way (accepted per answer, payable or not).
    (Written as item 8 in commit `5e5e065`, the commit `run_explain.sh` ran on; renumbered to 9 when this branch
    was merged with `9ffbf78`, whose item 8 above came first.)
+   Added later the same night (user asked for the Chapter 5 text): `explain.py probesplit`, probe.py's own lead probe with
+   the slope split by edit (city edits move the proposer's points and production together, the Largest Army edit only its
+   points). Its two rows (PPO, DQN, 1,000 states each) were run in Claude's cloud workspace (Linux, CPU, torch 2.5.1,
+   `host` = "vm" in the rows), not on the MacBook, because the MacBook's agent was not running. A copy is in
+   `results/final/explain_runlogs/probesplit_rows_vm.jsonl`. `run_explain.sh` now holds the jobs `probesplit_ppo` and
+   `probesplit_dqn`, so a MacBook rerun adds rows from that machine. PPO samples its self-play with another random stream
+   there, so its states differ (604 usable here, 568 in probe.py's MacBook run). The pooled slopes match probe.py's
+   (PPO -1.58 vs -1.66 points per point of lead, DQN +0.42 vs +0.49).
+10. **Robustness checks after external feedback on Chapter 5 (user, 2026-12-11).** Exploratory, rows only to
+   `results/explain.jsonl`, run with `results/final/run_robust.sh` (no training). The primary tests stay exactly as
+   EXPERIMENTS.md defines them (hard rule 2): the checks are reported next to them, not in their place, and not in the
+   Holm family. (a) `explain.py payable`: H2 and H4 recomputed on the answers the responder could pay, with the hand as
+   covariate, next to `metrics.summarize`'s all-answers statistics on the same games (DEVIATIONS 9: an accept the
+   responder cannot pay is logged as a decline). (b) Checkpoint robustness in place of more seeds: `payable` (2,000
+   games; the final models 4,000) and `tradeeffect` (counterfactual.py's single-trade effect, 300 trades x 40 pairs)
+   on PPO 4.0-6.5e9 and the DQN plateau 15.0-20.0e9. (c) `threat2x2`: cities for the stronger outsider T, the
+   responder R, both or neither, to tell a common rival from the responder's own deficit. (d) `robberfit`: robber
+   placement against the leader with the production a hex blocks as covariate, and the hit rate of a robber that always
+   blocks the most production (the uniform null of robber.py ignores that leaders hold the productive hexes).
+   (e) `probesplit` rerun on the MacBook (its first two rows came from another computer, DEVIATIONS 9). (f) Verdicts:
+   `metrics.py --verdicts` for PPO and DQN alone, Holm over their 8 primary tests, before the MCTS agent; rerun with
+   all learners if the MCTS agent is analyzed.
+

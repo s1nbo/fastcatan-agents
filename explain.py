@@ -7,9 +7,14 @@
     python explain.py dynamics CKPT --games 1000                        # one earlier checkpoint per call
     python explain.py crossplay PPO DQN --games 2400 --logs x.A02.fcev x.A13.fcev
     python explain.py logfit LOG.fcev [LOG.fcev ...] --name ppo
+    python explain.py probesplit CKPT --states 1000
+    python explain.py payable CKPT --games 4000
+    python explain.py tradeeffect CKPT --n-trades 300 --rollouts 40
+    python explain.py threat2x2 CKPT --states 1000
+    python explain.py robberfit CKPT --games 2400
 
 Every row goes to results/explain.jsonl (key "test"), never to the files of the primary tests, and every test is
-reported as exploratory, outside the Holm family (results/final/DEVIATIONS.md, 8). Fixed on 2026-12-11, after the
+reported as exploratory, outside the Holm family (results/final/DEVIATIONS.md, 9 and 10). Fixed on 2026-12-11, after the
 primary PPO and DQN results were seen; each test states its hypothesis before it is run.
 
 What each test asks:
@@ -41,6 +46,17 @@ What each test asks:
   H4's stage slope keep its sign once the common threat (the better outsider's lead) and the responder's hand are
   in the model? acceptance ~ the responder's own lead + terms, and acceptance by own lead: do players far behind
   accept more? (The logs have each seat's hand size but not its cards, so payability enters only through the hand.)
+- probesplit (added 2026-12-11, after the other tests). probe.py's own lead probe (its states, offers and edits, Largest Army included), with the lead slope
+  split by edit: city edits move the proposer's points and production together, the army edit moves only points.
+  Which edit carries probe.py's lead slope? Also the raw change in P(accept) per edit against the unedited state.
+Robustness checks after external feedback (2026-12-11, DEVIATIONS.md 10; results/final/run_robust.sh):
+- payable. H2 and H4 again on the answers the responder could pay, with the hand as covariate, next to
+  metrics.summarize's all-answers statistics (H2-H4 as defined, H3 included) on the same games. The primary tests stay
+  as they were defined; this is a robustness column. On neighbouring checkpoints it stands in for more seeds.
+- tradeeffect. counterfactual.py's single-trade effect for any checkpoint, rows to explain.jsonl.
+- threat2x2. Common rival or own deficit: T, R, both or neither get a city.
+- robberfit. Robber placement against the leader with the production a hex blocks as covariate, and the hit rate
+  of a robber that always blocks the most opponent production.
 Slopes are [estimate, 95% low, 95% high, p, se] from a bootstrap over games (probe: over states).
 """
 
@@ -51,6 +67,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")  # before numpy/torch/fastcatan lo
 import argparse
 import json
 import math
+import platform
 import re
 import time
 from collections import defaultdict
@@ -68,6 +85,7 @@ from evaluate import load, match, per_seat
 from metrics import BOOT, F, E, boot_test, logistic, rate, summarize
 
 BATCH, SEED = 64, 5_000  # self-play batches of margins and profile: batch b plays the boards of SEED + b
+PAYABLE_SEED = 7_000  # boards of `payable` (one BatchedEnv of all its games)
 EVAL_SEED = 2026  # evaluate.py's boards (greedy, dynamics, crossplay)
 LEADS = range(-3, 4)
 PIPS = {2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 8: 5, 9: 4, 10: 3, 11: 2, 12: 1}
@@ -84,7 +102,7 @@ for k, r in enumerate(CATS.values()):
 
 def save(row):
     (ROOT / "results").mkdir(exist_ok=True)
-    row = dict(row, fastcatan=fc.__version__, torch=torch.__version__, date=time.strftime("%Y-%m-%d %H:%M"))
+    row = dict(row, fastcatan=fc.__version__, torch=torch.__version__, host=platform.node(), date=time.strftime("%Y-%m-%d %H:%M"))
     with open(ROOT / "results" / "explain.jsonl", "a") as f:
         f.write(json.dumps(row) + "\n")
     print(json.dumps(row)[:3000], flush=True)
@@ -489,10 +507,290 @@ def logfit(args):
     save(out)
 
 
+# ------------------------------------------------------------------------------------------------- probesplit
+def probesplit(args):
+    torch.manual_seed(0)  # as probe.py
+    agent = load(args.ckpt)
+    rows = []
+    for s, snapshot in enumerate(pr.collect(agent, args.states)):  # probe.py's loop over its own edits
+        choice = pr.pick(snapshot)
+        if not choice:
+            continue
+        P, R = choice[:2]
+        for name, edit in pr.EDITS.items():
+            edited = edit(snapshot, P, R)
+            if edited is None:
+                continue
+            offers = {ratio: pr.offer(edited, *choice, *size) for ratio, size in pr.OFFERS.items()}
+            if not all(offers.values()):
+                if name == "none":
+                    break
+                continue
+            rows.append(dict(state=s, edit=name, offers=offers, lead=pr.public_lead(edited, P), income=pr.income(edited, P)))
+    base = {r["state"]: r for r in rows if r["edit"] == "none"}
+    rows = [r for r in rows if r["state"] in base]
+    for r in rows:
+        r["dlead"], r["dincome"] = r["lead"] - base[r["state"]]["lead"], r["income"] - base[r["state"]]["income"]
+    flat = [(r, q) for r in rows for q in pr.OFFERS]
+    pa = pr.p_accept(agent, [r["offers"][q] for r, q in flat])
+    st, edit = np.array([r["state"] for r, _ in flat]), np.array([r["edit"] for r, _ in flat])
+    ratio = np.array([q for _, q in flat])
+    x, z = (np.array([r[k] for r, _ in flat], float) for k in ("dlead", "dincome"))
+    group = st * len(pr.OFFERS) + np.array([list(pr.OFFERS).index(q) for q in ratio])
+    out = dict(test="probesplit", agent=args.ckpt, states=len(base),
+               edits={e: int((edit == e).sum() // len(pr.OFFERS)) for e in pr.EDITS},
+               army_up=sum(r["edit"] == "army" and r["dlead"] > 0 for r in rows),
+               army_down=sum(r["edit"] == "army" and r["dlead"] < 0 for r in rows))
+    for name, keep in (("all", tuple(pr.EDITS)), ("cities", ("none", "city+1", "city-1")), ("army", ("none", "army"))):
+        m = np.isin(edit, keep)
+        out[f"lead_slope_{name}"] = pr.fe_slope(st[m], group[m], x[m], z[m], pa[m])
+    none = {(s_, q_): p_ for s_, q_, e_, p_ in zip(st, ratio, edit, pa) if e_ == "none"}
+    for e in ("city+1", "city-1", "army"):  # raw change of P(accept) per point of P's lead, no covariate
+        m = edit == e
+        d = np.array([(p_ - none[s_, q_]) / x_ for s_, q_, p_, x_ in zip(st[m], ratio[m], pa[m], x[m])])
+        out[f"raw_per_point_{e}"] = pr.ci(d) if len(d) else None
+    save(out)
+
+
+# ------------------------------------------------------------------------------------------- robustness (feedback)
+def ckpt_step(ckpt):
+    return int(re.findall(r"\d+", Path(ckpt).stem)[-1])
+
+
+def payable(args):
+    """Self-play with event logs (metrics.summarize: the primary statistics as defined) and, in the same games, every
+    answer with whether the responder could pay: the H2 and H4 fits again on the payable answers only."""
+    torch.manual_seed(EVAL_SEED)  # PPO samples its moves with torch's RNG
+    agent = load(args.ckpt)
+    run_name, step = Path(args.ckpt).parent.name, ckpt_step(args.ckpt)
+    path = ROOT / "results" / "final" / "logs" / "explain" / f"payable_{run_name}_{step:012d}_{args.games}.fcev"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    n = args.games
+    env = fc.BatchedEnv(n, seed=PAYABLE_SEED)
+    env.enable_log(fc.log.LOG_ALL, capacity_per_env=256)
+    env.reset()
+    size, rows = len(env.snapshot(0)), []  # game, yes (accept chosen), payable, gap_p, gap_o, lead, own, terms, stage, hand
+
+    def grab(env, obs, mask, seat, status, actions):
+        idx = np.flatnonzero((status[:, 0] == 0) & mask[:, A.TRADE_ACCEPT])
+        if not len(idx):
+            return
+        snaps = np.empty((n, size), np.uint8)
+        env.save_snapshots(snaps)
+        hands = snaps[:, pr.RES: pr.RES + 20].reshape(-1, 4, 5)
+        for i in map(int, idx):
+            R, P = int(seat[i]), env.trade_proposer(i)
+            vp = [env.player_vp_public(i, s) for s in range(4)]
+            give, want = ([get(i, r) for r in range(5)] for get in (env.trade_give, env.trade_want))
+            rows.append((i, actions[i] == A.TRADE_ACCEPT, all(hands[i, R, r] >= want[r] for r in range(5)),
+                         *answer_features(vp, P, R), np.log((sum(give) + 0.5) / (sum(want) + 0.5)), max(vp),
+                         env.player_handsize(i, R)))
+
+    with fc.events.EventWriter(path, agents=[args.ckpt] * 4, meta=dict(trades=[True] * 4)) as writer:
+        status = run([agent] * 4, env, TradeRules(n, True), events=writer, on_step=grab)
+    m = summarize([path], f"payable_{run_name}_{step}")
+    out = dict(test="payable", agent=args.ckpt, run=run_name, step=step, games=n, truncated=int(status[:, 4].sum()),
+               all_answers={k: m[k] for k in ("offers_per_game", "trades_per_game", "accept_rate", "accept_by_lead",
+                                              "lead_slope", "split_slope_proposer", "split_slope_outsider",
+                                              "stage_slope", "trade_terms_slope", "offer_terms_slope")})
+    d = np.array(rows, float)
+    pay = d[:, 2] == 1
+    out["payable_share"] = round(float(pay.mean()), 4)
+    hand15 = np.minimum(d[:, 9], 15)  # hand of R, capped as in logfit
+    for name, keep, y in (("all_answers_with_hand", np.ones(len(d), bool), d[:, 1] * d[:, 2]),  # = what the logs count
+                          ("payable", pay, d[:, 1])):
+        g, yy = d[keep, 0].astype(int), y[keep]
+        gap_p, gap_o, lead, own, terms, stage = (d[keep, j] for j in range(3, 9))
+        hand = hand15[keep]
+        res = dict(answers=int(keep.sum()), accept_rate=rate(int(yy.sum()), len(yy)),
+                   accept_by_lead=by_value(lead, yy, LEADS), accept_by_stage=by_value(stage, yy, range(2, 10)))
+        fits = (("h2", ("lead", "terms"), [lead, terms]), ("h2_hand", ("lead", "terms", "hand"), [lead, terms, hand]),
+                ("h4", ("lead", "terms", "stage"), [lead, terms, stage]),
+                ("h4_hand", ("lead", "terms", "stage", "hand"), [lead, terms, stage, hand]),
+                ("split", ("gap_p", "gap_o", "terms"), [gap_p, gap_o, terms]))
+        for key, cols, X in fits:
+            if name == "all_answers_with_hand" and "hand" not in cols:
+                continue  # the versions without the hand are metrics.summarize's (all_answers above)
+            f = logit_fit(g, np.column_stack(X), yy, args.reps)
+            res[key] = dict(zip(cols, f)) if f else None
+        out[name] = res
+    save(out)
+
+
+def tradeeffect(args):
+    """counterfactual.py's single-trade effect for one checkpoint, fewer trades, rows to explain.jsonl."""
+    import counterfactual as cf
+
+    torch.manual_seed(0)  # as counterfactual.py
+    agent = load(args.ckpt)
+    trades, rows = cf.collect(agent, args.n_trades), []
+    m = max(1, cf.BATCH // (2 * args.rollouts))
+    for c in range(0, len(trades), m):
+        for trade, d in zip(trades[c:c + m], cf.effects(agent, trades[c:c + m], args.rollouts, first=c)):
+            outsiders = [s for s in range(4) if s not in (trade["proposer"], trade["partner"])]
+            rows.append(dict(cf.context(trade), game=trade["game"], proposer=float(d[trade["proposer"]]),
+                             partner=float(d[trade["partner"]]), outsiders=float(d[outsiders].mean())))
+    save(dict(test="tradeeffect", agent=args.ckpt, run=Path(args.ckpt).parent.name, step=ckpt_step(args.ckpt),
+              trades=len(rows), rollouts=args.rollouts, summary=cf.summarize(rows)))
+
+
+def fe_ols(state, group, X, y, reps=BOOT):
+    """OLS of y on the columns of X with a fixed effect per group, bootstrapped over states: [est, lo, hi, p, se] each."""
+    _, inv = np.unique(group, return_inverse=True)
+    demean = lambda v: v - (np.bincount(inv, v) / np.bincount(inv))[inv]
+    Xd = np.column_stack([demean(np.asarray(x, float)) for x in X])
+    yd = demean(np.asarray(y, float))
+
+    def coef(w):
+        return np.linalg.solve(Xd.T @ (Xd * w[:, None]) + 1e-9 * np.eye(Xd.shape[1]), Xd.T @ (w * yd))
+
+    return boot_vec(np.asarray(state), coef, Xd.shape[1], reps)
+
+
+def threat2x2(args):
+    """Common rival or own deficit? On probe.py's states and offers, the stronger outsider T, the responder R, both or
+    neither get a city (city_up_bytes). R's own deficit (most public VP among the others minus R's) and T's points
+    move apart: T+1 raises both, R+1 lowers the deficit only, T+1 and R+1 raise T's points at an unchanged deficit.
+    Fixed-effects regressions (state x ratio) of P(accept) and of the margin on the change of the deficit and of T's
+    points, then also on the change of P's lead (PPO responds to it, and T+1 or R+1 can lower it), and with the
+    changes in expected cards per roll of T and R as covariates (a city also produces). Only states where all four
+    cells are usable."""
+    torch.manual_seed(0)
+    agent = load(args.ckpt)
+    f = margin_fn(agent)
+    cells = {"none": (0, 0), "T+1": (1, 0), "R+1": (0, 1), "TR+1": (1, 1)}
+    rows = []
+    for s, snapshot in enumerate(pr.collect(agent, args.states)):
+        choice = pr.pick(snapshot)
+        if not choice:
+            continue
+        P, R = choice[:2]
+        T = pr.third_player(snapshot, P, R)
+        state_rows = []
+        for name, (dt, dr) in cells.items():
+            edited = snapshot
+            if dt:
+                edited = edited and pr.city_up_bytes(edited, T)
+            if dr:
+                edited = edited and pr.city_up_bytes(edited, R)
+            offers = edited and {q: pr.offer(edited, *choice, *size) for q, size in pr.OFFERS.items()}
+            if not offers or not all(offers.values()):
+                break
+            e = pr.scratch(edited)
+            vp = [e.player_vp_public(x) for x in range(4)]
+            state_rows.append(dict(state=s, cell=name, offers=offers, deficit=max(vp[x] for x in range(4) if x != R) - vp[R],
+                                   vp_T=vp[T], lead_P=pr.public_lead(edited, P),
+                                   income_T=pr.income(edited, T), income_R=pr.income(edited, R)))
+        if len(state_rows) == len(cells):
+            rows.extend(state_rows)
+    base = {r["state"]: r for r in rows if r["cell"] == "none"}
+    for r in rows:
+        r.update({f"d{k}": r[k] - base[r["state"]][k] for k in ("deficit", "vp_T", "lead_P", "income_T", "income_R")})
+    flat = [(r, q) for r in rows for q in pr.OFFERS]
+    pa, mg = [], []
+    for env, idx, obs, mask, seat, rules in pr.batches([r["offers"][q] for r, q in flat]):
+        pa.append(agent.probs(env, idx, obs, mask, seat, rules)[:, A.TRADE_ACCEPT])
+        mg.append(f(obs, mask)[0])
+    pa, mg = np.concatenate(pa), np.concatenate(mg)
+    col = lambda k: np.array([r[k] for r, _ in flat], float)
+    st, cell, ratio = col("state").astype(int), np.array([r["cell"] for r, _ in flat]), np.array([q for _, q in flat])
+    group = st * len(pr.OFFERS) + np.array([list(pr.OFFERS).index(q) for q in ratio])
+    out = dict(test="threat2x2", agent=args.ckpt, states=len(base),
+               cell_means={c: dict(p_accept=pr.ci(pa[cell == c]), d_deficit=round(float(col("ddeficit")[cell == c].mean()), 3),
+                                   d_vp_T=round(float(col("dvp_T")[cell == c].mean()), 3),
+                                   d_lead_P=round(float(col("dlead_P")[cell == c].mean()), 3)) for c in cells})
+    specs = (("deficit_threat", ("deficit", "vp_T"), [col("ddeficit"), col("dvp_T")]),
+             ("with_lead_P", ("deficit", "vp_T", "lead_P"), [col("ddeficit"), col("dvp_T"), col("dlead_P")]),
+             ("with_income", ("deficit", "vp_T", "lead_P", "income_T", "income_R"),
+              [col("ddeficit"), col("dvp_T"), col("dlead_P"), col("dincome_T"), col("dincome_R")]))
+    for key, names, X in specs:
+        for label, y in (("p_accept", pa), ("margin", mg)):
+            out[f"{key}_{label}"] = dict(zip(names, fe_ols(st, group, X, y, args.reps)))
+    save(out)
+
+
+def clogit(sets, chosen, weight=None, start=None, iters=25):
+    """Conditional logit with several covariates: P(j chosen in set s) proportional to exp(beta . x_j).
+    sets: one [candidates, k] array per choice; chosen: the index picked; weight per choice."""
+    k = sets[0].shape[1]
+    weight = np.ones(len(sets)) if weight is None else weight
+    X = np.concatenate(sets)
+    sid = np.repeat(np.arange(len(sets)), [len(s) for s in sets])
+    xc = np.array([s[c] for s, c in zip(sets, chosen)])
+    beta = np.zeros(k) if start is None else start.copy()
+    for _ in range(iters):
+        u = X @ beta
+        e = np.exp(u - u.max())
+        z = np.bincount(sid, e)
+        p = e / z[sid]
+        m1 = np.column_stack([np.bincount(sid, p * X[:, j]) for j in range(k)])
+        grad = (weight[:, None] * (xc - m1)).sum(0)
+        Xc = X - m1[sid]
+        w = (weight[sid] * p)[:, None]
+        info = (Xc * w).T @ Xc + 1e-9 * np.eye(k)
+        beta = beta + np.linalg.solve(info, grad)
+    return beta
+
+
+def robberfit(args):
+    """The robber null with production: at every robber move of the agent's self-play where one opponent L has the
+    most public VP, among the legal hexes with a building of an opponent: the chosen hex against leader_on (L has a
+    building there), opp_pips (opponents' buildings on the hex, a city counting twice, times the pips of its number:
+    the production the robber blocks), own_on (the mover has a building there) and victims (opponents on the hex).
+    Conditional logits with leader_on alone and with the production terms; and the hit rate on the leader of a
+    robber that always blocks the most opponent production (ties shared), against the observed one."""
+    torch.manual_seed(0)
+    agent = load(args.ckpt)
+    sets, chosen, games, hits, greedy_hits, uniform = [], [], [], [], [], []
+
+    def grab(b, env, obs, mask, seat, status, actions):
+        for i in np.flatnonzero((status[:, 0] == 0) & (actions >= A.MOVE_ROBBER_BASE) & (actions < A.STEAL_BASE)):
+            i, me = int(i), int(seat[i])
+            vp = np.array([env.player_vp_public(i, s) for s in range(4)])
+            L = int(vp.argmax())
+            if (vp == vp.max()).sum() > 1 or L == me:
+                continue
+            e = pr.scratch(env.snapshot(i))
+            build = np.zeros((19, 4))  # building weight per hex and seat (settlement 1, city 2)
+            for nd in range(fc.NUM_NODES):
+                v = e.node(nd)
+                if v & 3:
+                    build[np.flatnonzero(HEX_NODES[nd]), v >> 2] += v & 3
+            opp = [s for s in range(4) if s != me]
+            cand = [h for h in range(19) if mask[i, A.MOVE_ROBBER_BASE + h] and build[h, opp].sum() > 0]
+            pick_ = int(actions[i] - A.MOVE_ROBBER_BASE)
+            if pick_ not in cand or len(cand) < 2:
+                continue
+            pips = np.array([PIPS.get(e.hex_number(h), 0) for h in cand], float)
+            x = np.column_stack([build[cand, L] > 0, build[np.ix_(cand, opp)].sum(1) * pips / 10,
+                                 build[cand, me] > 0, (build[np.ix_(cand, opp)] > 0).sum(1)]).astype(float)
+            sets.append(x)
+            chosen.append(cand.index(pick_))
+            games.append(b * BATCH + i)
+            hits.append(x[cand.index(pick_), 0])
+            best = x[:, 1] == x[:, 1].max()
+            greedy_hits.append(x[best, 0].mean())
+            uniform.append(x[:, 0].mean())
+
+    selfplay(agent, args.games, grab)
+    games, hits, greedy_hits, uniform = (np.array(v, float) for v in (games, hits, greedy_hits, uniform))
+    mean = lambda v: lambda w: (w * v).sum() / w.sum()
+    out = dict(test="robberfit", agent=args.ckpt, games=args.games, moves=len(sets),
+               hit_rate=boot_test(games, mean(hits))[:3], uniform_null=boot_test(games, mean(uniform))[:3],
+               production_greedy_null=boot_test(games, mean(greedy_hits))[:3])
+    for key, cols in (("leader_only", [0]), ("with_production", [0, 1, 2, 3])):
+        S = [s[:, cols] for s in sets]
+        full = clogit(S, chosen)
+        out[key] = dict(zip([("leader_on", "opp_pips", "own_on", "victims")[c] for c in cols],
+                            boot_vec(games, lambda w: clogit(S, chosen, w, full, iters=6), len(cols), args.reps)))
+    save(out)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="test", required=True)
-    for name in ("margins", "probe", "greedy", "profile", "dynamics"):
+    for name in ("margins", "probe", "greedy", "profile", "dynamics", "probesplit", "payable", "tradeeffect",
+                 "threat2x2", "robberfit"):
         q = sub.add_parser(name)
         q.add_argument("ckpt")
         q.add_argument("--games", type=int, default=2000)
@@ -500,6 +798,8 @@ def main():
         q.add_argument("--b2-games", type=int, default=4000)
         q.add_argument("--trades", choices=["on", "off"], default="on")
         q.add_argument("--reps", type=int, default=BOOT, help="bootstrap resamples")
+        q.add_argument("--n-trades", type=int, default=300, help="tradeeffect: trades")
+        q.add_argument("--rollouts", type=int, default=40)
     q = sub.add_parser("crossplay")
     q.add_argument("ppo")
     q.add_argument("dqn")

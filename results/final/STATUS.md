@@ -125,3 +125,11 @@ User, 2026-12-11: tests that explain why PPO and DQN differ. Commit `explain.py`
 `results/final/run_explain.sh` first, then on the MacBook: `caffeinate -i bash results/final/run_explain.sh` (44 jobs,
 pytest first; console logs in `results/final/explain_runlogs/`; rows in `results/explain.jsonl`; trade logs of `greedy`
 and `dynamics` in `results/final/logs/explain/`, not in git). Status: done 2026-12-11, commit `2aec05b` (code `5e5e065`, pytest 25 of 25, 44 of 44 jobs).
+
+## Robustness checks after external feedback (DEVIATIONS 10)
+
+User, 2026-12-11. Commit first, then `caffeinate -i bash results/final/run_robust.sh` (40 jobs, pytest first; logs in
+`results/final/explain_runlogs/`; rows in `results/explain.jsonl`), then
+`.venv/bin/python metrics.py --verdicts ppo=runs/ppo_big_s1/ckpt_006000000000.pt dqn=runs/dqn_long_s1/ckpt_019000000000.pt`.
+Status: to run.
+
