@@ -124,4 +124,4 @@ only), Python 3.12.13, torch 2.5.1, numpy 1.26.4, fastcatan 2.2.3 (PyPI wheel), 
 User, 2026-12-11: tests that explain why PPO and DQN differ. Commit `explain.py`, `test_core.py` and
 `results/final/run_explain.sh` first, then on the MacBook: `caffeinate -i bash results/final/run_explain.sh` (44 jobs,
 pytest first; console logs in `results/final/explain_runlogs/`; rows in `results/explain.jsonl`; trade logs of `greedy`
-and `dynamics` in `results/final/logs/explain/`, not in git). Status: to run.
+and `dynamics` in `results/final/logs/explain/`, not in git). Status: done 2026-12-11, commit `2aec05b` (code `5e5e065`, pytest 25 of 25, 44 of 44 jobs).
