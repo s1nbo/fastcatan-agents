@@ -117,7 +117,9 @@ All trainers use the same league (`league.py`):
   - Every simulation re-samples the cards the searching seat cannot see, using `Env.determinize`.
   - Leaves are evaluated only from the acting seat's own observation.
   - The root uses Gumbel top-k with sequential halving. Interior nodes use PUCT. The tree branches on dice.
-- **Training targets:** the improved policy and the final result for each seat.
+- **Training targets:** the improved policy and, for each seat, the final result (every run up to az_big_s1) or,
+  from az_boot_s1 on (`VALUE_TURNS` 4), the search's root value 4 turns later, the result if the game ends
+  first (n-step bootstrapping): with the final result the value head memorized the games (§8).
 - **Hardware split:** 12 self-play processes, one CPU core each, feed one GPU learner.
   - The learner sends new weights every 60 s and decides the shared pool.
 - **League in the self-play processes** (changed 2026-12-03, before the long run):
@@ -334,6 +336,26 @@ and DQN's checkpoints were about equally strong for a long time, so the final mo
   AZ seats (500M, 1v3, 1000 games) wins 0.896 with AZ trading and 0.908 without (AZ: 0.95 trades per game).
 - `az_big_s1` (2026-12-10, the user's request): the same settings at 2048 × 3, the PPO and DQN size
   (`results/az_long/big.json`). In the 2 h size search 2048 × 3 tied with 1024 × 5 at the same speed.
+- `az_big_s1` reached 100M at 8.1 h: against itself at step 0 0.481, against the 2 h search winner 0.377
+  [0.363, 0.389], against Alpha-Beta K=1 0.008 (searched with TOP_K 8). Its training value loss jumped from 0.005
+  to about 0.15 at 9-11 h while the policy loss kept falling, which led to a check of the value heads.
+- **The value heads memorized their games (2026-12-11).** Every sample of a game has the same board and the same
+  target (the result), the replay holds only the last ~1500 games (2M samples, about 15 minutes of self-play) and
+  each sample is trained on about 8 times. So the net can lower the loss by recognizing the board and recalling its
+  winner, and the training value loss of 0.005 is far below what a 4-player dice game allows. Checks on positions
+  the nets never trained on (`results/az_long/value_check/`):
+  - 64 new games (each net's policy without search, mean squared error of the value against the result; a constant
+    guess of "I lose" scores 0.75): untrained 1.086, az_big_s1 100M 0.944, az_big_s1 at 163M 1.076, **final AZ model
+    az_long2_s1 400M 0.996**. Worse than the constant guess even in the last quarter of a game (0.71 to 0.92).
+  - The first decision on 2000 new boards (no move yet, so no play-style effect): the trained nets give some seat
+    over 75% to win on 59 to 72% of boards (az_long2_s1 400M: 67%; untrained: 11%). No one can know that.
+  - So the search scores its leaves with values that carry no information, apart from real game ends it reaches.
+    The policy learns to copy that search, so the agents learned little beyond finishing games, which fits their
+    1% against Alpha-Beta. The AlphaGo paper (Silver et al. 2016) reports the same overfitting for a value network
+    trained on all positions of whole games.
+- `az_big_s1` was stopped by hand at 17.7 h (187M steps; 2026-12-11 01:55) and replaced by **`az_boot_s1`**
+  (`results/az_long/boot.json`: az_big_s1's settings + `VALUE_TURNS` 4, see §5), started 02:03 for at most 48 h. Its
+  target changes along a game, so the board alone does not predict it.
 
 ## 9. Evaluation conventions (`evaluate.py`)
 

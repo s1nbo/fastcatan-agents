@@ -1,0 +1,12 @@
+2026-12-11 02:02:56 az_boot_s1: trainer loop pid/pgid 3613538
+2026-12-11 02:07:56 runs/az_boot_s1/ckpt_000000000000.pt vs runs/hp_az_s2_00/ckpt_000019787776.pt
+AZ search settings from runs/az_boot_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+AZ search settings from runs/az_boot_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+AZ search settings from runs/az_boot_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+AZ search settings from runs/az_boot_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+AZ search settings from runs/az_boot_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+AZ search settings from runs/az_boot_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+AZ search settings from runs/az_boot_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+AZ search settings from runs/az_boot_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+AZ search settings from runs/az_boot_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+AZ search settings from runs/az_boot_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}

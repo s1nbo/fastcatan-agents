@@ -12,6 +12,9 @@
 #                                                                                  2026-12-07, stopped at 69.8 h
 #   az_big_s1    results/az_long/big.json (az_long2_s1's settings at 2048 x 3, the PPO and DQN size), EVERY 100M
 #                (user, 2026-12-10; started by results/az_long/start_big.sh after the az_long2_s1 selection)
+#                                                                 2026-12-10, stopped by hand at 17.7 h (memorized values)
+#   az_boot_s1   results/az_long/boot.json (az_big_s1 + VALUE_TURNS 4: value target = the search's value 4 turns
+#                later, not the game's result), EVERY 100M, HOURS=48 (to end before 13 Dec); fix asked by the user 2026-12-11
 #   ppo_vp_s1    results/ppo_long/vp.json (ppo_big_s1's settings + VP_REWARD 1: own final VP / 10, the H5 control),
 #                EVERY 0.5B, HOURS=60 (ppo_big_s1's final model came at 50.3 h, it stopped at 59.6 h)
 #
