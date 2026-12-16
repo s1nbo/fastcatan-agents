@@ -34,6 +34,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")  # before numpy/torch/fastcatan lo
 import argparse
 import copy
 import json
+import math
 import queue
 import time
 
@@ -82,34 +83,33 @@ class Net(nn.Module):
         return self.policy(h), torch.tanh(self.value(h))
 
 
-ROLL = [(np.arange(4) - s) % 4 for s in range(4)]  # v[ROLL[s]] == np.roll(v, s)
-
-
 class Node:
-    __slots__ = ("logits", "N", "W", "children")
+    """One tree node. The search visits nodes hundreds of thousands of times per second on lists of about
+    ten numbers, where plain Python is several times faster than NumPy: W is a list, no NumPy per visit."""
+
+    __slots__ = ("logits", "N", "W", "children", "legal", "p")
 
     def __init__(self):
-        self.logits, self.N, self.W, self.children = None, 0, np.zeros(4), {}
+        self.logits, self.N, self.W, self.children = None, 0, [0.0] * 4, {}
+        self.legal = None  # the legal actions p (their prior) was last computed for
 
     def select(self, seat, legal):
-        """PUCT among the actions legal in this sampled world."""
+        """PUCT among the actions (a list) legal in this sampled world."""
         if len(legal) == 1:
             return legal[0]
-        logits = self.logits[legal]
-        p = np.exp(logits - logits.max())
-        p /= p.sum()
+        if self.legal != legal:
+            p = self.logits[legal]
+            p = np.exp(p - p.max())
+            self.legal, self.p = legal, (p / p.sum()).tolist()
         fpu = self.W[seat] / max(self.N, 1)  # unvisited actions start at this node's value
-        n, q, get = [], [], self.children.get
-        for a in legal:
-            k = get(a)
-            if k is not None and k.N:
-                n.append(k.N)
-                q.append(k.W[seat] / k.N)
-            else:
-                n.append(0)
-                q.append(fpu)
-        n = np.array(n)
-        return legal[np.argmax(np.array(q) + C_PUCT * p * np.sqrt(max(n.sum(), 1)) / (1 + n))]
+        kids = [self.children.get(a) for a in legal]
+        c = C_PUCT * math.sqrt(max(sum([k.N for k in kids if k is not None]), 1))
+        best, best_score = legal[0], -math.inf
+        for a, k, p in zip(legal, kids, self.p):
+            score = fpu + c * p if k is None or not k.N else k.W[seat] / k.N + c * p / (1 + k.N)
+            if score > best_score:
+                best, best_score = a, score
+        return best
 
 
 class AZAgent:
@@ -160,20 +160,21 @@ class AZAgent:
         self.env.write_obs(seat, self.obs)
         root.logits, v = yield self.obs.copy()
         prior, gumbel = root.logits[legal], self.rng.gumbel(size=len(legal))
+        actions, on, adds, offers, turn = legal.tolist(), on.tolist(), adds.tolist(), offers.tolist(), int(turn)
         cand = np.argsort(-(gumbel + prior))[:min(TOP_K, len(legal))]
         rounds, used = max(1, int(np.ceil(np.log2(len(cand))))), 0
         while used < self.n_sims:  # sequential halving down to 2 candidates, n_sims in all (as in mctx)
             visits = max(1, min(self.n_sims // (rounds * len(cand)), (self.n_sims - used) // len(cand)))
             for c in cand:
                 for _ in range(visits):
-                    yield from self.simulate(root, snapshot, seat, legal[c], on, adds.copy(), offers.copy(), turn)
+                    yield from self.simulate(root, snapshot, seat, actions[c], on, adds[:], offers[:], turn)
             used += visits * len(cand)
             score = (gumbel + prior + self.sigma(root, legal, seat, 0.0))[cand]
             cand = cand[np.argsort(-score)][: max(2, len(cand) // 2)]
         target = np.zeros(fc.NUM_ACTIONS, np.float32)
         logits = prior + self.sigma(root, legal, seat, (v[0] + 1) / 2)
         target[legal] = np.exp(logits - logits.max()) / np.exp(logits - logits.max()).sum()
-        return legal[cand[0]], target, v[0], (root.W / max(root.N, 1)).astype(np.float32)
+        return legal[cand[0]], target, v[0], (np.array(root.W) / max(root.N, 1)).astype(np.float32)
 
     def sigma(self, root, legal, seat, default):
         """Gumbel's monotone transform of the root Q values (unvisited actions get `default`)."""
@@ -182,37 +183,48 @@ class AZAgent:
         return (C_VISIT + max((k.N for k in kids if k), default=0)) * C_SCALE * q
 
     def simulate(self, root, snapshot, root_seat, first, on, adds, offers, turn):
-        """One simulation in a fresh determinization, starting with root action `first`."""
-        env = self.env
+        """One simulation in a fresh determinization, starting with root action `first`.
+        on, adds, offers: lists, one entry per seat; adds and offers are changed here (see Node on speed)."""
+        env, mask = self.env, self.mask
         env.load_snapshot(snapshot)
         env.determinize(root_seat, int(self.rng.integers(2**63)))
         self.sims += 1
         path, node, a, seat = [root], root, first, root_seat
         while True:
-            env.step(int(a))
-            adds[seat] += ADD.start <= a < ADD.stop
-            offers[seat] += a == A.TRADE_OPEN
-            node = node.children.setdefault(int(a), Node())
+            env.step(a)
+            if ADD.start <= a < ADD.stop:
+                adds[seat] += 1
+            elif a == A.TRADE_OPEN:
+                offers[seat] += 1
+            node = node.children.get(a) or node.children.setdefault(a, Node())
             if a == A.ROLL_DICE:  # chance node: branch on the public dice result
                 path.append(node)
-                node = node.children.setdefault(env.dice_roll, Node())
+                roll = env.dice_roll
+                node = node.children.get(roll) or node.children.setdefault(roll, Node())
             path.append(node)
             if env.done:
-                values = np.zeros(4) if env.truncated else np.where(np.arange(4) == env.winner, 1.0, -1.0)
+                winner = env.winner
+                values = [0.0] * 4 if env.truncated else [1.0 if s == winner else -1.0 for s in range(4)]
                 break
             seat = env.actor_to_act
             if node.logits is None:  # new leaf: evaluated from the acting seat's own view
                 env.write_obs(seat, self.obs)
                 node.logits, v = yield self.obs.copy()
-                values = v[ROLL[seat]]  # relative seats -> absolute seats (np.roll(v, seat))
+                v = v.tolist()
+                values = v[-seat:] + v[:-seat] if seat else v  # relative -> absolute seats (np.roll(v, seat))
                 break
             if env.turn_count != turn:
-                adds[:], offers[:], turn = 0, 0, env.turn_count
-            env.action_mask_dense(self.mask)
-            a = node.select(seat, np.flatnonzero(trade_mask(self.mask, on[seat], adds[seat], offers[seat])))
+                adds, offers, turn = [0] * 4, [0] * 4, env.turn_count
+            env.action_mask_dense(mask)
+            a = node.select(seat, trade_mask(mask, on[seat], adds[seat], offers[seat]).nonzero()[0].tolist())
+        v0, v1, v2, v3 = values
         for n in path:
             n.N += 1
-            n.W += values
+            W = n.W
+            W[0] += v0
+            W[1] += v1
+            W[2] += v2
+            W[3] += v3
 
     def save(self, path, **extra):
         torch.save({"algo": "az", "width": self.net.width, "depth": self.net.depth, "net": self.net.state_dict(),
