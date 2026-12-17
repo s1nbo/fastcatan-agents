@@ -72,8 +72,25 @@ def trade_mask(mask, on, adds, offers):
     return mask
 
 
+HAND = slice(fc.OBS_FIELDS["self_private"][0], fc.OBS_FIELDS["self_private"][0] + 5)  # own cards / 19
+WANT = slice(fc.OBS_FIELDS["trade_want"][0], fc.OBS_FIELDS["trade_want"][0] + 5)  # the open offer's ask / 19
+UNPAYABLE = 64  # event type in our trade logs only (fastCatan's go 0-7): the forced decline of an unpayable offer
+
+
+def can_pay(obs):
+    """Whether the observer holds every card the open offer asks of it (rows of observations)."""
+    return (np.rint(obs[..., HAND] * 19) >= np.rint(obs[..., WANT] * 19)).all(-1)
+
+
 class TradeRules:
-    """Trade on/off per (game, seat) and the per-turn caps, counted on the agent side."""
+    """Trade on/off per (game, seat) and the per-turn caps, counted on the agent side.
+
+    With `obs`, apply() also lets a responder accept only an offer whose cards it holds (evaluation runs since
+    2026-12-17, results/final/DEVIATIONS.md 12). fastCatan offers TRADE_ACCEPT to every responder and turns an
+    accept it cannot pay into a decline (the same state, byte for byte), so this changes no game, only that such an
+    answer is no longer a choice: `unpayable` marks the games whose actor answers an offer it cannot pay, and run()
+    logs those answers as UNPAYABLE instead of TRADE_DECLINE. The trainers call apply() without `obs`, as the
+    final models were trained."""
 
     def __init__(self, n, trades_on=True):
         self.on = np.zeros((n, 4), bool)
@@ -81,15 +98,20 @@ class TradeRules:
         self.adds = np.zeros((n, 4), np.int32)
         self.offers = np.zeros((n, 4), np.int32)
         self.turn = np.full(n, -1)
+        self.unpayable = np.zeros(n, bool)
 
-    def apply(self, mask, seat, turn):
+    def apply(self, mask, seat, turn, obs=None):
         """Before acting: reset the counters of games on a new turn, then mask."""
         new = turn != self.turn
         self.adds[new] = 0
         self.offers[new] = 0
         self.turn = turn.copy()
         rows = np.arange(len(seat))
-        return trade_mask(mask, self.on[rows, seat], self.adds[rows, seat], self.offers[rows, seat])
+        mask = trade_mask(mask, self.on[rows, seat], self.adds[rows, seat], self.offers[rows, seat])
+        if obs is not None:
+            self.unpayable = mask[:, A.TRADE_ACCEPT] & ~can_pay(obs)
+            mask[self.unpayable, A.TRADE_ACCEPT] = False
+        return mask
 
     def count(self, actions, seat):
         """After acting: count the trade-building actions and offers."""
@@ -156,7 +178,7 @@ def run(agents, env, rules, rec=None, events=None, on_step=None):
         active = status[:, 0] == 0
         if not active.any():
             return status
-        rules.apply(mask, seat, status[:, 2])
+        rules.apply(mask, seat, status[:, 2], obs)
         assert mask[active].any(1).all(), "a game has no legal action"
         actions = np.full(n, fc.NO_ACTION, np.uint32)  # finished games stay as they are
         values = np.full(n, np.nan, np.float32)
@@ -171,21 +193,27 @@ def run(agents, env, rules, rec=None, events=None, on_step=None):
         env.step(actions, done)
         rules.count(actions, seat)
         if events:
-            drain_trades(env, events)
+            drain_trades(env, events, rules.unpayable & active)
         if rec:
             rec.record(int(actions[0]), info=None if np.isnan(values[0]) else {"value": round(float(values[0]), 3)})
 
 
-EV_TYPE, EV_ACTION = fc.EVENT_FIELDS["event_type"][0], fc.EVENT_FIELDS["action"][0]
+EV_TYPE, EV_ACTION, EV_ENV = (fc.EVENT_FIELDS[k][0] for k in ("event_type", "action", "env_idx"))
 
 
-def drain_trades(env, writer):
+def drain_trades(env, writer, unpayable=None):
     """Write trade and game rows, plus END_TURN rows (the VP at each turn, for offer rates).
 
-    The other moves are dropped, so these logs are for analysis, not for replay."""
+    unpayable: the games whose step just answered an offer the responder could not pay (TradeRules); that answer's
+    TRADE_DECLINE row is written as UNPAYABLE. The other moves are dropped, so these logs are for analysis, not for
+    replay."""
     rows = np.empty((env.pending_events(), fc.EVENT_INTS), np.int32)
     rows = rows[: env.drain_events(rows)]
     assert env.log_overflow == 0, "event log overflowed"
+    if unpayable is not None and unpayable.any():
+        forced = (rows[:, EV_TYPE] == fc.log.TRADE_DECLINE) & unpayable[rows[:, EV_ENV]]
+        assert forced.sum() == unpayable.sum(), "an unpayable answer without its decline row"
+        rows[forced, EV_TYPE] = UNPAYABLE
     writer.write(rows[(rows[:, EV_TYPE] != fc.log.ACTION) | (rows[:, EV_ACTION] == A.END_TURN)])
 
 

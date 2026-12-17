@@ -8,7 +8,11 @@ All files given form one dataset (run once per checkpoint / seed / algorithm for
 Threat is the proposer's lead: its public VP minus the best other seat's at that moment,
 clipped to -3..+3. Keys ending in `_true` repeat a statistic with true VP (hidden VP cards
 included); the agents cannot see others' hidden cards, so these are descriptive only.
-Answers of trade-off seats are left out (they have to decline).
+Answers of trade-off seats are left out (they have to decline). So are, in logs written since 2026-12-17, the
+answers to offers the responder could not pay (DEVIATIONS 12): its trade rules let a responder accept only
+an offer whose cards it holds, so such an answer is a forced decline, logged as common.UNPAYABLE. Every
+answer statistic below (acceptance, H2, the split, H4, partner choice, reciprocity, by pair) is over the
+payable answers; `all_answers` repeats acceptance, H2 and H4 with every answer (a forced one as a decline).
 - willingness: acceptance by lead (Wilson 95%); a logistic fit accept ~ lead + log(cards R gets /
   cards R gives), whose lead slope is H2's primary statistic; offers per turn by the turn owner's lead;
 - common threat: accept ~ gap_p + gap_o + terms, gap_p = the proposer's VP minus the responder's and
@@ -59,7 +63,7 @@ import fastcatan as fc
 import numpy as np
 from fastcatan.events import read_events
 
-from common import ROOT, A, wilson
+from common import ROOT, UNPAYABLE, A, wilson
 
 F = {k: v[0] for k, v in fc.EVENT_FIELDS.items()}
 E = fc.log
@@ -107,6 +111,7 @@ def read(paths):
     for path in paths:
         for game in read_events(path).games():
             g, names, on = games, game.agents or ["?"] * 4, game.meta.get("trades", [True] * 4)
+            marked = "unpayable" in game.meta  # logs since 2026-12-17 mark the answers R could not pay
             games += 1
             accepted = set()  # (i, j): i accepted an offer from j earlier in this game
             acceptors = []  # (seat, lead, true lead) of the accepts to the open offer
@@ -121,7 +126,7 @@ def read(paths):
                     k = opened[g, row[F["turn"]], proposer]
                     k[0] += 1
                     k[1] += bundle(row, "give") + bundle(row, "want")
-                elif kind in (E.TRADE_ACCEPT, E.TRADE_DECLINE) and on[actor]:
+                elif kind in (E.TRADE_ACCEPT, E.TRADE_DECLINE, UNPAYABLE) and on[actor]:
                     yes = kind == E.TRADE_ACCEPT
                     public, true = leads(row, proposer)
                     gap_p, gap_o = gaps(row, proposer, actor)
@@ -130,7 +135,8 @@ def read(paths):
                                         gives=bundle(row, "want"), reciprocal=(proposer, actor) in accepted,
                                         pair=(names[actor], names[proposer]), gap_p=gap_p, gap_o=gap_o,
                                         stage=stage(row), gap_p_true=gap_p_true, gap_o_true=gap_o_true,
-                                        stage_true=stage(row, "true_vp")))
+                                        stage_true=stage(row, "true_vp"),
+                                        payable=kind != UNPAYABLE if marked else None))
                     if yes:
                         accepted.add((actor, proposer))
                         acceptors.append((actor, *leads(row, actor)))
@@ -221,10 +227,31 @@ def rate(k, n):
 
 
 def summarize(paths, name):
+    """Every answer statistic counts only the answers the responder could pay, the real decisions (DEVIATIONS 12):
+    an offer it cannot pay is declined by force (common.TradeRules). Logs without these marks (before 2026-12-17)
+    count every answer, as defined before; `answers` says which. `all_answers` repeats the main statistics with
+    every answer, a forced one as a decline, for comparison with the earlier definition."""
     answers, offers, trades, turns, choices, opened, games = read(paths)
+    every, marked = answers, bool(answers) and all(a["payable"] is not None for a in answers)
+    if marked:
+        answers = [a for a in answers if a["payable"]]
     yes = np.array([a["yes"] for a in answers], float)
     out = dict(name=name, logs=[str(p) for p in paths], games=games, offers_per_game=round(len(offers) / games, 2),
-               trades_per_game=round(len(trades) / games, 2), accept_rate=rate(int(yes.sum()), len(yes)))
+               trades_per_game=round(len(trades) / games, 2), answers="payable" if marked else "all",
+               payable_share=rate(len(answers), len(every)) if marked else None,
+               accept_rate=rate(int(yes.sum()), len(yes)))
+    if marked:
+        y = np.array([a["yes"] for a in every], float)
+        g, L, S, gp, go = (np.array([a[k] for a in every], int) for k in ("game", "lead", "stage", "gap_p", "gap_o"))
+        t = np.log((np.array([a["gets"] for a in every]) + 0.5) / (np.array([a["gives"] for a in every]) + 0.5))
+        fit = len(y) >= 20 and 0 < y.sum() < len(y)
+        out["all_answers"] = dict(
+            answers=len(y), accept_rate=rate(int(y.sum()), len(y)),
+            accept_by_lead={d: rate(int(y[L == d].sum()), int((L == d).sum())) for d in LEADS},
+            lead_slope=logistic_slopes(g, np.column_stack([L, t]), y, [1])[0] if fit else None,
+            stage_slope=logistic_slopes(g, np.column_stack([L, t, S]), y, [3])[0] if fit else None)
+        out["all_answers"]["split_slope_proposer"], out["all_answers"]["split_slope_outsider"] = (
+            logistic_slopes(g, np.column_stack([gp, go, t]), y, [1, 2]) if fit else (None, None))
     offers, trades, turns = (np.array(x, int).reshape(-1, k) for x, k in ((offers, 7), (trades, 7), (turns, 5)))
     game = np.array([a["game"] for a in answers], int)
     terms = np.log((np.array([a["gets"] for a in answers]) + 0.5) / (np.array([a["gives"] for a in answers]) + 0.5))

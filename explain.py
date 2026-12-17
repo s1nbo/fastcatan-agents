@@ -88,7 +88,7 @@ from fastcatan.events import read_events
 
 import probe as pr
 from alphabeta import HEX_NODES
-from common import ROOT, A, TradeRules, one_hot, run
+from common import ROOT, UNPAYABLE, A, TradeRules, one_hot, run
 from evaluate import load, match, per_seat
 from metrics import BOOT, F, E, boot_test, logistic, rate, summarize
 
@@ -136,6 +136,8 @@ def margin_fn(agent):
 
     @torch.no_grad()
     def f(obs, mask):
+        mask = mask.copy()  # the trade rules mask an accept R cannot pay (DEVIATIONS 12): read the net's margin anyway
+        mask[:, A.TRADE_ACCEPT] |= mask[:, A.TRADE_DECLINE]
         out = net(torch.from_numpy(obs).to(dev)).masked_fill(~torch.from_numpy(mask).to(dev), -1e9).cpu().numpy()
         return out[:, A.TRADE_ACCEPT] - out[:, A.TRADE_DECLINE], out.argmax(1) == A.TRADE_ACCEPT
 
@@ -208,7 +210,7 @@ def margins(args):
     rows = []  # game, margin, greedy, taken, payable, gap_p, gap_o, lead, own, terms, stage, hand of R
 
     def grab(b, env, obs, mask, seat, status, actions):
-        idx = np.flatnonzero((status[:, 0] == 0) & mask[:, A.TRADE_ACCEPT])
+        idx = np.flatnonzero((status[:, 0] == 0) & mask[:, A.TRADE_DECLINE])  # every answer, payable or not
         if not len(idx):
             return
         snaps = np.empty((env.num_envs, len(env.snapshot(0))), np.uint8)
@@ -230,7 +232,7 @@ def margins(args):
     pay = d[:, 4] == 1
     out = dict(test="margins", agent=args.ckpt, games=args.games, answers=len(d), unit=unit,
                payable_share=round(float(pay.mean()), 4),
-               chose_accept=rate(int(d[:, 3].sum()), len(d)),  # incl. offers R cannot pay (logged as declines)
+               chose_accept=rate(int(d[:, 3].sum()), len(d)),  # an offer R cannot pay is a forced decline (DEVIATIONS 12)
                logged_accept=rate(int((d[:, 3] * pay).sum()), len(d)),  # what metrics.py counts as accepts
                unpayable=dict(chose_accept=rate(int(d[~pay, 3].sum()), int((~pay).sum())),
                               margin_quantiles={str(q): round(float(np.percentile(d[~pay, 1], q)), 4)
@@ -589,7 +591,7 @@ def payable(args):
     size, rows = len(env.snapshot(0)), []  # game, yes (accept chosen), payable, gap_p, gap_o, lead, own, terms, stage, hand
 
     def grab(env, obs, mask, seat, status, actions):
-        idx = np.flatnonzero((status[:, 0] == 0) & mask[:, A.TRADE_ACCEPT])
+        idx = np.flatnonzero((status[:, 0] == 0) & mask[:, A.TRADE_DECLINE])  # every answer, payable or not
         if not len(idx):
             return
         snaps = np.empty((n, size), np.uint8)
@@ -603,13 +605,14 @@ def payable(args):
                          *answer_features(vp, P, R), np.log((sum(give) + 0.5) / (sum(want) + 0.5)), max(vp),
                          env.player_handsize(i, R)))
 
-    with fc.events.EventWriter(path, agents=[args.ckpt] * 4, meta=dict(trades=[True] * 4)) as writer:
+    with fc.events.EventWriter(path, agents=[args.ckpt] * 4, meta=dict(trades=[True] * 4, unpayable=UNPAYABLE)) as writer:
         status = run([agent] * 4, env, TradeRules(n, True), events=writer, on_step=grab)
     m = summarize([path], f"payable_{run_name}_{step}")
     out = dict(test="payable", agent=args.ckpt, run=run_name, step=step, games=n, truncated=int(status[:, 4].sum()),
-               all_answers={k: m[k] for k in ("offers_per_game", "trades_per_game", "accept_rate", "accept_by_lead",
-                                              "lead_slope", "split_slope_proposer", "split_slope_outsider",
-                                              "stage_slope", "trade_terms_slope", "offer_terms_slope")})
+               all_answers={**{k: m[k] for k in ("offers_per_game", "trades_per_game", "trade_terms_slope",
+                                                 "offer_terms_slope")}, **m["all_answers"]},  # metrics' all-answers fits
+               metrics_payable={k: m[k] for k in ("payable_share", "accept_rate", "accept_by_lead", "lead_slope",
+                                                  "split_slope_proposer", "split_slope_outsider", "stage_slope")})
     d = np.array(rows, float)
     pay = d[:, 2] == 1
     out["payable_share"] = round(float(pay.mean()), 4)
@@ -859,7 +862,7 @@ def h4payable(args):
     size, rows = len(env.snapshot(0)), []
 
     def grab(env, obs, mask, seat, status, actions):
-        idx = np.flatnonzero((status[:, 0] == 0) & mask[:, A.TRADE_ACCEPT])
+        idx = np.flatnonzero((status[:, 0] == 0) & mask[:, A.TRADE_DECLINE])  # every answer, payable or not
         if not len(idx):
             return
         snaps = np.empty((n, size), np.uint8)

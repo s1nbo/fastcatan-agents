@@ -557,35 +557,49 @@ def test_explain_stage_edit_raises_the_stage_and_moves_no_lead():
     assert tested >= 20
 
 
-def test_an_accept_the_responder_cannot_pay_is_logged_as_a_decline():
-    """The premise of explain.py margins: fastCatan offers TRADE_ACCEPT even when the responder lacks the cards
-    asked for, and turns it into a decline."""
+def test_an_offer_the_responder_cannot_pay_is_a_forced_decline_logged_as_unpayable(tmp_path):
+    """fastCatan offers TRADE_ACCEPT also to a responder that lacks the cards asked for, and turns that accept into a
+    decline: the same state, byte for byte. The trade rules (run() passes obs) mask such an accept, can_pay reads it
+    from the observation, the trade log writes those answers as UNPAYABLE, and metrics counts only the payable ones
+    (DEVIATIONS 12)."""
     import probe
-    from common import run
-    from metrics import E, F
+    from common import UNPAYABLE, can_pay, run
+    from metrics import E, F, summarize
 
-    found = []
+    found = []  # (snapshot, responder, accept legal after the rules, can_pay from its observation)
 
     def grab(env, obs, mask, seat, status, actions):
-        found.extend((env.snapshot(int(i)), int(seat[i])) for i in np.flatnonzero((status[:, 0] == 0) & mask[:, A.TRADE_ACCEPT]))
-        return len(found) >= 300
+        for i in np.flatnonzero((status[:, 0] == 0) & mask[:, A.TRADE_DECLINE]):  # every answer
+            found.append((env.snapshot(int(i)), int(seat[i]), bool(mask[i, A.TRADE_ACCEPT]), bool(can_pay(obs[i]))))
+            assert mask[i, A.TRADE_ACCEPT] or actions[i] == A.TRADE_DECLINE
 
     env = fc.BatchedEnv(8, seed=12)
+    env.enable_log(fc.log.LOG_ALL, capacity_per_env=256)
     env.reset()
-    run([RandomAgent(0)] * 4, env, TradeRules(8, True), on_step=grab)
-    seen = set()
-    for snap, R in found:
+    path = tmp_path / "u.fcev"
+    with fc.events.EventWriter(path, agents=["x"] * 4, meta=dict(trades=[True] * 4, unpayable=UNPAYABLE)) as writer:
+        run([RandomAgent(0)] * 4, env, TradeRules(8, True), events=writer, on_step=grab)
+    seen, same = set(), 0
+    for snap, R, legal, pay in found[:400]:
         e = probe.scratch(snap)
         payable = all(e.player_resource(R, r) >= e.trade_want(r) for r in range(5))
-        b = fc.BatchedEnv(1, seed=0)
-        b.enable_log(fc.log.LOG_ALL, capacity_per_env=64)
-        b.load_snapshots(np.frombuffer(snap, np.uint8)[None].copy())
-        b.step(np.array([A.TRADE_ACCEPT], np.uint32), np.zeros(1, np.uint8))
-        rows = np.empty((b.pending_events(), fc.EVENT_INTS), np.int32)
-        kinds = {int(r[F["event_type"]]) for r in rows[:b.drain_events(rows)]}
-        assert (E.TRADE_ACCEPT if payable else E.TRADE_DECLINE) in kinds
+        assert pay == payable == legal
         seen.add(payable)
-    assert seen == {True, False}
+        if not payable:
+            accept, decline = probe.scratch(snap), probe.scratch(snap)
+            accept.step(A.TRADE_ACCEPT)
+            decline.step(A.TRADE_DECLINE)
+            same += bytes(accept.snapshot()) == bytes(decline.snapshot())
+            assert bytes(accept.snapshot()) == bytes(decline.snapshot())
+    assert seen == {True, False} and same > 0
+    kinds = np.concatenate([g.rows[:, F["event_type"]] for g in fc.events.read_events(path).games()])
+    unpayable = sum(not pay for _, _, _, pay in found)
+    assert (kinds == UNPAYABLE).sum() == unpayable > 0
+    assert np.isin(kinds, [E.TRADE_ACCEPT, E.TRADE_DECLINE]).sum() == len(found) - unpayable
+    m = summarize([path], "u")
+    assert m["answers"] == "payable" and m["payable_share"][0] == round((len(found) - unpayable) / len(found), 3)
+    assert m["all_answers"]["answers"] == len(found)
+    assert m["accept_rate"][0] > m["all_answers"]["accept_rate"][0] > 0
 
 
 def test_league_state_round_trip():

@@ -241,7 +241,7 @@ def batches(snapshots):
         env.load_snapshots(np.stack([np.frombuffer(s, np.uint8) for s in part]))
         obs, mask, seat, status = observe(env, n)
         rules = TradeRules(n, True)
-        rules.apply(mask, seat, status[:, 2])
+        rules.apply(mask, seat, status[:, 2], obs)  # R holds the asked cards here: accept stays legal
         yield env, np.arange(n), obs, mask, seat, rules
 
 

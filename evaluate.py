@@ -31,7 +31,7 @@ import fastcatan as fc
 import numpy as np
 import torch
 
-from common import ROOT, RandomAgent, play, wilson, wins
+from common import ROOT, UNPAYABLE, RandomAgent, play, wilson, wins
 
 AGENTS = {"ppo": ("ppo", "PPOAgent"), "az": ("alphazero", "AZAgent"), "dqn": ("dqn", "DQNAgent")}
 
@@ -65,7 +65,7 @@ def match(a, b, games, seed, trades_a=True, trades_b=True, seats="2v2", events=N
         if events:
             path = Path(events).with_suffix(".A" + "".join(map(str, a_seats)) + ".fcev")
             names = [labels[0] if s in a_seats else labels[1] for s in range(4)]
-            with fc.events.EventWriter(path, agents=names, meta=dict(trades=on)) as writer:
+            with fc.events.EventWriter(path, agents=names, meta=dict(trades=on, unpayable=UNPAYABLE)) as writer:
                 status = play(agents, n, seed, on, events=writer)
         else:
             status = play(agents, n, seed, on)
