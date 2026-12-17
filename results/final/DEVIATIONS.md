@@ -167,6 +167,8 @@ Whatever was run differently from `EXPERIMENTS.md`: what, why, the command used.
    still stands; only the measurement no longer counts no-op answers. `explain.py` reads its margins with accept
    allowed (the network's preference also where it is masked) and finds every answer by the always-legal decline.
    Test `test_an_offer_the_responder_cannot_pay_is_a_forced_decline_logged_as_unpayable` (replaces the test of 9).
+   Since fastCatan 2.2.4 (16) the engine masks that accept itself; `TradeRules` then finds the unpayable answers by
+   the legal decline (commit after `68a4ad4`), so the marks and the statistics are the same under both versions.
 13. **Every final evaluation again, on the workstation, from one commit (user, 2026-12-17).** All runs of section 4 for
    PPO, DQN and the final AZ model, the random controls, and the exploratory runs of DEVIATIONS 9-11 (for AZ those that
    need no new code), with `results/final/run_rerun.sh` (console logs `results/final/runlogs_ws/`, the commit in
@@ -193,3 +195,16 @@ Whatever was run differently from `EXPERIMENTS.md`: what, why, the command used.
    10`); before only for PPO (2026-12-03, thesis §5.2.1). `vs_old_az`: the AZ pick against az_long2_s1 400M, 2,000
    games, trades on (dropped from `select_boot.sh`, which now ends at the pick). Both descriptive. The AZ `ab` run is
    part of the rerun, since the selection no longer plays it.
+16. **fastCatan 2.2.4 for the final evaluations (user, 2026-12-17, 02:30, half an hour into the rerun).** 2.2.4
+   (fastCatan commit `b8ed720`, built from source into the workstation's Python; not yet on PyPI) masks TRADE_ACCEPT
+   for a responder who cannot pay, which 2.2.3 turned into a decline; nothing else changes (observations, snapshot
+   layout, events, determinize). Every model trained on 2.2.3, and the az_boot_s1 selection (1200M) ran on 2.2.3.
+   With the agent-side rule of 12, random agents (64 of 64), DQN (128 of 128) and PPO (128 of 128) play the same
+   games under both versions, with the same trade-log rows (checked before and after the install; 2.2.4 adds marks
+   only for unpayable answers of trade-off seats, which metrics leaves out anyway). Alpha-Beta never trades. AZ's
+   own answers at the root are the same, but inside its search tree a responder who cannot pay no longer has an
+   accept child (2.2.3: a child with the same outcome as the decline), so AZ's searches, and with them its games,
+   can differ slightly from 2.2.3. The rerun (13) was stopped after 30 min and restarted on 2.2.4; its 2.2.3 start
+   (02:07-02:37) wrote three `eval.jsonl` rows (PPO `b2`, `b3` and the `logs` match, `"fastcatan": "2.2.3"`), which
+   stay in the file and are superseded; its console logs are in `results/final/runlogs_ws_aborted_223/`. The rows of
+   the rerun are those with `"fastcatan": "2.2.4"` (eval, probe, counterfactual, robber) or dated after its restart.

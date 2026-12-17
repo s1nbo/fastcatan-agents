@@ -596,19 +596,21 @@ def test_an_offer_the_responder_cannot_pay_is_a_forced_decline_logged_as_unpayab
     path = tmp_path / "u.fcev"
     with fc.events.EventWriter(path, agents=["x"] * 4, meta=dict(trades=[True] * 4, unpayable=UNPAYABLE)) as writer:
         run([RandomAgent(0)] * 4, env, TradeRules(8, True), events=writer, on_step=grab)
-    seen, same = set(), 0
+    seen, same, masked, engine = set(), 0, 0, np.zeros(fc.NUM_ACTIONS, bool)
     for snap, R, legal, pay in found[:400]:
         e = probe.scratch(snap)
         payable = all(e.player_resource(R, r) >= e.trade_want(r) for r in range(5))
         assert pay == payable == legal
         seen.add(payable)
-        if not payable:
+        e.action_mask_dense(engine)
+        if not payable and engine[A.TRADE_ACCEPT]:  # fastCatan 2.2.3: the engine's accept is a no-op decline
             accept, decline = probe.scratch(snap), probe.scratch(snap)
             accept.step(A.TRADE_ACCEPT)
             decline.step(A.TRADE_DECLINE)
-            same += bytes(accept.snapshot()) == bytes(decline.snapshot())
             assert bytes(accept.snapshot()) == bytes(decline.snapshot())
-    assert seen == {True, False} and same > 0
+            same += 1
+        masked += not payable and not engine[A.TRADE_ACCEPT]  # 2.2.4 on: the engine masks it as well
+    assert seen == {True, False} and (same > 0) != (masked > 0)  # one engine rule or the other
     kinds = np.concatenate([g.rows[:, F["event_type"]] for g in fc.events.read_events(path).games()])
     unpayable = sum(not pay for _, _, _, pay in found)
     assert (kinds == UNPAYABLE).sum() == unpayable > 0

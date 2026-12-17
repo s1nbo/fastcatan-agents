@@ -1,0 +1,15 @@
+== 2026-12-17 02:07:40 run_rerun.sh start, AZ runs/az_boot_s1/ckpt_001200000000.pt (neighbours: 900000000 1500000000), MULTI 2, JOBS 3
+host macintosh, Linux x86_64, 24 cores
+python 3.12.4 | torch 2.5.1+cu124 | numpy 1.26.4 | fastcatan 2.2.3 | cuda True NVIDIA GeForce RTX 4070
+commit 68a4ad46aaa867bee647ffa3209348688bb15266, 1 changed tracked files
+2026-12-17 02:07:41 pytest -q test_core.py
+26 passed in 35.92s
+2026-12-17 02:08:17 start logs_ppo
+2026-12-17 02:08:17 start b2_ppo
+2026-12-17 02:08:17 start b3_ppo
+2026-12-17 02:08:17 start ab_ppo
+2026-12-17 02:08:17 start ab_dqn
+2026-12-17 02:09:56 done  b2_ppo: A per-seat win rate 0.333 [0.328, 0.338] (chance 0.250, 2v2) | A 6660 B 3340 truncated 0 of 10000 games
+2026-12-17 02:09:56 start rollouts_ppo
+2026-12-17 02:10:24 done  b3_ppo: A per-seat win rate 0.108 [0.102, 0.114] (chance 0.250, 1v3) | A 1079 B 8921 truncated 0 of 10000 games
+2026-12-17 02:10:24 start rollouts_free_ppo

@@ -86,11 +86,11 @@ class TradeRules:
     """Trade on/off per (game, seat) and the per-turn caps, counted on the agent side.
 
     With `obs`, apply() also lets a responder accept only an offer whose cards it holds (evaluation runs since
-    2026-12-17, results/final/DEVIATIONS.md 12). fastCatan offers TRADE_ACCEPT to every responder and turns an
-    accept it cannot pay into a decline (the same state, byte for byte), so this changes no game, only that such an
-    answer is no longer a choice: `unpayable` marks the games whose actor answers an offer it cannot pay, and run()
-    logs those answers as UNPAYABLE instead of TRADE_DECLINE. The trainers call apply() without `obs`, as the
-    final models were trained."""
+    2026-12-17, results/final/DEVIATIONS.md 12). fastCatan 2.2.3, on which every model trained, offers TRADE_ACCEPT
+    to every responder and turns an accept it cannot pay into a decline (the same state, byte for byte); since 2.2.4
+    the engine masks that accept itself. Either way no game changes, only that such an answer is no longer a choice:
+    `unpayable` marks the games whose actor answers (TRADE_DECLINE is legal exactly then) an offer it cannot pay,
+    and run() logs those answers as UNPAYABLE instead of TRADE_DECLINE. The trainers call apply() without `obs`."""
 
     def __init__(self, n, trades_on=True):
         self.on = np.zeros((n, 4), bool)
@@ -109,7 +109,7 @@ class TradeRules:
         rows = np.arange(len(seat))
         mask = trade_mask(mask, self.on[rows, seat], self.adds[rows, seat], self.offers[rows, seat])
         if obs is not None:
-            self.unpayable = mask[:, A.TRADE_ACCEPT] & ~can_pay(obs)
+            self.unpayable = mask[:, A.TRADE_DECLINE] & ~can_pay(obs)
             mask[self.unpayable, A.TRADE_ACCEPT] = False
         return mask
 

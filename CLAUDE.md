@@ -31,7 +31,7 @@ Hypothesis numbers follow the thesis (MASTER-9, 2026-12-10).
     offers.
   - Bank and port trades are always allowed.
   - Evaluation only (`apply(..., obs)`, since 2026-12-17): a responder may accept only an offer whose cards it holds.
-    fastCatan offers the accept anyway and turns it into a decline (same state), so no game changes; such answers are
+    fastCatan 2.2.3 offers the accept anyway and turns it into a decline (same state; 2.2.4 masks it), so no game changes; such answers are
     logged as `common.UNPAYABLE`, and metrics count only payable answers (`results/final/DEVIATIONS.md` 12). The
     trainers don't pass `obs`, as the final models were trained.
 - **Budget.** Training runs are compared at equal wall-clock hours (`--hours`).
@@ -149,7 +149,10 @@ the crossplay rating decides.
   final evaluation of the three models is rerun on the workstation from one commit (`results/final/run_rerun.sh`,
   `results/final/STATUS.md` "Full rerun").
 
-## fastCatan notes (v2.2.3, OBS_VERSION 1)
+## fastCatan notes (v2.2.3 for every training run, v2.2.4 for the final evaluations; OBS_VERSION 1)
+
+- 2.2.4 (2026-12-17) only masks TRADE_ACCEPT when the responder cannot pay (2.2.3 turned such an accept into a
+  decline); observations, snapshots and events are unchanged (`results/final/DEVIATIONS.md` 16).
 
 - 286 actions (`fc.action`) and 1089 observation floats. Observations are seat-relative:
   the observer is always slot 0.
