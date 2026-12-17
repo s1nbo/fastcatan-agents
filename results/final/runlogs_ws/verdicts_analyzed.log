@@ -1,0 +1,16 @@
+       learner test                statistic  estimate        95% interval         p  p (Holm)  verdict
+           ppo   H1             trade effect    0.0099 [ 0.0068,  0.0128]  5.87e-11  1.17e-10  supported
+           ppo   H1                       B2    0.0830 [ 0.0783,  0.0876] 3.79e-246 secondary  supported
+           ppo   H2               lead_slope   -0.2286 [-0.2339, -0.2234]         0         0  supported
+           ppo   H3        trade_terms_slope   -0.0194 [-0.0210, -0.0177] 3.58e-109 1.79e-108  opposite sign
+           ppo   H4              stage_slope    0.0826 [ 0.0783,  0.0867]         0         0  opposite sign
+           dqn   H1             trade effect    0.0169 [ 0.0136,  0.0205]  3.06e-22  9.18e-22  supported
+           dqn   H1                       B2    0.0133 [ 0.0085,  0.0182]  9.76e-08 secondary  supported
+           dqn   H2               lead_slope   -0.0328 [-0.0477, -0.0185]  2.38e-05  2.38e-05  supported
+           dqn   H3        trade_terms_slope    0.0331 [ 0.0288,  0.0372]  2.72e-54  1.09e-53  supported
+           dqn   H4              stage_slope    0.2807 [ 0.2706,  0.2912]         0         0  opposite sign
+descriptive (no test, not in the Holm family):
+           ppo     B3   -0.1421 [-0.1480, -0.1359]  n 10000, predicted < 0
+           ppo   B_AB   -0.2425 [-0.2711, -0.2139]  n 4000, predicted < 0
+           dqn     B3   -0.0255 [-0.0336, -0.0172]  n 10000, predicted < 0
+           dqn   B_AB   -0.0320 [-0.0563, -0.0077]  n 4000, predicted < 0

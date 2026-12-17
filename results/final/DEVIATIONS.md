@@ -216,3 +216,11 @@ Whatever was run differently from `EXPERIMENTS.md`: what, why, the command used.
    (02:07-02:37) wrote three `eval.jsonl` rows (PPO `b2`, `b3` and the `logs` match, `"fastcatan": "2.2.3"`), which
    stay in the file and are superseded; its console logs are in `results/final/runlogs_ws_aborted_223/`. The rows of
    the rerun are those with `"fastcatan": "2.2.4"` (eval, probe, counterfactual, robber) or dated after its restart.
+17. **Verdicts over the analyzed learners only (2026-12-17, after the rerun).** `run_rerun.sh` ran `metrics.py
+   --verdicts` over all three learners without checking the prerequisites first. AZ 1200M wins 0.883 [0.869, 0.895]
+   alone against three random agents, below the 0.90 of EXPERIMENTS.md section 2, so it is not analyzed: the Holm
+   family holds the 8 primary tests of PPO and DQN (as DEVIATIONS 10f planned for this case), from a second verdict run
+   (`results/final/runlogs_ws/verdicts_analyzed.log`, the last row of `results/verdicts.jsonl`). The verdicts and
+   estimates of PPO and DQN are the same in both runs; only their Holm p-values differ. AZ's statistics are reported
+   descriptively, with raw p-values from the three-learner row. `results/final/RESULTS.md` is written by
+   `results/final/results_md.py` from the rows the rerun appended after its code commit `89ab7c9`.

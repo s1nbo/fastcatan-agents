@@ -170,4 +170,10 @@ reused `ab` rows), whatever they show; the thesis numbers come from them. Before
   fastCatan 2.2.4 (DEVIATIONS 16): 3 rows superseded, logs in `runlogs_ws_aborted_223/`.
 - fastCatan 2.2.4 installed 02:45 (source build of `b8ed720`), `dc8b071`: pytest 26 of 26, identical games and logs.
 
-Status: restart on 2.2.4 waits for two short AZ checks of the selection session (1200M and 1800M against ab:1).
+- AZ check (user: the final AZ is the one that does better): `ab:1` alone vs 3 AZ, trades on, 1000 games: 602 wins
+  against 1200M, 610 against 1800M; 1200M stays (DEVIATIONS 8).
+- Restarted 2026-12-17 03:21:56 on 2.2.4, code `89ab7c9` (pytest 26 of 26), fastCatan `b8ed720`; `vs_old_az` skipped
+  (user, DEVIATIONS 15). Ended 20:35:57: 216 of 216 jobs, 0 failed; rows and logs in `b449b76`.
+- AZ fails prerequisite 1 (random 0.883 < 0.90): verdicts over PPO and DQN only (DEVIATIONS 17).
+
+Status: done. Results: `results/final/RESULTS.md` (`python3 results/final/results_md.py`).
