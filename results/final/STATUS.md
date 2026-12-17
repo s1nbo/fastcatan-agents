@@ -177,3 +177,12 @@ reused `ab` rows), whatever they show; the thesis numbers come from them. Before
 - AZ fails prerequisite 1 (random 0.883 < 0.90): verdicts over PPO and DQN only (DEVIATIONS 17).
 
 Status: done. Results: `results/final/RESULTS.md` (`python3 results/final/results_md.py`).
+
+## AZ strategy profile (DEVIATIONS 18)
+
+User, 2026-12-17: `explain.py profile` of the final AZ model for the economies figure of Chapter 5, as for PPO and DQN.
+Timed first (one 64-game batch: 200 s trades on, 43 s off, so about 2 h for both). `results/final/run_profile_az.sh`
+(commit `53e336d`, fastCatan 2.2.4), started 2026-12-17 23:04; trades off done 23:27, trades on 2026-12-18 00:52.
+2 rows in `results/explain.jsonl` (`profile`, trades true and false, 2,000 games each, 0 truncated).
+
+Status: done.

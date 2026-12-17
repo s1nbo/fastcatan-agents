@@ -177,8 +177,8 @@ Whatever was run differently from `EXPERIMENTS.md`: what, why, the command used.
    Since fastCatan 2.2.4 (16) the engine masks that accept itself; `TradeRules` then finds the unpayable answers by
    the legal decline (commit after `68a4ad4`), so the marks and the statistics are the same under both versions.
 13. **Every final evaluation again, on the workstation, from one commit (user, 2026-12-17).** All runs of section 4 for
-   PPO, DQN and the final AZ model, the random controls, and the exploratory runs of DEVIATIONS 9-11 (for AZ those that
-   need no new code), with `results/final/run_rerun.sh` (console logs `results/final/runlogs_ws/`, the commit in
+   PPO, DQN and the final AZ model, the random controls, and the exploratory runs of DEVIATIONS 9-11 (for AZ a subset,
+   listed in 18), with `results/final/run_rerun.sh` (console logs `results/final/runlogs_ws/`, the commit in
    `runlogs_ws/commit.txt`). The thesis reports these rows, whatever they show. They replace the MacBook rows of PPO and
    DQN (DEVIATIONS 6, CPU) and the reused `ab` rows of 2026-11-30 and 2026-12-07, which stay in the files and are
    superseded; section 0's reuse rule is not applied. Reasons: one machine and one commit for all three learners, and
@@ -224,3 +224,15 @@ Whatever was run differently from `EXPERIMENTS.md`: what, why, the command used.
    estimates of PPO and DQN are the same in both runs; only their Holm p-values differ. AZ's statistics are reported
    descriptively, with raw p-values from the three-learner row. `results/final/RESULTS.md` is written by
    `results/final/results_md.py` from the rows the rerun appended after its code commit `89ab7c9`.
+18. **Strategy profile of AZ (user, 2026-12-17, after the results were known).** For the economies figure of Chapter 5
+   the user asked for `explain.py profile` of the final AZ model (1200M), trades on and off, 2,000 games each: the
+   calls, boards and seeds of the rerun's PPO and DQN profile rows, searched with the run's settings (64 simulations,
+   TOP_K 8; forced moves are not searched, as in every AZ evaluation). Exploratory: rows only to
+   `results/explain.jsonl`, no verdict changes, and AZ is not analyzed (17). Run by `results/final/run_profile_az.sh`
+   (the job runner of `run_rerun.sh`; logs `results/final/runlogs_ws/ex_profile_az_*.log`) on the workstation, code
+   `53e336d`, fastCatan 2.2.4, 2026-12-17 23:04 to 2026-12-18 00:52, 0 of 4,000 games truncated; no .py file changed
+   (the "2 changed tracked files" in `env.txt` are the run's own `console.log` and `env.txt`). AZ's exploratory jobs
+   in 13 were the trade effect and self-play logs at the kept checkpoints 300M before and after 1200M, `h4logs` and
+   `logfit`. `margins`, `probe`, `threat2x2` (they read PPO's logits or DQN's Q values), `greedy` (PPO only) and the
+   PPO-DQN `crossplay` cannot run on AZ; `profile`, `robberfit`, `dynamics`, `payable` and `h4payable` would have run
+   unchanged but were not scheduled (13 said "those that need no new code"), and of these only `profile` has run.

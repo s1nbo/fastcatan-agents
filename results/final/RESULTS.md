@@ -8,6 +8,9 @@ host macintosh, Linux x86_64, 24 cores
 python 3.12.4 | torch 2.5.1+cu124 | numpy 1.26.4 | fastcatan 2.2.4 | cuda True NVIDIA GeForce RTX 4070
 commit 89ab7c94f2526c0f567dfb475d3a932160a7569b, 0 changed tracked files
 fastcatan source /home/sinan/Desktop/msc/fastcatan at b8ed720497b364b637207f216e9270fa0ef519f0, 0 changed tracked files
+== 2026-12-17 23:03:59 run_profile_az.sh start, AZ runs/az_boot_s1/ckpt_001200000000.pt
+python 3.12.4 | torch 2.5.1+cu124 | numpy 1.26.4 | fastcatan 2.2.4 | cuda True NVIDIA GeForce RTX 4070
+commit 53e336d5c7562f389d82dae790c9f10c36721fc2, 2 changed tracked files
 ```
 
 Final models: PPO `runs/ppo_big_s1/ckpt_006000000000.pt`, DQN `runs/dqn_long_s1/ckpt_019000000000.pt`, AZ `runs/az_boot_s1/ckpt_001200000000.pt` (AZ plays with 64 simulations). fastCatan 2.2.4 (DEVIATIONS 16); answer statistics count only the answers the responder could pay (DEVIATIONS 12).
@@ -283,7 +286,7 @@ AZ search budgets (probe, simulations per answer; 0 = the network's policy alone
 
 ## 9. Exploratory rows (`results/explain.jsonl`, DEVIATIONS 9-11)
 
-92 rows: `crossplay` 1, `dynamics` 16, `greedy` 1, `h4logs` 3, `h4payable` 2, `logfit` 3, `margins` 18, `payable` 17, `probe` 2, `probesplit` 2, `profile` 4, `robberfit` 2, `threat2x2` 2, `tradeeffect` 19.
+94 rows: `crossplay` 1, `dynamics` 16, `greedy` 1, `h4logs` 3, `h4payable` 2, `logfit` 3, `margins` 18, `payable` 17, `probe` 2, `probesplit` 2, `profile` 6, `robberfit` 2, `threat2x2` 2, `tradeeffect` 19.
 
 Single-trade effect at other checkpoints (`tradeeffect`, 300 trades x 40 pairs):
 
