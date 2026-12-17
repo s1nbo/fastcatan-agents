@@ -92,6 +92,13 @@ Whatever was run differently from `EXPERIMENTS.md`: what, why, the command used.
    two matches it was to play next, the pick against `ab` (K=8, 1000 games, `--workers 10`, EXPERIMENTS.md's `ab` run)
    and, descriptive only, against the earlier final AZ model `az_long2_s1` 400M (2000 games, trades on), run in
    `results/final/run_rerun.sh` (13, 15). The AZ evaluation runs start after the selection; the P0 date moves again.
+   The pick was 1200M (02:05: against `ab:1` 1200M 0.046 [0.042, 0.051], 900M 0.045 [0.041, 0.050], 1800M 0.037
+   [0.033, 0.042]; 900M and 1200M tied, rating 1200M +4.8, 900M -1.3; 1800M had the best rating, +9.7). The user then
+   asked for a check of 1200M against 1800M and decided before its result (2026-12-17 ~02:25): the final AZ model is
+   the checkpoint that does better in it. The check (`results/az_long/boot_1v3/`, fastCatan 2.2.4): `ab:1` (trades
+   off) alone against 3 AZ seats (trades on), `--seats 1v3`, 1000 games, seed 2026; `ab:1` won 602 games against
+   1200M (0.602 [0.571, 0.632]) and 610 against 1800M (0.610 [0.579, 0.640]). 1200M stays the final AZ model; the
+   intervals overlap almost fully, so the check does not separate the two.
    (Written in the workstation checkout as item 6; it is 8 here because 6 and 7 were taken on this branch. The code
    (`alphazero.py` `VALUE_TURNS`, its test) joined this branch on 2026-12-11 with the merge of the workstation's work.)
 9. **Exploratory tests for Chapter 5 (user, 2026-12-11, after the PPO and DQN results were seen).** The user asked for
