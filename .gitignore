@@ -15,3 +15,5 @@ __pycache__/
 # completion markers of results/final/run_*.sh
 results/final/runlogs/*.done
 results/final/explain_runlogs/*.done
+results/final/runlogs_ws/*.done
+results/final/runlogs_ws/*.failed

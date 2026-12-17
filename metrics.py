@@ -346,7 +346,8 @@ def verdicts(specs):
     descriptive = []  # B3 and B_AB: estimate and interval, no test
     for spec in specs:
         name, _, ckpt = spec.partition("=")
-        rows = [r for r in counterfactuals if r["agent"] == ckpt and r["summary"].get("trader_gain")]
+        rows = [r for r in counterfactuals if r["agent"] == ckpt and r["summary"].get("trader_gain")
+                and r.get("offers_after", "blocked") == "blocked"]  # not the sensitivity rows (DEVIATIONS 14)
         if rows:
             r = max(reversed(rows), key=lambda r: len(r["trades"]))  # most trades; the latest of equals
             g = r["summary"]["trader_gain"]

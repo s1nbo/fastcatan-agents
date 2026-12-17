@@ -643,15 +643,15 @@ def tradeeffect(args):
 
     torch.manual_seed(0)  # as counterfactual.py
     agent = load(args.ckpt)
+    roll = cf.rollout_agent(agent)  # AZ: the network plays the rollouts, as in counterfactual.py
     trades, rows = cf.collect(agent, args.n_trades), []
     m = max(1, cf.BATCH // (2 * args.rollouts))
     for c in range(0, len(trades), m):
-        for trade, d in zip(trades[c:c + m], cf.effects(agent, trades[c:c + m], args.rollouts, first=c)):
-            outsiders = [s for s in range(4) if s not in (trade["proposer"], trade["partner"])]
-            rows.append(dict(cf.context(trade), game=trade["game"], proposer=float(d[trade["proposer"]]),
-                             partner=float(d[trade["partner"]]), outsiders=float(d[outsiders].mean())))
+        chunk = trades[c:c + m]
+        for trade, d, x in zip(chunk, *cf.effects(roll, chunk, args.rollouts, c, args.offers_after == "free")):
+            rows.append(cf.trade_row(trade, d, x))
     save(dict(test="tradeeffect", agent=args.ckpt, run=Path(args.ckpt).parent.name, step=ckpt_step(args.ckpt),
-              trades=len(rows), rollouts=args.rollouts, summary=cf.summarize(rows)))
+              trades=len(rows), rollouts=args.rollouts, offers_after=args.offers_after, summary=cf.summarize(rows)))
 
 
 def fe_ols(state, group, X, y, reps=BOOT):
@@ -897,6 +897,8 @@ def main():
         q.add_argument("--reps", type=int, default=BOOT, help="bootstrap resamples")
         q.add_argument("--n-trades", type=int, default=300, help="tradeeffect: trades")
         q.add_argument("--rollouts", type=int, default=40)
+        q.add_argument("--offers-after", choices=["blocked", "free"], default="blocked",
+                       help="tradeeffect: the rest of the trade's turn without offers, or under the normal rules")
     q = sub.add_parser("crossplay")
     q.add_argument("ppo")
     q.add_argument("dqn")

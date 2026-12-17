@@ -475,17 +475,18 @@ def test_rollouts_trade_no_more_that_turn_and_pair_their_seeds():
     import counterfactual as cf
     from common import run
 
-    found = []
+    found, rules0 = [], TradeRules(16, True)
 
     def grab(env, obs, mask, seat, status, actions):  # moments where a proposer confirms a trade
         for i in np.flatnonzero((actions >= A.TRADE_CONFIRM_BASE) & (actions < A.TRADE_CONFIRM_BASE + 4)):
             found.append(dict(snapshot=env.snapshot(int(i)), proposer=int(seat[i]),
-                              partner=int(actions[i] - A.TRADE_CONFIRM_BASE), turn=int(status[i, 2])))
+                              partner=int(actions[i] - A.TRADE_CONFIRM_BASE), turn=int(status[i, 2]),
+                              offers=rules0.offers[i].tolist(), adds=rules0.adds[i].tolist()))
         return len(found) >= 3
 
     env = fc.BatchedEnv(16, seed=7)
     env.reset()
-    run([RandomAgent(0)] * 4, env, TradeRules(16, True), on_step=grab)
+    run([RandomAgent(0)] * 4, env, rules0, on_step=grab)
     trades, k = found[:3], 8
     player = np.r_[ADD.start:ADD.stop, A.TRADE_OPEN, A.TRADE_ACCEPT, A.TRADE_DECLINE, A.TRADE_CANCEL,
                    A.TRADE_CONFIRM_BASE:A.TRADE_CONFIRM_BASE + 4]
@@ -509,7 +510,23 @@ def test_rollouts_trade_no_more_that_turn_and_pair_their_seeds():
     status = run([cf.Paired(RandomAgent(0), seeds)] * 4, env, rules).reshape(3, 2, k, -1)
     assert (status[:, 0] == status[:, 1]).all()
     assert len({tuple(r) for r in status[0, 0]}) > 1  # while the copies of one branch differ
-    assert cf.effects(RandomAgent(0), trades, k, 0).shape == (3, 4)
+    d, extra = cf.effects(RandomAgent(0), trades, k, 0)
+    assert d.shape == (3, 4) and extra.shape == (3, 2) and (extra == 0).all()  # blocked: no trade later that turn
+
+    # sensitivity (--offers-after free): the counters of that moment, so the proposer may go on offering
+    env, rules, moves, seeds = cf.branches(trades, k, 0, free=True)
+    assert all((rules.offers[2 * k * t: 2 * k * (t + 1)] == trades[t]["offers"]).all() for t in range(3))
+    assert all((rules.adds[2 * k * t: 2 * k * (t + 1)] == trades[t]["adds"]).all() for t in range(3))
+    opened = []
+    env.step(moves, np.zeros(env.num_envs, np.uint8))
+    run([cf.Paired(RandomAgent(0), seeds)] * 4, env, rules, on_step=lambda env, obs, mask, seat, status, actions:
+        opened.append(int(((status[:, 0] == 0) & (status[:, 2] == turn) & (actions == A.TRADE_OPEN)).sum())))
+    if any(t["offers"][t["proposer"]] < MAX_OFFERS for t in trades):
+        assert sum(opened) > 0
+    d, extra = cf.effects(RandomAgent(0), trades, k, 0, free=True)
+    assert d.shape == (3, 4) and extra.shape == (3, 2) and (extra >= 0).all()
+    row = cf.trade_row(dict(trades[0], game=0), d[0], extra[0])
+    assert row["offers_used"] == trades[0]["offers"][trades[0]["proposer"]] and len(row["extra"]) == 2
 
 
 def test_counterfactual_intervals_resample_games():

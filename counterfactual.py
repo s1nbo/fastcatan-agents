@@ -20,7 +20,15 @@ effect on the proposer, and the least-squares slope of D on the proposer's lead 
 true VP, clipped to -3..+3).
 Every interval resamples the self-play games the trades come from (`game`), not single trades:
 trades of one game are not independent.
-Rows go to results/counterfactual.jsonl: the summary and every trade with its context and game.
+Sensitivity (user, 2026-12-17; DEVIATIONS 14): blocking offers after the cancel keeps the proposer from making
+another trade instead, so its measured gain is an upper bound. `--offers-after free` plays the rest of that turn under
+the normal rules in both branches: every seat keeps the offers and cards it had used that turn (the proposer may go on
+offering up to its caps, and once it used all three offers nothing changes). Per trade `offers_used` (the proposer's
+offers that turn, this one included) and `extra` (confirmed trades in the rest of that turn, mean over the copies,
+with and without the trade), and in the summary `offers_left` (share of trades whose proposer had offers left) and
+`substitution` (extra trades without minus with the trade). The primary H1 test uses the blocked rows.
+Rows go to results/counterfactual.jsonl: the summary and every trade with its context and game, `offers_after`
+"blocked" or "free".
 """
 
 import os
@@ -56,7 +64,8 @@ def collect(agent, n):
                 if rng.random() < 0.25:  # spread over games
                     found.append(dict(snapshot=env.snapshot(int(i)), proposer=int(seat[i]),
                                       partner=int(actions[i] - A.TRADE_CONFIRM_BASE), turn=int(rules.turn[i]),
-                                      game=64 * seed + int(i)))
+                                      game=64 * seed + int(i), offers=rules.offers[i].tolist(),
+                                      adds=rules.adds[i].tolist()))  # what each seat used that turn
 
         env = fc.BatchedEnv(64, seed=5_000 + seed)
         env.reset()
@@ -90,10 +99,11 @@ class Paired:
         return actions.astype(np.uint32), None
 
 
-def branches(trades, k, first):
+def branches(trades, k, first, free=False):
     """The rollout games of `trades`, before their first move: per trade k games that confirm it, then k that
     cancel it. Returns env, rules, the first moves and the seed of each game. Copy j of trade `first` + t has
-    seed (first + t) * 1_000_003 + j in both branches. The rules allow no other offer for the rest of the turn."""
+    seed (first + t) * 1_000_003 + j in both branches. The rules allow no other offer for the rest of the turn,
+    or with `free` the offers and cards each seat had left that turn."""
     n = 2 * k * len(trades)
     env = fc.BatchedEnv(n, seed=first)
     env.load_snapshots(np.stack([np.frombuffer(t["snapshot"], np.uint8) for t in trades]).repeat(2 * k, 0))
@@ -104,17 +114,44 @@ def branches(trades, k, first):
                             for t in trades]).astype(np.uint32)
     rules = TradeRules(n, True)
     rules.turn[:] = np.repeat([t["turn"] for t in trades], 2 * k)
-    rules.offers[:] = MAX_OFFERS  # every seat, until the turn ends (TradeRules resets the counters then)
+    if free:  # the counters of that moment (TradeRules resets them when the turn ends)
+        rules.offers[:] = np.repeat([t["offers"] for t in trades], 2 * k, 0)
+        rules.adds[:] = np.repeat([t["adds"] for t in trades], 2 * k, 0)
+    else:
+        rules.offers[:] = MAX_OFFERS  # every seat, until the turn ends (TradeRules resets the counters then)
     return env, rules, moves, seeds
 
 
-def effects(agent, trades, k, first):
-    """Per trade, the win rate per seat with the trade minus without it, over k pairs of rollouts: (trades, 4)."""
-    env, rules, moves, seeds = branches(trades, k, first)
+def rollout_agent(agent):
+    """The agent that plays the rollouts: AlphaZero without search (its network), any other agent as it is."""
+    if not getattr(agent, "n_sims", 0):
+        return agent
+    roll = copy.copy(agent)
+    roll.n_sims = 0
+    return roll
+
+
+def effects(agent, trades, k, first, free=False):
+    """Per trade, the win rate per seat with the trade minus without it, over k pairs of rollouts: (trades, 4),
+    and the confirmed trades in the rest of that turn, mean over the copies with and without it: (trades, 2)."""
+    env, rules, moves, seeds = branches(trades, k, first, free)
     env.step(moves, np.zeros(env.num_envs, np.uint8))
-    won = run([Paired(agent, seeds)] * 4, env, rules)[:, 1][:, None] == np.arange(4)
+    turn, extra = rules.turn.copy(), np.zeros(env.num_envs)
+
+    def count(env, obs, mask, seat, status, actions):
+        extra[:] += ((status[:, 0] == 0) & (status[:, 2] == turn) & (actions >= A.TRADE_CONFIRM_BASE)
+                     & (actions < A.TRADE_CONFIRM_BASE + 4))
+
+    won = run([Paired(agent, seeds)] * 4, env, rules, on_step=count)[:, 1][:, None] == np.arange(4)
     won = won.reshape(len(trades), 2, k, 4).mean(2)
-    return won[:, 0] - won[:, 1]
+    return won[:, 0] - won[:, 1], extra.reshape(len(trades), 2, k).mean(2)
+
+
+def trade_row(trade, d, extra):
+    outsiders = [s for s in range(4) if s not in (trade["proposer"], trade["partner"])]
+    return dict(context(trade), game=trade["game"], proposer=float(d[trade["proposer"]]),
+                partner=float(d[trade["partner"]]), outsiders=float(d[outsiders].mean()),
+                offers_used=trade["offers"][trade["proposer"]], extra=[round(float(e), 4) for e in extra])
 
 
 def context(trade):
@@ -144,6 +181,10 @@ def summarize(rows):
         lead = np.clip([r["proposer_lead" + sfx] for r in rows], -3, 3).astype(float)
         summary["advantage_slope" + sfx] = boot_test(games, lambda w: ols_slope(lead, D, w))
     summary["games"] = len(np.unique(games))
+    if all("extra" in r for r in rows):
+        summary["offers_left"] = round(float(np.mean([r["offers_used"] < MAX_OFFERS for r in rows])), 3)
+        summary["extra_trades"] = {b: ci(np.array([r["extra"][j] for r in rows])) for j, b in enumerate(("with", "without"))}
+        summary["substitution"] = ci(np.array([r["extra"][1] - r["extra"][0] for r in rows]))
     return summary
 
 
@@ -152,22 +193,19 @@ def main():
     p.add_argument("agent")
     p.add_argument("--trades", type=int, default=1000)
     p.add_argument("--rollouts", type=int, default=40, help="pairs per trade (one game per branch)")
+    p.add_argument("--offers-after", choices=["blocked", "free"], default="blocked",
+                   help="the rest of the trade's turn: no offers (primary), or the normal rules (sensitivity)")
     args = p.parse_args()
     torch.manual_seed(0)  # PPO samples its moves with torch's RNG
     agent = load(args.agent)
-    roll = agent
-    if getattr(agent, "n_sims", 0):  # AlphaZero: the search picks the trades, the network plays the rollouts
-        roll = copy.copy(agent)
-        roll.n_sims = 0
+    roll = rollout_agent(agent)  # AlphaZero: the search picks the trades, the network plays the rollouts
 
     rows, trades = [], collect(agent, args.trades)
     m = max(1, BATCH // (2 * args.rollouts))  # trades per batch
     for c in range(0, len(trades), m):
-        for trade, d in zip(trades[c:c + m], effects(roll, trades[c:c + m], args.rollouts, first=c)):
-            outsiders = [s for s in range(4) if s not in (trade["proposer"], trade["partner"])]
-            rows.append(dict(context(trade), game=trade["game"], proposer=float(d[trade["proposer"]]),
-                             partner=float(d[trade["partner"]]),
-                             outsiders=float(d[outsiders].mean())))
+        chunk = trades[c:c + m]
+        for trade, d, x in zip(chunk, *effects(roll, chunk, args.rollouts, c, args.offers_after == "free")):
+            rows.append(trade_row(trade, d, x))
         if (c + m) // 100 > c // 100 or c + m >= len(trades):
             print(f"{len(rows)} trades done", flush=True)
     summary = summarize(rows)
@@ -180,10 +218,12 @@ def main():
     print(f"partner's advantage D = partner - proposer [mean, 95% CI]: {summary['partner_advantage']}")
     print(f"slope of D per VP of the proposer's lead [estimate, 95% low, 95% high, p]: "
           f"public {summary['advantage_slope']} | true {summary['advantage_slope_true']}")
+    print(f"offers after the trade: {args.offers_after}; proposer had offers left in {summary['offers_left']} of "
+          f"trades; trades later that turn with / without it {summary['extra_trades']}")
     (ROOT / "results").mkdir(exist_ok=True)
     with open(ROOT / "results" / "counterfactual.jsonl", "a") as f:
-        f.write(json.dumps(dict(agent=args.agent, fastcatan=fc.__version__, rollouts=args.rollouts, summary=summary,
-                                trades=rows)) + "\n")
+        f.write(json.dumps(dict(agent=args.agent, fastcatan=fc.__version__, rollouts=args.rollouts,
+                                offers_after=args.offers_after, summary=summary, trades=rows)) + "\n")
 
 
 if __name__ == "__main__":
