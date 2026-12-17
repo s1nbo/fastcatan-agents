@@ -7,3 +7,10 @@
 2026-12-17 00:28:12 runs/az_boot_s1/ckpt_000900000000.pt runs/az_boot_s1/ckpt_001800000000.pt: A per-seat win rate 0.235 [0.224, 0.246] (chance 0.250, 2v2) | A 940 B 1060 truncated 0 of 2000 games
 2026-12-17 00:28:57 runs/az_boot_s1/ckpt_000600000000.pt runs/az_boot_s1/ckpt_001800000000.pt: A per-seat win rate 0.251 [0.240, 0.261] (chance 0.250, 2v2) | A 1002 B 998 truncated 0 of 2000 games
 2026-12-17 01:48:23 runs/az_boot_s1/ckpt_001200000000.pt runs/az_boot_s1/ckpt_001800000000.pt: A per-seat win rate 0.252 [0.241, 0.262] (chance 0.250, 2v2) | A 1006 B 994 truncated 0 of 2000 games
+2026-12-17 01:48:53 runs/az_boot_s1/ckpt_001500000000.pt runs/az_boot_s1/ckpt_001800000000.pt: A per-seat win rate 0.228 [0.217, 0.239] (chance 0.250, 2v2) | A 913 B 1087 truncated 0 of 2000 games
+   -7.4   3894 wins  runs/az_boot_s1/ckpt_000600000000.pt
+   -1.3   3982 wins  runs/az_boot_s1/ckpt_000900000000.pt
+    4.8   4069 wins  runs/az_boot_s1/ckpt_001200000000.pt
+   -5.8   3916 wins  runs/az_boot_s1/ckpt_001500000000.pt
+    9.7   4139 wins  runs/az_boot_s1/ckpt_001800000000.pt
+intransitive triples (A>B>C>A): 2
