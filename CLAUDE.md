@@ -59,7 +59,7 @@ Hypothesis numbers follow the thesis (MASTER-9, 2026-12-10).
 
 ```bash
 uv venv --python 3.12
-uv pip install -r requirements.txt                    # pinned versions of the runs; fastcatan 2.2.3 from PyPI
+uv pip install -r requirements.txt                    # pinned versions; fastcatan 2.2.4 (evaluations; training ran on 2.2.3)
 uv pip install --reinstall --no-cache ../fastcatan    # only when testing a local fastCatan change
 .venv/bin/python -m pytest -q test_core.py
 ```

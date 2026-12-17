@@ -19,18 +19,19 @@ reinforcement learning in 4-player Catan with player-to-player trading. The rese
 benefit competing agents, and how does competitive threat change their willingness and terms of cooperation?**
 
 - **Code, results and how to reproduce everything:** [github.com/s1nbo/fastcatan-agents](https://github.com/s1nbo/fastcatan-agents/tree/main)
-- **Simulator:** [fastCatan](https://github.com/s1nbo/fastcatan) 2.2.3 (`pip install fastcatan==2.2.3`)
+- **Simulator:** [fastCatan](https://github.com/s1nbo/fastcatan) 2.2.4 for the final evaluations (`pip install fastcatan==2.2.4`);
+  training ran on 2.2.3, which differs only in that it offers an accept the responder cannot pay
 
 ## Final models
 
 | | checkpoint | net | training | vs Alpha-Beta K=8 (2v2, 1,000 games) |
 |---|---|---|---|---|
-| PPO | `ppo_big_s1/ckpt_006000000000.pt` | 2048 × 3 | 6.0B env steps, 50.3 h | 0.145 [0.132, 0.160] |
-| DQN | `dqn_long_s1/ckpt_019000000000.pt` | 2048 × 3 | 19.0B env steps, 144.6 h | 0.313 [0.298, 0.328] |
-| AlphaZero | `az_boot_s1/ckpt_001200000000.pt` | 2048 × 3 | 1.2B env steps, 90.5 h | in the final evaluations |
+| PPO | `ppo_big_s1/ckpt_006000000000.pt` | 2048 × 3 | 6.0B env steps, 50.3 h | 0.144 [0.130, 0.158] |
+| DQN | `dqn_long_s1/ckpt_019000000000.pt` | 2048 × 3 | 19.0B env steps, 144.6 h | 0.303 [0.288, 0.318] |
+| AlphaZero | `az_boot_s1/ckpt_001200000000.pt` | 2048 × 3 | 1.2B env steps, 90.5 h | 0.053 [0.044, 0.063] |
 
 The table gives the learner's per-seat win rate with a Wilson 95% interval, with player trades off. 0.25 is an even
-match. The final models were picked from the checkpoints around each run's peak: a crossplay rating, then the top 3
+match. Numbers from the full rerun of the final evaluations ([`results/final/RESULTS.md`](https://github.com/s1nbo/fastcatan-agents/blob/main/results/final/RESULTS.md)). The final models were picked from the checkpoints around each run's peak: a crossplay rating, then the top 3
 against Alpha-Beta K=1. The AlphaZero model is from `az_boot_s1`, picked over 600M to 1800M every 300M (2026-12-17); it
 replaced `az_long2_s1/ckpt_000400000000.pt` (1024 × 5, 0.011 [0.008, 0.017] against Alpha-Beta K=8), whose value head
 memorized its training games.

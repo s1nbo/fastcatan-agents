@@ -1,5 +1,7 @@
 # Versions the thesis runs used (Python 3.12). fastcatan has wheels for Linux x86-64 and macOS arm64.
-fastcatan==2.2.3
+# The final evaluations ran on fastcatan 2.2.4. Training ran on 2.2.3, which differs only in that it offers an accept
+# the responder cannot pay (and turns it into a decline); to redo a training run exactly, use fastcatan==2.2.3.
+fastcatan==2.2.4
 torch==2.5.1
 numpy==1.26.4
 matplotlib==3.8.4

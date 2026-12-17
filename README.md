@@ -10,7 +10,8 @@ Three learners (PPO, Double DQN and a Gumbel ISMCTS AlphaZero) are trained by se
 their own past versions, then compared with each other and with a PIMC Alpha-Beta search baseline. They are
 analysed through trade logs, scripted offer probes and counterfactual rollouts.
 
-- **Simulator:** [fastCatan](https://github.com/s1nbo/fastcatan) 2.2.3 (C++ with Python bindings, `pip install fastcatan`).
+- **Simulator:** [fastCatan](https://github.com/s1nbo/fastcatan) 2.2.4 for the final evaluations, 2.2.3 for training (C++ with
+  Python bindings, `pip install fastcatan`; 2.2.4 only masks an accept the responder cannot pay).
 - **Weights:** every kept checkpoint of every run is on Hugging Face:
   [huggingface.co/s1nbo/fastcatan-agents](https://huggingface.co/s1nbo/fastcatan-agents) (section "Weights").
 - **How the agents were trained**, in prose: [`results/training.md`](results/training.md).
@@ -24,14 +25,16 @@ Alpha-Beta K=1 (4,000 games, player trades off). On a tie, the crossplay rating 
 
 | | checkpoint | net | training | vs Alpha-Beta K=8 (2v2, 1,000 games) | details |
 |---|---|---|---|---|---|
-| PPO | `runs/ppo_big_s1/ckpt_006000000000.pt` | 2048 × 3 | 6.0B env steps, 50.3 h | 0.145 [0.132, 0.160] | [`results/ppo_long/final.md`](results/ppo_long/final.md) |
-| DQN | `runs/dqn_long_s1/ckpt_019000000000.pt` | 2048 × 3 | 19.0B env steps, 144.6 h | 0.313 [0.298, 0.328] | [`results/dqn_long/final.md`](results/dqn_long/final.md) |
-| AlphaZero | `runs/az_boot_s1/ckpt_001200000000.pt` | 2048 × 3 | 1.2B env steps, 90.5 h | in the final evaluations¹ | [`results/az_long/final.md`](results/az_long/final.md) |
+| PPO | `runs/ppo_big_s1/ckpt_006000000000.pt` | 2048 × 3 | 6.0B env steps, 50.3 h | 0.144 [0.130, 0.158] | [`results/ppo_long/final.md`](results/ppo_long/final.md) |
+| DQN | `runs/dqn_long_s1/ckpt_019000000000.pt` | 2048 × 3 | 19.0B env steps, 144.6 h | 0.303 [0.288, 0.318] | [`results/dqn_long/final.md`](results/dqn_long/final.md) |
+| AlphaZero | `runs/az_boot_s1/ckpt_001200000000.pt` | 2048 × 3 | 1.2B env steps, 90.5 h | 0.053 [0.044, 0.063]¹ | [`results/az_long/final.md`](results/az_long/final.md) |
 
-Per-seat win rate of the learner with a Wilson 95% interval; 0.25 is an even match. ¹ The final AZ model, picked on
+Per-seat win rate of the learner with a Wilson 95% interval; 0.25 is an even match. From the full rerun of the final
+evaluations (2026-12-17, [`results/final/RESULTS.md`](results/final/RESULTS.md)). ¹ The final AZ model, picked on
 2026-12-17 over 600M to 1800M of `az_boot_s1` (value target the search's root value 4 turns later), replaced
 `runs/az_long2_s1/ckpt_000400000000.pt` (1024 × 5, 0.011 [0.008, 0.017] against K=8, searched with TOP_K 16), whose
-value head memorized its training games. Its K=8 match runs in the full rerun (`results/final/STATUS.md`).
+value head memorized its training games. AZ wins 0.883 alone against three random agents, below the 0.90 the spec
+requires, so the hypothesis tests cover PPO and DQN only (`results/final/DEVIATIONS.md` 17).
 
 ## Setup
 
@@ -112,8 +115,9 @@ Alpha-Beta K=1). It stops when two lag results in a row show no gain. Learning c
 bash results/ppo_long/run.sh ppo_long_s1 results/hpsearch_ppo_best.json 1000000000   # 1024 x 3, pool 20
 bash results/ppo_long/run.sh ppo_big_s1  results/ppo_long/big.json 500000000         # 2048 x 3, pool 50 (final PPO)
 bash results/ppo_long/run.sh dqn_long_s1 results/dqn_long/long.json 500000000        # final DQN
-bash results/ppo_long/run.sh az_long2_s1 results/az_long/long.json 100000000         # final AZ (so far)
+bash results/ppo_long/run.sh az_long2_s1 results/az_long/long.json 100000000         # earlier final AZ (until 2026-12-17)
 bash results/ppo_long/run.sh az_big_s1   results/az_long/big.json 100000000          # AZ at 2048 x 3
+bash results/ppo_long/run.sh az_boot_s1  results/az_long/boot.json 100000000         # final AZ (VALUE_TURNS 4)
 ```
 
 **3. Final-model selection**: `results/ppo_long/select_big.sh`, `results/dqn_long/select.sh` and
