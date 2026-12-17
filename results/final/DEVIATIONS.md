@@ -88,9 +88,10 @@ Whatever was run differently from `EXPERIMENTS.md`: what, why, the command used.
    400M on). Its final model is picked by `results/az_long/select_boot.sh` (user, 2026-12-16): the thesis rule (§3.4.2:
    round robin at 2000 games per pair with trades on, the top 3 by rating against `ab:1` at 4000 games, on overlapping
    intervals the rating decides), but over 600M, 900M, 1200M, 1500M and 1800M, every 300M across the flat stretch, not
-   the checkpoints around a peak (there is none). Added, descriptive only: the pick against the earlier final AZ model
-   `az_long2_s1` 400M (2000 games, trades on). The pick's match against `ab` (K=8, 1000 games, `--workers 10`) is the
-   command of EXPERIMENTS.md's `ab` run. The AZ evaluation runs start after the selection; the P0 date moves again.
+   the checkpoints around a peak (there is none). The selection was cut at the pick (user, 2026-12-17, for speed): the
+   two matches it was to play next, the pick against `ab` (K=8, 1000 games, `--workers 10`, EXPERIMENTS.md's `ab` run)
+   and, descriptive only, against the earlier final AZ model `az_long2_s1` 400M (2000 games, trades on), run in
+   `results/final/run_rerun.sh` (13, 15). The AZ evaluation runs start after the selection; the P0 date moves again.
    (Written in the workstation checkout as item 6; it is 8 here because 6 and 7 were taken on this branch. The code
    (`alphazero.py` `VALUE_TURNS`, its test) joined this branch on 2026-12-11 with the merge of the workstation's work.)
 9. **Exploratory tests for Chapter 5 (user, 2026-12-11, after the PPO and DQN results were seen).** The user asked for
@@ -145,3 +146,50 @@ Whatever was run differently from `EXPERIMENTS.md`: what, why, the command used.
    ~ lead + terms + stage + deficit + stage x deficit (+ hand), deficit = minus the responder's own lead, predicted
    stage x deficit > 0, plus acceptance by stage group x own-lead group.
 
+12. **Acceptance counts only the answers the responder could pay (user, 2026-12-17, after the PPO and DQN results
+   were seen, before any game of the rerun, 13).** The thesis contradicted itself: §2.7.4 says a responder can accept
+   only if it holds the cards asked for, §5.3.1 that it can accept anyway (fastCatan offers TRADE_ACCEPT to every
+   responder and turns an accept it cannot pay into a decline, DEVIATIONS 9). Such an answer is no decision, and in
+   50-67% of the logged answers it was one of these no-op choices. That is also a rival explanation for DQN's
+   reluctance to accept, which §5.10 attributes to the action gap. Changes (commit `98d7136`): in evaluation runs the
+   agent-side trade rules let a responder accept only an offer whose cards it holds (`common.TradeRules.apply` with
+   `obs`; `can_pay` reads the own hand and the offer from the observation, checked against the engine on 15,089 of
+   15,089 answers), so an unpayable answer is a forced decline, written to the trade logs as `common.UNPAYABLE`
+   (headers carry `meta.unpayable`). An unpayable accept and a decline leave the same state byte for byte (11,210 of
+   11,210), so no game changes: with and without the rule, random agents played 64 of 64 and DQN 128 of 128 identical
+   games. `metrics.py` computes every answer statistic (acceptance, `lead_slope` H2, `split_slope_*`, `stage_slope` H4,
+   partner choice, reciprocity, by pair) on the payable answers; `answers` and `payable_share` say so, and
+   `all_answers` repeats acceptance, H2, the split and H4 with every answer (the earlier definition). This changes the
+   definition of two primary statistics (H2, H4) after their results on all answers were seen (hard rule 2); both
+   definitions are reported, and the robustness run of DEVIATIONS 10 had already shown the payable versions. The
+   trainers call `apply()` without `obs`: the final models were trained with fastCatan's rule, where an unpayable
+   accept is a no-op, and they were not retrained. So the rival explanation of how DQN's reluctance arose in training
+   still stands; only the measurement no longer counts no-op answers. `explain.py` reads its margins with accept
+   allowed (the network's preference also where it is masked) and finds every answer by the always-legal decline.
+   Test `test_an_offer_the_responder_cannot_pay_is_a_forced_decline_logged_as_unpayable` (replaces the test of 9).
+13. **Every final evaluation again, on the workstation, from one commit (user, 2026-12-17).** All runs of section 4 for
+   PPO, DQN and the final AZ model, the random controls, and the exploratory runs of DEVIATIONS 9-11 (for AZ those that
+   need no new code), with `results/final/run_rerun.sh` (console logs `results/final/runlogs_ws/`, the commit in
+   `runlogs_ws/commit.txt`). The thesis reports these rows, whatever they show. They replace the MacBook rows of PPO and
+   DQN (DEVIATIONS 6, CPU) and the reused `ab` rows of 2026-11-30 and 2026-12-07, which stay in the files and are
+   superseded; section 0's reuse rule is not applied. Reasons: one machine and one commit for all three learners, and
+   12 changes what the logs count. Commands, game counts, seeds and workers are those of EXPERIMENTS.md (AZ: the
+   bracketed counts, `--workers 12`, 10 where 12 does not divide; PPO and DQN keep 10,000 games for `logs` and
+   `robber`, as in 6). Rows of the rerun are those dated from its start (STATUS.md) on.
+14. **Rollout sensitivity: offers after the cancel (user, 2026-12-17).** In `rollouts` no seat may open an offer for the
+   rest of the trade's turn (5a), so after the cancel the proposer cannot make another trade instead, and its measured
+   gain is an upper bound; DQN uses all three offers in 46% of its turns with an offer. `counterfactual.py
+   --offers-after free` plays the rest of that turn under the normal rules in both branches: every seat keeps the offers
+   and cards it had used that turn (taken at the moment the trade was collected), so a proposer with offers left may
+   go on offering, and one that used all three cannot. Same trades, counts and seeds as the primary run
+   (`rollouts_free_<x>` in run_rerun.sh). Every trade row now records `offers_used` and `extra` (confirmed trades in the
+   rest of that turn, mean over the copies with and without the trade); the summary has `offers_left` and
+   `substitution` (extra trades without minus with it). Rows carry `offers_after` ("blocked" or "free"); the H1 verdict
+   uses the blocked rows, as defined. Descriptive, outside the Holm family. `explain.py tradeeffect` takes the same flag
+   and now rolls AZ out with its network, as `counterfactual.py` does (before, it would have searched every move).
+   Commit `a911362`, test `test_rollouts_trade_no_more_that_turn_and_pair_their_seeds` (extended).
+15. **Extra matches (user, 2026-12-17).** `abtrade`: two seats of each learner against two Alpha-Beta agents (K = 8),
+   the learners trading with each other (`evaluate.py vs $X ab --trades-a on --trades-b off --games 1000 --workers
+   10`); before only for PPO (2026-12-03, thesis §5.2.1). `vs_old_az`: the AZ pick against az_long2_s1 400M, 2,000
+   games, trades on (dropped from `select_boot.sh`, which now ends at the pick). Both descriptive. The AZ `ab` run is
+   part of the rerun, since the selection no longer plays it.

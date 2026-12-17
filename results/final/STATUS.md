@@ -149,3 +149,20 @@ Status: done 2026-12-11, commit `44a0ae6` (code `53b2d9e`, pytest 25 of 25, 40 o
 User, 2026-12-11. Commit `explain.py` and `results/final/run_robust.sh`, then `caffeinate -i bash
 results/final/run_robust.sh` (6 new jobs; finished jobs are skipped). Status: done 2026-12-11, commit `487aab9` (code `287972a`, pytest 26 of 26, 6 of 6 jobs).
 
+
+## Full rerun on the workstation (DEVIATIONS 12-15)
+
+User, 2026-12-17: every evaluation of all three learners again, here, from one commit, after the AZ pick
+(`results/az_long/select_boot.sh`). These rows replace every earlier final-evaluation row (MacBook PPO and DQN, the
+reused `ab` rows), whatever they show; the thesis numbers come from them. Before the first game:
+
+- `98d7136`: a responder may accept only an offer it can pay; answer statistics count only payable answers (12).
+- `a911362`: rollout sensitivity `--offers-after free` (14); `results/final/run_rerun.sh` (216 jobs: section 4 for
+  PPO, DQN, AZ with the random controls, `abtrade` for all three (15), `vs_old_az`, the AZ rollout pilot, the
+  exploratory jobs of run_explain.sh and run_robust.sh for PPO and DQN, for AZ the trade effect and logs at the kept
+  checkpoints 300M before and after the pick and h4logs / logfit on its logs; then the verdicts).
+- The worktree runs it with `runs/` linked to the main checkout's (`/runs` in `.git/info/exclude`):
+  `AZ=<pick> nohup bash results/final/run_rerun.sh > results/final/runlogs_ws/console.log 2>&1 &` (pytest first).
+  Trade logs in `results/final/logs/` (not in git).
+
+Status: waiting for the AZ pick.
