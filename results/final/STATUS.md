@@ -165,4 +165,9 @@ reused `ab` rows), whatever they show; the thesis numbers come from them. Before
   `AZ=<pick> nohup bash results/final/run_rerun.sh > results/final/runlogs_ws/console.log 2>&1 &` (pytest first).
   Trade logs in `results/final/logs/` (not in git).
 
-Status: waiting for the AZ pick.
+- AZ pick (select_boot.sh, 2026-12-17 02:05): `runs/az_boot_s1/ckpt_001200000000.pt`.
+- Started 02:07:40 on fastCatan 2.2.3 (commit `68a4ad4`, pytest 26 of 26), stopped 02:37 when the user asked for
+  fastCatan 2.2.4 (DEVIATIONS 16): 3 rows superseded, logs in `runlogs_ws_aborted_223/`.
+- fastCatan 2.2.4 installed 02:45 (source build of `b8ed720`), `dc8b071`: pytest 26 of 26, identical games and logs.
+
+Status: restart on 2.2.4 waits for two short AZ checks of the selection session (1200M and 1800M against ab:1).
