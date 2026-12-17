@@ -90,8 +90,8 @@ Whatever was run differently from `EXPERIMENTS.md`: what, why, the command used.
    intervals the rating decides), but over 600M, 900M, 1200M, 1500M and 1800M, every 300M across the flat stretch, not
    the checkpoints around a peak (there is none). The selection was cut at the pick (user, 2026-12-17, for speed): the
    two matches it was to play next, the pick against `ab` (K=8, 1000 games, `--workers 10`, EXPERIMENTS.md's `ab` run)
-   and, descriptive only, against the earlier final AZ model `az_long2_s1` 400M (2000 games, trades on), run in
-   `results/final/run_rerun.sh` (13, 15). The AZ evaluation runs start after the selection; the P0 date moves again.
+   and, descriptive only, against the earlier final AZ model `az_long2_s1` 400M (2000 games, trades on), moved to
+   `results/final/run_rerun.sh` (13, 15; the second was skipped there). The AZ evaluation runs start after the selection; the P0 date moves again.
    The pick was 1200M (02:05: against `ab:1` 1200M 0.046 [0.042, 0.051], 900M 0.045 [0.041, 0.050], 1800M 0.037
    [0.033, 0.042]; 900M and 1200M tied, rating 1200M +4.8, 900M -1.3; 1800M had the best rating, +9.7). The user then
    asked for a check of 1200M against 1800M and decided before its result (2026-12-17 ~02:25): the final AZ model is
@@ -201,7 +201,8 @@ Whatever was run differently from `EXPERIMENTS.md`: what, why, the command used.
    the learners trading with each other (`evaluate.py vs $X ab --trades-a on --trades-b off --games 1000 --workers
    10`); before only for PPO (2026-12-03, thesis §5.2.1). `vs_old_az`: the AZ pick against az_long2_s1 400M, 2,000
    games, trades on (dropped from `select_boot.sh`, which now ends at the pick). Both descriptive. The AZ `ab` run is
-   part of the rerun, since the selection no longer plays it.
+   part of the rerun, since the selection no longer plays it. `vs_old_az` was then skipped, before it started (user,
+   2026-12-17 ~11:15: PPO and DQN have no such match): `runlogs_ws/vs_old_az.done` only says so, and no row exists.
 16. **fastCatan 2.2.4 for the final evaluations (user, 2026-12-17, 02:30, half an hour into the rerun).** 2.2.4
    (fastCatan commit `b8ed720`, built from source into the workstation's Python; not yet on PyPI) masks TRADE_ACCEPT
    for a responder who cannot pay, which 2.2.3 turned into a decline; nothing else changes (observations, snapshot
