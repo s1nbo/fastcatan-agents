@@ -1,0 +1,7 @@
+2026-12-17 02:20:45 start, fastcatan 2.2.4, commit 54c1fbc
+2026-12-17 03:19:55 done
+==> results/az_long/boot_1v3/1200M.log <==
+A per-seat win rate 0.602 [0.571, 0.632] (chance 0.250, 1v3) | A 602 B 398 truncated 0 of 1000 games
+
+==> results/az_long/boot_1v3/1800M.log <==
+A per-seat win rate 0.610 [0.579, 0.640] (chance 0.250, 1v3) | A 610 B 390 truncated 0 of 1000 games
