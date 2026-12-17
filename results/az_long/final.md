@@ -226,3 +226,16 @@ al. 2016) reports the same overfitting for a value network trained on all positi
    rating decides: **1200M**.
 3. The pick's matches against Alpha-Beta K=8 (1000 games) and against az_long2_s1 400M (2000 games, trades on) were
    cut from the selection (user, 2026-12-17: speed it up); they run in the full rerun (`results/final/run_rerun.sh`).
+4. Check between 1200M and 1800M (`boot_1v3/`, user, 2026-12-17: "just to see if 1200 really is better"), as
+   `trade_check/`: Alpha-Beta K=1 alone (trades off) against three AZ seats with player trades on, `--seats 1v3`, 1000
+   games each on the same boards (fastCatan 2.2.4, code 54c1fbc). The user's rule for it: the final model is the
+   checkpoint against which Alpha-Beta wins fewer games.
+
+   | AZ seats | AB wins | AZ wins (any of its 3 seats) |
+   |---|---|---|
+   | **1200M** (final) | **0.602 [0.571, 0.632]** | 398 |
+   | 1800M | 0.610 [0.579, 0.640] | 390 |
+
+   1200M stays the final model. The two differ by 8 games of 1000, well inside the intervals: the same direction as the
+   K=1 matches above, but the check does not separate the two. Against az_long2_s1 500M, Alpha-Beta won 0.896 of the
+   same kind of match (`trade_check/`, fastCatan 2.2.3).
