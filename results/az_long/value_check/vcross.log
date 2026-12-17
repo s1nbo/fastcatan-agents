@@ -1,0 +1,8 @@
+games by ../../../runs/az_boot_s1/ckpt_000200000000.pt: 64 games, mean turns 128
+  value of ../../../runs/az_boot_s1/ckpt_000200000000.pt: MSE 0.530  by game progress: 0.00: 0.667  0.25: 0.591  0.50: 0.480  0.75: 0.349
+  value of ../../../runs/az_boot_s1/ckpt_000400000000.pt: MSE 0.514  by game progress: 0.00: 0.656  0.25: 0.573  0.50: 0.449  0.75: 0.346
+  value of ../../../runs/az_boot_s1/ckpt_000600000000.pt: MSE 0.510  by game progress: 0.00: 0.658  0.25: 0.567  0.50: 0.456  0.75: 0.324
+games by ../../../runs/az_boot_s1/ckpt_000600000000.pt: 64 games, mean turns 119
+  value of ../../../runs/az_boot_s1/ckpt_000200000000.pt: MSE 0.636  by game progress: 0.00: 0.733  0.25: 0.660  0.50: 0.600  0.75: 0.516
+  value of ../../../runs/az_boot_s1/ckpt_000400000000.pt: MSE 0.610  by game progress: 0.00: 0.721  0.25: 0.637  0.50: 0.563  0.75: 0.478
+  value of ../../../runs/az_boot_s1/ckpt_000600000000.pt: MSE 0.613  by game progress: 0.00: 0.716  0.25: 0.633  0.50: 0.567  0.75: 0.503

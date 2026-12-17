@@ -354,8 +354,16 @@ and DQN's checkpoints were about equally strong for a long time, so the final mo
     1% against Alpha-Beta. The AlphaGo paper (Silver et al. 2016) reports the same overfitting for a value network
     trained on all positions of whole games.
 - `az_big_s1` was stopped by hand at 17.7 h (187M steps; 2026-12-11 01:55) and replaced by **`az_boot_s1`**
-  (`results/az_long/boot.json`: az_big_s1's settings + `VALUE_TURNS` 4, see §5), started 02:03 for at most 48 h. Its
-  target changes along a game, so the board alone does not predict it.
+  (`results/az_long/boot.json`: az_big_s1's settings + `VALUE_TURNS` 4, see §5), started 02:03 for at most 48 h; at
+  16.1 h the user extended it to a week (168 h, restarted with `--resume` at 18:11), and at 16.3 h (18:25) set
+  `NUM_ENVS` 64 → 128 (user; 36% faster in their one-process test). At 16.63 h (18:47) it was restarted with a faster
+  tree search (Python lists instead of small NumPy arrays in `Node.select` / `AZAgent.search` / `AZAgent.simulate`;
+  identical decisions on 5895 of 5895 checked searches, about 2.2× per process; code in
+  `runs/az_boot_s1/code.2026-12-11_1847.diff`). Its target changes along a game, so the board alone does not predict
+  it. Its value head generalizes (error on new games 0.50-0.63, constant guess 0.75; 0% 'sure' calls on empty
+  boards). It ran past the plateau rule at 1300M, 1400M, 1500M and 1600M (user: the full week) and was stopped by
+  hand after 1800M (2026-12-16 17:55, 135.4 h; user): from 400M on, 0.46-0.48 against the 2 h search winner and
+  0.036-0.050 against Alpha-Beta K=1 (az_long2_s1: at best 0.376 and 0.014). Details: `results/az_long/final.md`.
 
 ## 9. Evaluation conventions (`evaluate.py`)
 

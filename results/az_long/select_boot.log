@@ -1,0 +1,10 @@
+2026-12-16 17:56:56 crossplay: 10 pairs, 2000 games each, two at a time
+2026-12-16 19:49:35 runs/az_boot_s1/ckpt_000600000000.pt runs/az_boot_s1/ckpt_000900000000.pt: A per-seat win rate 0.242 [0.232, 0.253] (chance 0.250, 2v2) | A 970 B 1030 truncated 0 of 2000 games
+2026-12-16 19:49:55 runs/az_boot_s1/ckpt_000600000000.pt runs/az_boot_s1/ckpt_001200000000.pt: A per-seat win rate 0.244 [0.234, 0.255] (chance 0.250, 2v2) | A 978 B 1022 truncated 0 of 2000 games
+2026-12-16 21:39:08 runs/az_boot_s1/ckpt_000900000000.pt runs/az_boot_s1/ckpt_001200000000.pt: A per-seat win rate 0.244 [0.233, 0.255] (chance 0.250, 2v2) | A 976 B 1024 truncated 0 of 2000 games
+2026-12-16 21:39:41 runs/az_boot_s1/ckpt_000600000000.pt runs/az_boot_s1/ckpt_001500000000.pt: A per-seat win rate 0.236 [0.225, 0.247] (chance 0.250, 2v2) | A 944 B 1056 truncated 0 of 2000 games
+2026-12-16 23:09:55 runs/az_boot_s1/ckpt_000900000000.pt runs/az_boot_s1/ckpt_001500000000.pt: A per-seat win rate 0.259 [0.248, 0.270] (chance 0.250, 2v2) | A 1036 B 964 truncated 0 of 2000 games
+2026-12-16 23:10:07 runs/az_boot_s1/ckpt_001200000000.pt runs/az_boot_s1/ckpt_001500000000.pt: A per-seat win rate 0.254 [0.243, 0.265] (chance 0.250, 2v2) | A 1017 B 983 truncated 0 of 2000 games
+2026-12-17 00:28:12 runs/az_boot_s1/ckpt_000900000000.pt runs/az_boot_s1/ckpt_001800000000.pt: A per-seat win rate 0.235 [0.224, 0.246] (chance 0.250, 2v2) | A 940 B 1060 truncated 0 of 2000 games
+2026-12-17 00:28:57 runs/az_boot_s1/ckpt_000600000000.pt runs/az_boot_s1/ckpt_001800000000.pt: A per-seat win rate 0.251 [0.240, 0.261] (chance 0.250, 2v2) | A 1002 B 998 truncated 0 of 2000 games
+2026-12-17 01:48:23 runs/az_boot_s1/ckpt_001200000000.pt runs/az_boot_s1/ckpt_001800000000.pt: A per-seat win rate 0.252 [0.241, 0.262] (chance 0.250, 2v2) | A 1006 B 994 truncated 0 of 2000 games

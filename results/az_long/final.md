@@ -94,12 +94,30 @@ the 163M net is az_big_s1's `resume.pt` of 2026-12-10 23:38, copied there):
 | az_long2_s1 700M | | 72% |
 | az_big_s1 100M | 0.944 | 62% |
 | az_big_s1 at 163M | 1.076 | 60% |
+| az_boot_s1 100M (`VALUE_TURNS` 4) | 0.500 | 0% |
+| az_boot_s1 200M | 0.530 | 0% |
+| az_boot_s1 300M | 0.562 | 0% |
+| az_boot_s1 400M | 0.620 | 0% |
+| az_boot_s1 500M | 0.576 | 0% |
+| az_boot_s1 600M | 0.613 | 0% |
+| az_boot_s1 700M | 0.585 | 0% |
+| az_boot_s1 800M | 0.575 | 0% |
+| az_boot_s1 900M | 0.535 | 0% |
+| az_boot_s1 1000M | 0.565 | 0% |
+| az_boot_s1 1100M | 0.500 | 0% |
+| az_boot_s1 1200M | 0.595 | 0% |
+| az_boot_s1 1300M | 0.587 | 0% |
+| az_boot_s1 1400M | 0.630 | 0% |
+| az_boot_s1 1500M | 0.587 | 0% |
+| az_boot_s1 1600M | 0.570 | 0% |
+| az_boot_s1 1700M | 0.598 | 0% |
+| az_boot_s1 1800M | 0.549 | 0% |
 
-Value error: mean squared error of the value against the result, from every position of 64 games of each net's
-policy without search. Empty boards: the first decision of 2000 new boards, before any move, where no one can know
-the winner. So the search scores its leaves with values that carry no information, apart from game ends it reaches.
-This fits the 1% against Alpha-Beta. The AlphaGo paper (Silver et al. 2016) reports the same overfitting for a value
-network trained on all positions of whole games.
+Value error: mean squared error of the value against the result, from every position of 64 games of each net's policy
+without search (`vcross.py` scores several value heads on the games of one policy). Empty boards: the first decision of
+2000 new boards, before any move, where no one can know the winner. So the search scores its leaves with values that
+carry no information, apart from game ends it reaches. This fits the 1% against Alpha-Beta. The AlphaGo paper (Silver et
+al. 2016) reports the same overfitting for a value network trained on all positions of whole games.
 
 ## Next
 
@@ -107,6 +125,63 @@ network trained on all positions of whole games.
   on 2026-12-10, started 08:13 right after this selection by `start_big.sh` (log `az_big_s1.run.log`). 100M (8.1 h,
   TOP_K 8): 0.481 against step 0, 0.377 against the 2 h search winner, 0.008 against Alpha-Beta K=1. Stopped by hand
   2026-12-11 01:55 at 17.7 h because of the value memorization (`az_big_s1.stopped`).
-- `az_boot_s1` (`boot.json` = big.json + `VALUE_TURNS` 4: the value target is the search's root value 4 turns later,
-  the result if the game ends first): asked by the user on 2026-12-11, started 02:03 for at most 48 h (log
-  `az_boot_s1.run.log`). The final AZ model is picked from it, or stays 400M, after its own selection.
+- `az_boot_s1` (`boot.json` = big.json + `VALUE_TURNS` 4: the value target is the search's root value 4 turns later, the
+  result if the game ends first): asked by the user on 2026-12-11, started 02:03 for at most 48 h, extended by the user
+  to a week (168 h) at 16.1 h (restarted with `--resume` 18:11; log `az_boot_s1.run.log`). At 16.3 h (18:25) the user
+  set `NUM_ENVS` 64 → 128 (games per actor process; 36% faster in their one-process test), restarted with `--resume`
+  again; the replay buffer and games in progress were lost. The user wants the whole week, past the 16 Dec start limit
+  of `EXPERIMENTS.md`: if the plateau rule fires, training is resumed (`rm az_boot_s1.stopped`, rerun), and the rule's
+  result is noted. At 16.63 h (18:47) another session restarted it (`--resume`) with a faster tree search
+  (`alphazero.py` `Node.select`, `AZAgent.search`, `AZAgent.simulate`: plain Python lists instead of small NumPy
+  arrays): the same action, policy target and root value on 5895 of 5895 searched decisions, about 2.2× per process. The
+  code at that restart: `runs/az_boot_s1/code.2026-12-11_1847.diff`. The final AZ model is picked from it, or stays
+  400M, after its own selection. 100M (8.0 h, TOP_K 8): 0.471 against step 0, 0.330 [0.315, 0.344] against the 2 h
+  search winner, 0.006 against Alpha-Beta K=1 (az_big_s1 at 100M: 0.481, 0.377, 0.008). Its value head generalizes
+  (table above), but it learned slower at first: against the random anchor 0.22 at 1 h, 0.56 at 4 h, 0.82 at 7 h, about
+  0.9 from 10 h (az_big_s1: 0.9 by 3 h). 200M (17.6 h): 0.499 [0.496, 0.500] against step 0 (998 of 1000 games), 0.458
+  [0.449, 0.466] against the 2 h search winner and 0.020 [0.015, 0.027] against Alpha-Beta K=1, the best AZ results so
+  far (az_long2_s1 at best 0.376 and 0.014). Its value is calibrated on empty boards (own mean −0.55, the true −0.5); on
+  new games 0.67 in the first quarter, 0.35 in the last. Speed with `NUM_ENVS` 128 and the faster search: 18.4M env
+  steps per hour without matches alongside (10.5M before), 10.9M with them. 300M (24.6 h): 0.417 [0.404, 0.427] against
+  100M, 0.465 [0.456, 0.472] against the 2 h search winner, 0.033 [0.026, 0.041] against Alpha-Beta K=1; value error on
+  new games 0.56 (0.68 first quarter, 0.37 last). 400M (31.8 h): 0.339 [0.324, 0.353] against 200M, 0.469 [0.460, 0.475]
+  against the 2 h search winner, 0.044 [0.036, 0.054] against Alpha-Beta K=1; value error on new games 0.62 (0.75 first
+  quarter, 0.42 last; still 0% 'sure' on empty boards). The value error rises with each checkpoint while the play gets
+  stronger: possibly the games of a stronger policy are harder to call, not memorization. 500M (39.0 h): 0.313 [0.298,
+  0.328] against 300M, 0.474 [0.466, 0.480] against the 2 h search winner, 0.039 [0.031, 0.048] against Alpha-Beta K=1;
+  value error on new games 0.58 (0.71 first quarter, 0.39 last). 600M (46.3 h): 0.290 [0.275, 0.305] against 400M, 0.479
+  [0.472, 0.484] against the 2 h search winner, 0.046 [0.037, 0.055] against Alpha-Beta K=1; value error on new games
+  0.61. The value error rises because the games get harder to call, not because the value head gets worse
+  (`value_check/vcross.py`, `vcross.log`: the value heads of 200M, 400M and 600M on the same 64 games): on 200M's games
+  0.530, 0.514, 0.510; on 600M's games 0.636, 0.610, 0.613. 700M (53.6 h): 0.283 [0.268, 0.298] against 500M, 0.473
+  [0.465, 0.479] against the 2 h search winner, 0.043 [0.035, 0.053] against Alpha-Beta K=1; value error on new games
+  0.59. Against Alpha-Beta and the search winner it has been flat since 400M. 800M (60.9 h): 0.266 [0.250005, 0.281]
+  against 600M (just above the stop rule's 0.25), 0.475 [0.467, 0.480] against the 2 h search winner, 0.036 [0.028,
+  0.044] against Alpha-Beta K=1; value error on new games 0.58. 900M (68.3 h): 0.271 [0.256, 0.286] against 700M, 0.473
+  [0.465, 0.479] against the 2 h search winner, 0.040 [0.032, 0.049] against Alpha-Beta K=1; value error on new games
+  0.54. 1000M (75.7 h): 0.272 [0.256, 0.287] against 800M, 0.474 [0.466, 0.480] against the 2 h search winner, 0.045
+  [0.036, 0.054] against Alpha-Beta K=1; value error on new games 0.57. 1100M (83.1 h): 0.277 [0.262, 0.292] against
+  900M, 0.475 [0.467, 0.481] against the 2 h search winner, 0.046 [0.038, 0.056] against Alpha-Beta K=1; value error on
+  new games 0.50. 1200M (90.5 h): 0.252 [0.236, 0.267] against 1000M (the first lag result at or below the stop rule's
+  0.25), 0.474 [0.466, 0.480] against the 2 h search winner, 0.050 [0.041, 0.060] against Alpha-Beta K=1 (the best so
+  far; 800M to 1200M: 0.036, 0.040, 0.045, 0.046, 0.050, intervals overlapping); value error on new games 0.60. 1300M
+  (98.0 h): 0.252 [0.237, 0.267] against 1100M, 0.4725 [0.465, 0.479] against the 2 h search winner, 0.045 [0.037,
+  0.055] against Alpha-Beta K=1; value error on new games 0.59. The second lag result in a row at or below 0.25: the
+  plateau rule stopped the trainer on 2026-12-15 07:48 (101.7 h, 1339M steps; `az_boot_s1.stopped`, kept in
+  `az_boot_s1.run.log`). Training resumed at 07:49 from `resume.pt` (07:42, 101.55 h, 1338M steps; replay buffer and
+  games in progress lost), as the user asked. 1400M (105.8 h): 0.265 [0.2495, 0.280] against 1200M, 0.4725 [0.465,
+  0.479] against the 2 h search winner, 0.047 [0.038, 0.056] against Alpha-Beta K=1; value error on new games 0.63. Its
+  lag lower bound is just below 0.25, so the rule stopped the trainer again on 2026-12-15 15:33 (109.3 h); resumed 15:34
+  from `resume.pt` (15:32). 1500M (113.1 h): 0.249 [0.234, 0.264] against 1300M, 0.463 [0.454, 0.470] against the 2 h
+  search winner (the lowest since 200M; below 600M's interval), 0.0385 [0.031, 0.048] against Alpha-Beta K=1; value
+  error on new games 0.59. The rule stopped the trainer again on 2026-12-15 23:00 (116.7 h); resumed 23:00 from
+  `resume.pt` (22:53). 1600M (120.5 h): 0.2485 [0.233, 0.264] against 1400M, 0.465 [0.456, 0.472] against the 2 h search
+  winner (with 1500M the two lowest since 300M; 500M-1400M 0.473-0.479), 0.040 [0.032, 0.049] against Alpha-Beta K=1;
+  value error on new games 0.57. The rule stopped the trainer again on 2026-12-16 06:22 (123.9 h); resumed 06:23 from
+  `resume.pt` (06:17). 1700M (127.7 h): 0.2675 [0.252, 0.283] against 1500M (no stop), 0.4705 [0.462, 0.477] against the
+  2 h search winner, 0.0405 [0.033, 0.050] against Alpha-Beta K=1; value error on new games 0.60. The user stopped the
+  run after the 1800M checkpoint ("after 1800 is done stop the run ... I feel like we dont have a clear improvement
+  against the static opponents"): trainer killed 2026-12-16 17:55 (135.4 h, 1801M steps). 1800M (135.4 h): 0.251 [0.236,
+  0.266] against 1600M, 0.460 [0.451, 0.468] against the 2 h search winner (the lowest since 200M), 0.0405 [0.033,
+  0.050] against Alpha-Beta K=1; value error on new games 0.55. The final model is picked from 600M, 900M, 1200M, 1500M
+  and 1800M (`select_boot.sh`, below).

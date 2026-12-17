@@ -14,7 +14,16 @@
 #                (user, 2026-12-10; started by results/az_long/start_big.sh after the az_long2_s1 selection)
 #                                                                 2026-12-10, stopped by hand at 17.7 h (memorized values)
 #   az_boot_s1   results/az_long/boot.json (az_big_s1 + VALUE_TURNS 4: value target = the search's value 4 turns
-#                later, not the game's result), EVERY 100M, HOURS=48 (to end before 13 Dec); fix asked by the user 2026-12-11
+#                later, not the game's result), EVERY 100M; fix asked by the user 2026-12-11. Started with HOURS=48, restarted
+#                (--resume) 2026-12-11 18:11 with HOURS=168 at 16.1 h, 176M steps: the user extended it to a week.
+#                18:25 restarted again at 16.3 h with NUM_ENVS 128 (was 64; runs/az_boot_s1/config.json and boot.json):
+#                the user's one-process test was 36% faster
+#                18:47 restarted (--resume) by another session with a faster search in alphazero.py (speed only,
+#                runs/az_boot_s1/code.2026-12-11_1847.diff). 2026-12-15 07:48 stopped by the plateau rule at 1300M
+#                (101.7 h); restarted at once (rm .stopped, HOURS=168): the user wants the full week, no plateau stop
+#                Again at 1400M (2026-12-15 15:33, 109.3 h), 1500M (23:00, 116.7 h) and 1600M (12-16 06:22, 123.9 h),
+#                each time restarted the same way. 2026-12-16 17:55 stopped by hand after the 1800M checkpoint
+#                (135.4 h; user); final model picked by results/az_long/select_boot.sh
 #   ppo_vp_s1    results/ppo_long/vp.json (ppo_big_s1's settings + VP_REWARD 1: own final VP / 10, the H5 control),
 #                EVERY 0.5B, HOURS=60 (ppo_big_s1's final model came at 50.3 h, it stopped at 59.6 h)
 #

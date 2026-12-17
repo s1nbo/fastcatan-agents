@@ -51,6 +51,12 @@ Random controls: `evaluate.py vs random random --trades-a on --trades-b off --ga
 `az_long2_s1` pick: `runs/az_long2_s1/ckpt_000400000000.pt` (`results/az_long/final.md`, not `results/az_long2/final.md`
 as section 1 says). Searched with TOP_K 16 throughout; its `ab` (K = 8) row, 0.011 [0.008, 0.017], is not the `ab` run.
 
+## AZ selection of az_boot_s1 (running since 2026-12-16 17:56)
+
+`results/az_long/select_boot.sh` (DEVIATIONS 8): 600M, 900M, 1200M, 1500M, 1800M; round robin 2000 games per pair,
+top 3 vs `ab:1` 4000 games, the pick vs `ab` (K = 8) and vs az_long2_s1 400M. Log `results/az_long/select_boot.log`,
+`crossplay_boot.log`, ratings `elo_boot.json`. `$AZ` = its pick.
+
 ## How the runs are started
 
 **2026-12-10, user: one more AZ try first ("we are doing one more try with az with a different network
@@ -64,6 +70,11 @@ their replay games; `az_boot_s1` (`results/az_long/boot.json` = big.json + `VALU
 since 2026-12-11 02:03 for at most 48 h (until about 13 Dec 02:00). The AZ runs of this file start after it and its
 selection; which AZ model is final is decided then. The `VALUE_TURNS` code is in the workstation checkout and joins
 this branch with the sync after that run.
+
+**2026-12-16: `az_boot_s1` stopped by hand after 1800M (user; 135.4 h, DEVIATIONS 8).** Extended to a week at 16.1 h,
+it ran past the plateau rule four times (user) and was flat against the static opponents from 400M on. Its results
+through 1800M joined this branch on 2026-12-17 (`results/az_long/`, `results/eval.jsonl`). The AZ runs start after
+its selection (above). `results/final/run_az.sh` lists them with the AZ counts (`AZ=`, `CF_TRADES=`, `CF_PAIRS=`).
 
 **2026-12-10, user: the PPO and DQN runs go on the MacBook now, while az_big_s1 trains on the workstation.** From a
 clean clone, so the commit that produced the results is recorded and pushed (`runlogs/env.txt`, `commit.txt`):
