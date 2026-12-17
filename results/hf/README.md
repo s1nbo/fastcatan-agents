@@ -18,7 +18,7 @@ Every kept checkpoint of every training run of an MSc thesis (TU Berlin, DAI-Lab
 reinforcement learning in 4-player Catan with player-to-player trading. The research question: **when does trading
 benefit competing agents, and how does competitive threat change their willingness and terms of cooperation?**
 
-- **Code, results and how to reproduce everything:** [github.com/s1nbo/fastcatan-agents](https://github.com/s1nbo/fastcatan-agents/tree/thesis-release) (branch `thesis-release`)
+- **Code, results and how to reproduce everything:** [github.com/s1nbo/fastcatan-agents](https://github.com/s1nbo/fastcatan-agents/tree/main)
 - **Simulator:** [fastCatan](https://github.com/s1nbo/fastcatan) 2.2.3 (`pip install fastcatan==2.2.3`)
 
 ## Final models
@@ -92,7 +92,7 @@ search settings from the run's `config.json`, so keep that file next to the chec
 Self-play with trading on in every seat, against a league of frozen past versions (80% pure self-play, PFSP
 opponents otherwise). Reward +1 for the winner and −1 for the others, 0 for all at the turn limit, with no shaping.
 Seed 1, one workstation (RTX 4070, 24 threads), budgets in wall-clock hours. Details:
-[`results/training.md`](https://github.com/s1nbo/fastcatan-agents/blob/thesis-release/results/training.md).
+[`results/training.md`](https://github.com/s1nbo/fastcatan-agents/blob/main/results/training.md).
 
 ## License
 
