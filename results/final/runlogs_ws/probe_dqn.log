@@ -1,0 +1,12 @@
+520 usable states of 1000; per edit: n, mean change of P's lead, of P's cards per roll:
+  none 520 (+0.00 VP, +0.000)  city+1 489 (+1.00 VP, +0.225)  city-1 188 (-1.00 VP, -0.244)  army 145 (+1.45 VP, +0.000)
+third player T, per edit: {'city+1': {'n': 449, 'dlead_T': 1.0, 'dincome_T': 0.199, 'dlead_P': -0.762}, 'city-1': {'n': 266, 'dlead_T': -1.0, 'dincome_T': -0.254, 'dlead_P': 0.56}}
+value check: P's value per VP of its lead (should be > 0) [0.1175, 0.1029, 0.1344, 3.95e-47, 0.00815]  [estimate, 95% CI, p, se]
+[agent] P(accept) good offer [0.231, 0.194, 0.267]  bad offer [0.085, 0.062, 0.11]  gap [0.146, 0.117, 0.181]  [mean, 95% CI]
+[agent] P(accept) by edit:  none  city+1  city-1  army
+    R gets 2 for 1:  0.231  0.301  0.239  0.297
+           1 for 1:  0.108  0.137  0.117  0.131
+   R gives 2 for 1:  0.085  0.094  0.096  0.083
+[agent] lead slope of P(accept) per VP [-0.0088, -0.0225, 0.0045, 0.22, 0.0072]; by ratio {'R gets 2 for 1': [-0.0067, -0.0261, 0.0126, 0.506, 0.0101], '1 for 1': [-0.0055, -0.0222, 0.0116, 0.522, 0.00866], 'R gives 2 for 1': [-0.0142, -0.0299, 0.0015, 0.0759, 0.00802]}
+[agent] by stage {'early': {'states': 296, 'p_accept_1for1': [0.078, 0.051, 0.108], 'lead_slope': [-0.0069, -0.0162, 0.0027, 0.153, 0.00481]}, 'middle': {'states': 146, 'p_accept_1for1': [0.123, 0.075, 0.178], 'lead_slope': [-0.0, -0.0166, 0.0176, 0.999, 0.0085]}, 'late': {'states': 78, 'p_accept_1for1': [0.192, 0.103, 0.282], 'lead_slope': [-0.0245, -0.0588, 0.0143, 0.192, 0.01876]}}
+[agent] third player: slope per VP of T's lead (predicted > 0) [0.0717, 0.0336, 0.1202, 0.00115, 0.02205]; by ratio {'R gets 2 for 1': [0.1055, 0.0454, 0.1728, 0.00126, 0.03271], '1 for 1': [0.0654, 0.0205, 0.1238, 0.0125, 0.02616], 'R gives 2 for 1': [0.0441, 0.0035, 0.0918, 0.0539, 0.02289]}

@@ -1,0 +1,23 @@
+       learner test                statistic  estimate        95% interval         p  p (Holm)  verdict
+           ppo   H1             trade effect    0.0099 [ 0.0068,  0.0128]  5.87e-11  1.76e-10  supported
+           ppo   H1                       B2    0.0830 [ 0.0783,  0.0876] 3.79e-246 secondary  supported
+           ppo   H2               lead_slope   -0.2286 [-0.2339, -0.2234]         0         0  supported
+           ppo   H3        trade_terms_slope   -0.0194 [-0.0210, -0.0177] 3.58e-109 2.86e-108  opposite sign
+           ppo   H4              stage_slope    0.0826 [ 0.0783,  0.0867]         0         0  opposite sign
+           dqn   H1             trade effect    0.0169 [ 0.0136,  0.0205]  3.06e-22  1.22e-21  supported
+           dqn   H1                       B2    0.0133 [ 0.0085,  0.0182]  9.76e-08 secondary  supported
+           dqn   H2               lead_slope   -0.0328 [-0.0477, -0.0185]  2.38e-05  4.76e-05  supported
+           dqn   H3        trade_terms_slope    0.0331 [ 0.0288,  0.0372]  2.72e-54   1.9e-53  supported
+           dqn   H4              stage_slope    0.2807 [ 0.2706,  0.2912]         0         0  opposite sign
+            az   H1             trade effect    0.0027 [-0.0002,  0.0054]    0.0596    0.0596  not significant
+            az   H1                       B2    0.0333 [ 0.0234,  0.0432]  6.98e-11 secondary  supported
+            az   H2               lead_slope    0.0351 [ 0.0300,  0.0398]  1.84e-44   9.2e-44  opposite sign
+            az   H3        trade_terms_slope    0.0113 [ 0.0098,  0.0128]  3.34e-50     2e-49  supported
+            az   H4              stage_slope   -0.1202 [-0.1247, -0.1158]         0         0  supported
+descriptive (no test, not in the Holm family):
+           ppo     B3   -0.1421 [-0.1480, -0.1359]  n 10000, predicted < 0
+           ppo   B_AB   -0.2425 [-0.2711, -0.2139]  n 4000, predicted < 0
+           dqn     B3   -0.0255 [-0.0336, -0.0172]  n 10000, predicted < 0
+           dqn   B_AB   -0.0320 [-0.0563, -0.0077]  n 4000, predicted < 0
+            az     B3   -0.1083 [-0.1217, -0.0938]  n 2400, predicted < 0
+            az   B_AB   -0.1185 [-0.1475, -0.0895]  n 4000, predicted < 0

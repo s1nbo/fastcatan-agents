@@ -1,0 +1,36 @@
+AZ search settings from runs/az_boot_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+112 trades done
+208 trades done
+304 trades done
+400 trades done
+512 trades done
+608 trades done
+704 trades done
+800 trades done
+912 trades done
+1008 trades done
+1104 trades done
+1200 trades done
+1312 trades done
+1408 trades done
+1504 trades done
+1600 trades done
+1712 trades done
+1808 trades done
+1904 trades done
+2000 trades done
+2112 trades done
+2208 trades done
+2304 trades done
+2400 trades done
+2500 trades done
+2500 trades from 256 games; every interval resamples whole games
+change in win probability from a trade [mean, 95% CI]:
+   proposer: [0.0058, 0.001, 0.011]
+    partner: [0.0017, -0.0031, 0.0069]
+  outsiders: [-0.0037, -0.0063, -0.001]
+  trades where proposer and partner both gain: 0.062
+H1 trade effect, (proposer + partner) / 2 [estimate, 95% low, 95% high, p, se]: [0.0037, 0.001, 0.0063, 0.00415, 0.0013]
+partner's advantage D = partner - proposer [mean, 95% CI]: [-0.0041, -0.0132, 0.0046]
+slope of D per VP of the proposer's lead [estimate, 95% low, 95% high, p]: public [0.0047, 0.0001, 0.0095, 0.0464, 0.00235] | true [0.003, -0.0014, 0.0077, 0.183, 0.00227]
+offers after the trade: free; proposer had offers left in 0.879 of trades; trades later that turn with / without it {'with': [0.2184, 0.2084, 0.2287], 'without': [0.241, 0.2305, 0.2519]}

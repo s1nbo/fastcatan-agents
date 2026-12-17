@@ -1,0 +1,8 @@
+AZ search settings from runs/az_boot_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+runs/az_boot_s1/ckpt_001200000000.pt: 8 trades
+runs/az_boot_s1/ckpt_001200000000.pt: 16 trades
+runs/az_boot_s1/ckpt_001200000000.pt: 24 trades
+runs/az_boot_s1/ckpt_001200000000.pt: 32 trades
+runs/az_boot_s1/ckpt_001200000000.pt: 40 trades
+runs/az_boot_s1/ckpt_001200000000.pt: 48 trades
+{"agent": "runs/az_boot_s1/ckpt_001200000000.pt", "trades": 48, "pairs": 32, "collect_s": 415.92765617370605, "collect_games": 64, "rollout_s": 16261.139858961105, "s2_paired": 0.10083270329301075, "sigma_b2": 0.00031358888617807716, "share_pairs_same": 0.595703125, "c_t": 8.665159503618876, "c_r": 5.293339797838901, "k_opt": 16.222910417227126}

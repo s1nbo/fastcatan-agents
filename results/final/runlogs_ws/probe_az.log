@@ -1,0 +1,29 @@
+AZ search settings from runs/az_boot_s1/config.json: {'TOP_K': 8, 'C_PUCT': 1.5, 'C_VISIT': 50, 'C_SCALE': 0.1}
+479 usable states of 1000; per edit: n, mean change of P's lead, of P's cards per roll:
+  none 479 (+0.00 VP, +0.000)  city+1 422 (+1.00 VP, +0.225)  city-1 138 (-1.00 VP, -0.250)  army 183 (+1.36 VP, +0.000)
+third player T, per edit: {'city+1': {'n': 405, 'dlead_T': 1.0, 'dincome_T': 0.224, 'dlead_P': -0.775}, 'city-1': {'n': 163, 'dlead_T': -1.0, 'dincome_T': -0.244, 'dlead_P': 0.65}}
+value check: P's value per VP of its lead (should be > 0) [0.1181, 0.1049, 0.1332, 2.26e-58, 0.00733]  [estimate, 95% CI, p, se]
+[0 simulations] P(accept) good offer [0.365, 0.352, 0.378]  bad offer [0.365, 0.352, 0.378]  gap [-0.0, -0.0, -0.0]  [mean, 95% CI]
+[0 simulations] P(accept) by edit:  none  city+1  city-1  army
+    R gets 2 for 1:  0.365  0.367  0.324  0.322
+           1 for 1:  0.365  0.366  0.323  0.322
+   R gives 2 for 1:  0.365  0.367  0.324  0.323
+[0 simulations] lead slope of P(accept) per VP [-0.0006, -0.0012, -0.0001, 0.0259, 0.00029]; by ratio {'R gets 2 for 1': [-0.0006, -0.0012, -0.0001, 0.0264, 0.00029], '1 for 1': [-0.0006, -0.0013, -0.0001, 0.0242, 0.00029], 'R gives 2 for 1': [-0.0006, -0.0012, -0.0001, 0.0272, 0.00029]}
+[0 simulations] by stage {'early': {'states': 255, 'p_accept_1for1': [0.425, 0.412, 0.437], 'lead_slope': [0.0003, -0.0007, 0.0012, 0.589, 0.00049]}, 'middle': {'states': 176, 'p_accept_1for1': [0.309, 0.287, 0.332], 'lead_slope': [-0.001, -0.0019, -0.0002, 0.0229, 0.00044]}, 'late': {'states': 48, 'p_accept_1for1': [0.25, 0.211, 0.293], 'lead_slope': [-0.0012, -0.0021, -0.0003, 0.0109, 0.00047]}}
+[0 simulations] third player: slope per VP of T's lead (predicted > 0) [-0.0045, -0.0083, -0.0014, 0.0107, 0.00178]; by ratio {'R gets 2 for 1': [-0.0045, -0.0083, -0.0014, 0.0107, 0.00178], '1 for 1': [-0.0045, -0.0083, -0.0014, 0.0108, 0.00178], 'R gives 2 for 1': [-0.0045, -0.0083, -0.0014, 0.0108, 0.00178]}
+[64 simulations] P(accept) good offer [0.376, 0.363, 0.388]  bad offer [0.351, 0.337, 0.364]  gap [0.025, 0.023, 0.027]  [mean, 95% CI]
+[64 simulations] P(accept) by edit:  none  city+1  city-1  army
+    R gets 2 for 1:  0.376  0.377  0.334  0.333
+           1 for 1:  0.364  0.365  0.322  0.321
+   R gives 2 for 1:  0.351  0.354  0.310  0.310
+[64 simulations] lead slope of P(accept) per VP [-0.0008, -0.0014, -0.0002, 0.0117, 0.00031]; by ratio {'R gets 2 for 1': [-0.0007, -0.0014, -0.0001, 0.042, 0.00035], '1 for 1': [-0.0008, -0.0015, -0.0002, 0.0078, 0.00031], 'R gives 2 for 1': [-0.0008, -0.0014, -0.0002, 0.0087, 0.00031]}
+[64 simulations] by stage {'early': {'states': 255, 'p_accept_1for1': [0.423, 0.41, 0.437], 'lead_slope': [0.0003, -0.0007, 0.0014, 0.519, 0.00052]}, 'middle': {'states': 176, 'p_accept_1for1': [0.308, 0.286, 0.333], 'lead_slope': [-0.0012, -0.0022, -0.0004, 0.00986, 0.00048]}, 'late': {'states': 48, 'p_accept_1for1': [0.252, 0.212, 0.293], 'lead_slope': [-0.0015, -0.0025, -0.0004, 0.00686, 0.00054]}}
+[64 simulations] third player: slope per VP of T's lead (predicted > 0) [-0.0036, -0.0074, -0.0001, 0.0498, 0.00184]; by ratio {'R gets 2 for 1': [-0.0047, -0.0089, -0.0007, 0.0223, 0.00206], '1 for 1': [-0.0037, -0.0074, -0.0004, 0.0407, 0.0018], 'R gives 2 for 1': [-0.0024, -0.0065, 0.001, 0.194, 0.00189]}
+[256 simulations] P(accept) good offer [0.388, 0.375, 0.401]  bad offer [0.332, 0.319, 0.344]  gap [0.057, 0.053, 0.06]  [mean, 95% CI]
+[256 simulations] P(accept) by edit:  none  city+1  city-1  army
+    R gets 2 for 1:  0.388  0.389  0.346  0.344
+           1 for 1:  0.360  0.362  0.318  0.320
+   R gives 2 for 1:  0.332  0.335  0.292  0.295
+[256 simulations] lead slope of P(accept) per VP [-0.0008, -0.0016, -0.0001, 0.03, 0.00039]; by ratio {'R gets 2 for 1': [-0.0006, -0.0017, 0.0003, 0.206, 0.0005], '1 for 1': [-0.0008, -0.0017, 0.0001, 0.0719, 0.00045], 'R gives 2 for 1': [-0.0011, -0.0019, -0.0003, 0.0065, 0.0004]}
+[256 simulations] by stage {'early': {'states': 255, 'p_accept_1for1': [0.418, 0.406, 0.431], 'lead_slope': [0.0003, -0.001, 0.0016, 0.687, 0.00065]}, 'middle': {'states': 176, 'p_accept_1for1': [0.305, 0.283, 0.327], 'lead_slope': [-0.0013, -0.0025, -0.0002, 0.0291, 0.00059]}, 'late': {'states': 48, 'p_accept_1for1': [0.254, 0.215, 0.295], 'lead_slope': [-0.0015, -0.0031, 0.0003, 0.0722, 0.00083]}}
+[256 simulations] third player: slope per VP of T's lead (predicted > 0) [-0.003, -0.0075, 0.0016, 0.183, 0.00222]; by ratio {'R gets 2 for 1': [-0.0054, -0.0108, 0.0004, 0.0682, 0.00295], '1 for 1': [-0.003, -0.0071, 0.0008, 0.135, 0.00199], 'R gives 2 for 1': [-0.0005, -0.0053, 0.0044, 0.835, 0.00242]}
