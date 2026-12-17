@@ -26,11 +26,12 @@ Alpha-Beta K=1 (4,000 games, player trades off). On a tie, the crossplay rating 
 |---|---|---|---|---|---|
 | PPO | `runs/ppo_big_s1/ckpt_006000000000.pt` | 2048 × 3 | 6.0B env steps, 50.3 h | 0.145 [0.132, 0.160] | [`results/ppo_long/final.md`](results/ppo_long/final.md) |
 | DQN | `runs/dqn_long_s1/ckpt_019000000000.pt` | 2048 × 3 | 19.0B env steps, 144.6 h | 0.313 [0.298, 0.328] | [`results/dqn_long/final.md`](results/dqn_long/final.md) |
-| AlphaZero | `runs/az_long2_s1/ckpt_000400000000.pt` | 1024 × 5 | 400M env steps, 40.7 h | 0.011 [0.008, 0.017]¹ | [`results/az_long/final.md`](results/az_long/final.md) |
+| AlphaZero | `runs/az_boot_s1/ckpt_001200000000.pt` | 2048 × 3 | 1.2B env steps, 90.5 h | in the final evaluations¹ | [`results/az_long/final.md`](results/az_long/final.md) |
 
-Per-seat win rate of the learner with a Wilson 95% interval; 0.25 is an even match. ¹ Searched with TOP_K 16
-instead of the trained 8. A second AZ run at 2048 × 3 (`az_big_s1`) is still training, so the final AZ model is
-not fixed yet (`results/final/STATUS.md`).
+Per-seat win rate of the learner with a Wilson 95% interval; 0.25 is an even match. ¹ The final AZ model, picked on
+2026-12-17 over 600M to 1800M of `az_boot_s1` (value target the search's root value 4 turns later), replaced
+`runs/az_long2_s1/ckpt_000400000000.pt` (1024 × 5, 0.011 [0.008, 0.017] against K=8, searched with TOP_K 16), whose
+value head memorized its training games. Its K=8 match runs in the full rerun (`results/final/STATUS.md`).
 
 ## Setup
 
@@ -57,7 +58,7 @@ The Hugging Face repo mirrors `runs/`: one folder per run with its kept checkpoi
 # the three final models
 .venv/bin/hf download s1nbo/fastcatan-agents --local-dir runs \
   --include "ppo_big_s1/ckpt_006000000000.pt" --include "dqn_long_s1/ckpt_019000000000.pt" \
-  --include "az_long2_s1/ckpt_000400000000.pt" --include "*/config.json"
+  --include "az_boot_s1/ckpt_001200000000.pt" --include "*/config.json"
 
 # what results/final/run_ppo_dqn.sh and run_b2_training.sh need (60 checkpoints, 3.3 GB)
 .venv/bin/hf download s1nbo/fastcatan-agents --local-dir runs \

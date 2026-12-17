@@ -1,5 +1,13 @@
 # Final AlphaZero model
 
+**`runs/az_boot_s1/ckpt_001200000000.pt`** (1200M env steps, 90.5 h of training): Gumbel ISMCTS AlphaZero, 2048 × 3, 64
+simulations, TOP_K 8, value target the search's root value 4 turns later (`VALUE_TURNS` 4; config `boot.json`), seed 1.
+The run went on to 1800M (135.4 h) and was stopped by hand (user). Picked 2026-12-17 by the thesis rule (§3.4.2) over
+600M to 1800M every 300M (`results/final/DEVIATIONS.md` 8; "Selection of az_boot_s1" below). It replaces az_long2_s1
+400M, whose value head memorized its games (below). Use 1200M for every later evaluation.
+
+## Earlier final model (2026-12-10 to 2026-12-17)
+
 **`runs/az_long2_s1/ckpt_000400000000.pt`** (400M env steps, 40.7 h of training): Gumbel ISMCTS AlphaZero, 1024 × 5,
 64 simulations (config `results/az_long/long.json`: the hpsearch best settings, pool 50, a new copy every 50k games),
 seed 1. The run went on to 700M (69.8 h, about 440k games). Picked 2026-12-10 by the thesis rule (§3.4.2): the top 3
@@ -119,7 +127,7 @@ without search (`vcross.py` scores several value heads on the games of one polic
 carry no information, apart from game ends it reaches. This fits the 1% against Alpha-Beta. The AlphaGo paper (Silver et
 al. 2016) reports the same overfitting for a value network trained on all positions of whole games.
 
-## Next
+## The later runs (`az_big_s1`, `az_boot_s1`)
 
 - `az_big_s1`: the same settings at 2048 × 3 (the PPO and DQN size; `results/az_long/big.json`), asked by the user
   on 2026-12-10, started 08:13 right after this selection by `start_big.sh` (log `az_big_s1.run.log`). 100M (8.1 h,
@@ -185,3 +193,36 @@ al. 2016) reports the same overfitting for a value network trained on all positi
   0.266] against 1600M, 0.460 [0.451, 0.468] against the 2 h search winner (the lowest since 200M), 0.0405 [0.033,
   0.050] against Alpha-Beta K=1; value error on new games 0.55. The final model is picked from 600M, 900M, 1200M, 1500M
   and 1800M (`select_boot.sh`, below).
+
+## Selection of az_boot_s1 (`select_boot.sh`, `select_boot.log`)
+
+1. Crossplay over 600M, 900M, 1200M, 1500M and 1800M, 2000 games per pair, trades on, each pair a split `vs` match
+   (10 processes), ratings fitted with `evaluate.elo` (`crossplay_boot.log`, `elo_boot.json`, a `crossplay` row with
+   `from_vs` in `results/eval.jsonl`). Elo: **1800M +9.7**, 1200M +4.8, 900M −1.3, 1500M −5.8, 600M −7.4; 2
+   intransitive triples. Every pair was close (A's per-seat rate 0.228 to 0.259):
+
+   | A | B | A per seat |
+   |---|---|---|
+   | 600M | 900M | 0.242 [0.232, 0.253] |
+   | 600M | 1200M | 0.244 [0.234, 0.255] |
+   | 900M | 1200M | 0.244 [0.233, 0.255] |
+   | 600M | 1500M | 0.236 [0.225, 0.247] |
+   | 900M | 1500M | 0.259 [0.248, 0.270] |
+   | 1200M | 1500M | 0.254 [0.243, 0.265] |
+   | 600M | 1800M | 0.251 [0.240, 0.261] |
+   | 900M | 1800M | 0.235 [0.224, 0.246] |
+   | 1200M | 1800M | 0.252 [0.241, 0.262] |
+   | 1500M | 1800M | 0.228 [0.217, 0.239] |
+
+2. The top 3 against Alpha-Beta K=1, player trades off, 4000 games each (8 processes):
+
+   | checkpoint | vs AB K=1 (4000) |
+   |---|---|
+   | **1200M** (final) | **0.046 [0.042, 0.051]** (370 wins) |
+   | 900M | 0.045 [0.041, 0.050] (362) |
+   | 1800M | 0.037 [0.033, 0.042] (298) |
+
+   1800M's interval ends below 1200M's (0.0415 against 0.0420), so it is out; 900M and 1200M tie, and the crossplay
+   rating decides: **1200M**.
+3. The pick's matches against Alpha-Beta K=8 (1000 games) and against az_long2_s1 400M (2000 games, trades on) were
+   cut from the selection (user, 2026-12-17: speed it up); they run in the full rerun (`results/final/run_rerun.sh`).

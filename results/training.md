@@ -329,8 +329,8 @@ and DQN's checkpoints were about equally strong for a long time, so the final mo
   processes (`evaluate.py crossplay` runs in one process): 400M +15.2, 500M +12.2, 700M −1.7, 600M −5.5, 300M −20.2,
   no intransitive triples. The top 3 against Alpha-Beta K=1 (4000 games) tie: 500M 0.013, 400M 0.012, 700M 0.012.
   By the step 2 rule the league ranking decides.
-- **Final AlphaZero model: `runs/az_long2_s1/ckpt_000400000000.pt` (400M, 40.7 h).** Against Alpha-Beta K=8:
-  0.011 [0.008, 0.017]. Details in `results/az_long/final.md`.
+- **Final AlphaZero model until 2026-12-17: `runs/az_long2_s1/ckpt_000400000000.pt` (400M, 40.7 h).** Against
+  Alpha-Beta K=8: 0.011 [0.008, 0.017]. Replaced by `az_boot_s1` 1200M (below). Details in `results/az_long/final.md`.
 - All these AZ evaluations used 64 simulations and `alphazero.py`'s default TOP_K = 16, not the trained TOP_K = 8.
 - With trading among its seats it still gains nothing against Alpha-Beta: Alpha-Beta K=1 alone against three
   AZ seats (500M, 1v3, 1000 games) wins 0.896 with AZ trading and 0.908 without (AZ: 0.95 trades per game).
@@ -364,6 +364,10 @@ and DQN's checkpoints were about equally strong for a long time, so the final mo
   boards). It ran past the plateau rule at 1300M, 1400M, 1500M and 1600M (user: the full week) and was stopped by
   hand after 1800M (2026-12-16 17:55, 135.4 h; user): from 400M on, 0.46-0.48 against the 2 h search winner and
   0.036-0.050 against Alpha-Beta K=1 (az_long2_s1: at best 0.376 and 0.014). Details: `results/az_long/final.md`.
+- **Final AlphaZero model: `runs/az_boot_s1/ckpt_001200000000.pt` (1200M, 90.5 h).** Selection (2026-12-17) over
+  600M to 1800M every 300M: 1800M +9.7, 1200M +4.8, 900M −1.3, 1500M −5.8, 600M −7.4. The top 3 against Alpha-Beta
+  K=1 (4000 games): 1200M 0.046 [0.042, 0.051], 900M 0.045 [0.041, 0.050], 1800M 0.037 [0.033, 0.042], just below
+  1200M's interval; 900M and 1200M tie, and the rating decides.
 
 ## 9. Evaluation conventions (`evaluate.py`)
 

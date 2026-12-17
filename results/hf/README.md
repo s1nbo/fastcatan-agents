@@ -18,7 +18,7 @@ Every kept checkpoint of every training run of an MSc thesis (TU Berlin, DAI-Lab
 reinforcement learning in 4-player Catan with player-to-player trading. The research question: **when does trading
 benefit competing agents, and how does competitive threat change their willingness and terms of cooperation?**
 
-- **Code, results and how to reproduce everything:** [github.com/s1nbo/fastcatan-agents](https://github.com/s1nbo/fastcatan-agents)
+- **Code, results and how to reproduce everything:** [github.com/s1nbo/fastcatan-agents](https://github.com/s1nbo/fastcatan-agents/tree/thesis-release) (branch `thesis-release`)
 - **Simulator:** [fastCatan](https://github.com/s1nbo/fastcatan) 2.2.3 (`pip install fastcatan==2.2.3`)
 
 ## Final models
@@ -27,12 +27,13 @@ benefit competing agents, and how does competitive threat change their willingne
 |---|---|---|---|---|
 | PPO | `ppo_big_s1/ckpt_006000000000.pt` | 2048 × 3 | 6.0B env steps, 50.3 h | 0.145 [0.132, 0.160] |
 | DQN | `dqn_long_s1/ckpt_019000000000.pt` | 2048 × 3 | 19.0B env steps, 144.6 h | 0.313 [0.298, 0.328] |
-| AlphaZero | `az_long2_s1/ckpt_000400000000.pt` | 1024 × 5 | 400M env steps, 40.7 h | 0.011 [0.008, 0.017] |
+| AlphaZero | `az_boot_s1/ckpt_001200000000.pt` | 2048 × 3 | 1.2B env steps, 90.5 h | in the final evaluations |
 
 The table gives the learner's per-seat win rate with a Wilson 95% interval, with player trades off. 0.25 is an even
 match. The final models were picked from the checkpoints around each run's peak: a crossplay rating, then the top 3
-against Alpha-Beta K=1. A second AlphaZero run (`az_big_s1`, 2048 × 3) was still training when this repo was created.
-Its checkpoints are added when it ends.
+against Alpha-Beta K=1. The AlphaZero model is from `az_boot_s1`, picked over 600M to 1800M every 300M (2026-12-17); it
+replaced `az_long2_s1/ckpt_000400000000.pt` (1024 × 5, 0.011 [0.008, 0.017] against Alpha-Beta K=8), whose value head
+memorized its training games.
 
 ## Layout
 
@@ -47,7 +48,9 @@ The repo mirrors the `runs/` folder of the code repo, so every path in the code 
 
 | runs | what they are |
 |---|---|
-| `ppo_big_s1`, `dqn_long_s1`, `az_long2_s1` | the long runs of the final models |
+| `ppo_big_s1`, `dqn_long_s1`, `az_boot_s1` | the long runs of the final models |
+| `az_long2_s1` | the earlier final AlphaZero run (1024 × 5; its 400M was the final model until 2026-12-17) |
+| `az_big_s1` | AlphaZero at 2048 × 3, stopped at 17.7 h: its value head memorized the training games |
 | `ppo_long_s1` | the first PPO long run (1024 × 3, pool 20). It collapsed after about 7.3B steps |
 | `az_long_s1` | the first 24 h AlphaZero run (before the pool and speed fixes) |
 | `hp_<algo>_s1_00` … `_15` | hyperparameter search, stage 1: 16 trials of 1 h at 1024 × 5 (00 = defaults) |
@@ -60,8 +63,8 @@ pip install -U huggingface_hub
 # the three final models
 hf download s1nbo/fastcatan-agents --local-dir runs \
   --include "ppo_big_s1/ckpt_006000000000.pt" --include "dqn_long_s1/ckpt_019000000000.pt" \
-  --include "az_long2_s1/ckpt_000400000000.pt" --include "*/config.json"
-# everything (about 27 GB)
+  --include "az_boot_s1/ckpt_001200000000.pt" --include "*/config.json"
+# everything (about 29 GB)
 hf download s1nbo/fastcatan-agents --local-dir runs
 ```
 
@@ -89,7 +92,7 @@ search settings from the run's `config.json`, so keep that file next to the chec
 Self-play with trading on in every seat, against a league of frozen past versions (80% pure self-play, PFSP
 opponents otherwise). Reward +1 for the winner and −1 for the others, 0 for all at the turn limit, with no shaping.
 Seed 1, one workstation (RTX 4070, 24 threads), budgets in wall-clock hours. Details:
-[`results/training.md`](https://github.com/s1nbo/fastcatan-agents/blob/main/results/training.md).
+[`results/training.md`](https://github.com/s1nbo/fastcatan-agents/blob/thesis-release/results/training.md).
 
 ## License
 

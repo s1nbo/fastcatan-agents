@@ -127,23 +127,27 @@ the crossplay rating decides.
 - **PPO:** `runs/ppo_big_s1/ckpt_006000000000.pt` (6.0B). Details: `results/ppo_long/final.md`.
 - **DQN:** `runs/dqn_long_s1/ckpt_019000000000.pt` (19.0B, 144.6 h). Not the last checkpoint (20.0B): the K=1 results
   tied, and 19.0B had the best rating. The user fixed this choice on 2026-12-07. Details: `results/dqn_long/final.md`.
-- **AZ:** `runs/az_long2_s1/ckpt_000400000000.pt` (400M, 40.7 h; the run stopped at a plateau at 700M, 69.8 h).
-  Picked 2026-12-10: the top 3 tied against `ab:1` (0.012-0.013), and 400M had the best rating (+15.2, 500M +12.2).
-  Details: `results/az_long/final.md`. Since 2026-12-10 13:41 `AZAgent.load` sets TOP_K, C_PUCT, C_VISIT and C_SCALE
-  from the run's `config.json` (TOP_K = 8 here), so every script searches as the run trained. Before that every AZ
-  evaluation, the selection included, used alphazero.py's default TOP_K = 16.
+- **AZ:** `runs/az_boot_s1/ckpt_001200000000.pt` (1200M, 90.5 h; 2048 × 3, `VALUE_TURNS` 4). Picked 2026-12-17 by
+  `results/az_long/select_boot.sh` from 600M-1800M every 300M: ratings 1800M +9.7, 1200M +4.8, 900M −1.3, 1500M −5.8,
+  600M −7.4; the top 3 against `ab:1` (4000 games): 1200M 0.046 [0.042, 0.051], 900M 0.045 [0.041, 0.050], 1800M 0.037
+  [0.033, 0.042], whose interval ends just below 1200M's; 900M and 1200M tied, and 1200M had the better rating. Details:
+  `results/az_long/final.md`. `AZAgent.load` takes the search settings from the run's `config.json` (TOP_K 8).
+- The earlier final AZ model, `runs/az_long2_s1/ckpt_000400000000.pt` (400M, 40.7 h; picked 2026-12-10, replaced
+  2026-12-17), searched with alphazero.py's default TOP_K = 16 in every evaluation before 2026-12-10 13:41, its
+  selection included. Its value head memorized the game results (DEVIATIONS 8).
 - `az_big_s1` (AZ at 2048 × 3, `results/az_long/big.json`, user request 2026-12-10) was stopped by hand on
   2026-12-11 01:55 at 17.7 h: like az_long2_s1, its value head memorized the game results. It is replaced by
   `az_boot_s1` (`results/az_long/boot.json` = big.json + `VALUE_TURNS` 4), started 2026-12-11 02:03 for at most 48 h;
   at 16.1 h the user extended it to a week and set `NUM_ENVS` 64 → 128, and from 16.6 h it ran with a faster tree
   search (speed only, commit 8a26efe). The plateau rule fired at 1300M-1600M; each time it was resumed at once (user:
   the full week). The user stopped it by hand after 1800M (2026-12-16 17:55, 135.4 h): flat against the static
-  opponents since 400M (Alpha-Beta K=1 0.036-0.050, the 2 h search winner 0.46-0.48). The final AZ model is picked
-  from 600M-1800M every 300M by `results/az_long/select_boot.sh` (§3.4.2; `results/final/DEVIATIONS.md` 8); the AZ
-  final evaluations (`EXPERIMENTS.md`) start after it.
+  opponents since 400M (Alpha-Beta K=1 0.036-0.050, the 2 h search winner 0.46-0.48). Its selection
+  (`results/az_long/select_boot.sh`, `results/final/DEVIATIONS.md` 8) picked 1200M (above).
 - **PPO and DQN final evaluations run on the user's MacBook (CPU) while AZ trains** (az_big_s1, then az_boot_s1) (user, 2026-12-10):
   `results/final/run_ppo_dqn.sh`, then `run_b2_training.sh` (steps in `results/final/STATUS.md`). The MacBook pushes
-  its `results/*.jsonl` rows and `runlogs/` to git. The workstation runs only AZ.
+  its `results/*.jsonl` rows and `runlogs/` to git. The workstation runs only AZ. Superseded on 2026-12-17 (user): every
+  final evaluation of the three models is rerun on the workstation from one commit (`results/final/run_rerun.sh`,
+  `results/final/STATUS.md` "Full rerun").
 
 ## fastCatan notes (v2.2.3, OBS_VERSION 1)
 
