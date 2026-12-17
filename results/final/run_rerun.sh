@@ -136,6 +136,8 @@ mkdir -p $R $L/explain
 '| numpy', numpy.__version__, '| fastcatan', fastcatan.__version__, '| cuda', torch.cuda.is_available(),
 torch.cuda.get_device_name(0) if torch.cuda.is_available() else '')"
   echo "commit $(git rev-parse HEAD), $(git status --porcelain --untracked-files=no | wc -l | tr -d ' ') changed tracked files"
+  FC=${FC:-$HOME/Desktop/msc/fastcatan}  # fastCatan 2.2.4 is a source build (DEVIATIONS 16)
+  [ -d $FC/.git ] && echo "fastcatan source $FC at $(git -C $FC rev-parse HEAD), $(git -C $FC status --porcelain --untracked-files=no | wc -l | tr -d ' ') changed tracked files"
 } | tee -a $R/env.txt
 git rev-parse HEAD > $R/commit.txt; git diff HEAD > $R/code.diff  # the code that produced the results
 
