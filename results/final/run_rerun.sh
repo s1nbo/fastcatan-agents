@@ -18,7 +18,8 @@
 #   new code: the trade effect (300 trades x 40 pairs) and self-play logs (1,200 games) at the kept checkpoints
 #   300M before and after $AZ, h4logs and logfit on its logs.
 # - Then `metrics.py --verdicts ppo=$PPO dqn=$DQN az=$AZ` (one Holm family).
-# Two pools at once: the matches split over processes (MULTI at once, default 2) and the single-process jobs (JOBS,
+# PPO and DQN go first in both pools (2026-12-17: the AZ pick could still change). Two pools at once: the matches split
+# over processes (MULTI at once, default 2) and the single-process jobs (JOBS,
 # default 3); GPU memory (12 GB) bounds both. Console output per job: results/final/runlogs_ws/<job>.log, <job>.done
 # once it succeeded (<job>.failed if not). A rerun of this script skips finished jobs. env.txt records machine,
 # versions and commit; every number comes from results/*.jsonl.
@@ -80,12 +81,7 @@ split() {  # name|command; each splits over 10 or 12 processes
   done
 }
 
-single() {  # name|command; one process each, the long ones first
-  echo "pilot_az|$PY results/final/counterfactual_pilot.py $AZ $AZ 48 32"
-  echo "probe_az|$PY probe.py $AZ --states 1000"
-  k="\$($PY -c \"import json; r = [x for x in map(json.loads, open('results/final/counterfactual_pilot.jsonl')) if x['agent'] == '$AZ'][-1]; print(min(200, max(1, round(r['k_opt']))))\")"
-  echo "rollouts_az|$(after pilot_az) k=$k; $PY counterfactual.py $AZ --trades \$((40000 / k)) --rollouts \$k"
-  echo "rollouts_free_az|$(after pilot_az) k=$k; $PY counterfactual.py $AZ --trades \$((40000 / k)) --rollouts \$k --offers-after free"
+single() {  # name|command; one process each: PPO and DQN section 4, AZ, then the rest
   for x in ppo dqn; do
     X=$([ $x = ppo ] && echo $PPO || echo $DQN)
     echo "logs_$x|$PY evaluate.py vs $X $X --games 10000 --events $L/$x.fcev && $PY metrics.py $L/$x.*.fcev --name $x"
@@ -102,6 +98,12 @@ single() {  # name|command; one process each, the long ones first
   for x in ppo dqn; do
     echo "robber_$x|$PY robber.py $([ $x = ppo ] && echo $PPO || echo $DQN) --games 10000"
   done
+  # AZ (after PPO and DQN's section-4 jobs: a few hours in which the AZ pick can still change)
+  echo "pilot_az|$PY results/final/counterfactual_pilot.py $AZ $AZ 48 32"
+  echo "probe_az|$PY probe.py $AZ --states 1000"
+  k="\$($PY -c \"import json; r = [x for x in map(json.loads, open('results/final/counterfactual_pilot.jsonl')) if x['agent'] == '$AZ'][-1]; print(min(200, max(1, round(r['k_opt']))))\")"
+  echo "rollouts_az|$(after pilot_az) k=$k; $PY counterfactual.py $AZ --trades \$((40000 / k)) --rollouts \$k"
+  echo "rollouts_free_az|$(after pilot_az) k=$k; $PY counterfactual.py $AZ --trades \$((40000 / k)) --rollouts \$k --offers-after free"
   for x in ppo_big_s1:7000000000 dqn_long_s1:20000000000; do  # b2-training: 0, 1e8, 2e8, then every 5e8
     for s in 0 100000000 200000000 $(seq 500000000 500000000 ${x#*:}); do
       echo "b2t_${x%%:*}_$s|$PY evaluate.py vs $(ck ${x%%:*} $s) $(ck ${x%%:*} $s) --trades-a on --trades-b off --games 4000"
@@ -124,7 +126,8 @@ single() {  # name|command; one process each, the long ones first
   echo "ex_logfit_az|$(after logs_az) $PY explain.py logfit $L/az.*.fcev --name az"
 }
 
-if [ -n "$DRY" ]; then split; single; exit 0; fi
+ordered_split() { split | grep -v '^[^|]*az'; split | grep '^[^|]*az'; }  # PPO and DQN first, then AZ
+if [ -n "$DRY" ]; then ordered_split; single; exit 0; fi
 for c in $AZ $PPO $DQN; do [ -e $c ] || { echo "missing $c"; exit 1; }; done
 mkdir -p $R $L/explain
 { echo "== $(date '+%F %T') run_rerun.sh start, AZ $AZ (neighbours:$NB), MULTI $MULTI, JOBS $JOBS"
@@ -155,7 +158,7 @@ run() {  # the jobs on stdin ("name|command" lines), $1 at once; skips finished 
     else touch "$R/$name.failed"; echo "$(date "+%F %T") FAILED $name (see $R/$name.log)"; fi' _
 }
 single | run "$JOBS" &
-split | run "$MULTI"
+ordered_split | run "$MULTI"
 wait
 n=$( (split; single) | cut -d'|' -f1 | while read -r j; do [ -e $R/$j.done ] || echo $j; done | wc -l | tr -d ' ')
 if [ "$n" = 0 ]; then
