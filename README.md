@@ -1,40 +1,38 @@
 # fastcatan-agents
 
-Code, results and protocols of an MSc thesis (TU Berlin, DAI-Labor) on multi-agent reinforcement learning in
-4-player Catan with player-to-player trading:
+Code, results and trained agents for the master thesis
 
-> **When does trading benefit competing agents, and how does competitive threat change their willingness and
-> terms of cooperation?**
+> **Reinforcement Learning in Stochastic Multi-Agent Environments: Mastering Settlers of Catan**
+> Sinan Bove, Technische Universität Berlin, 2026
 
-Three learners (PPO, Double DQN and a Gumbel ISMCTS AlphaZero) are trained by self-play against a league of
-their own past versions, then compared with each other and with a PIMC Alpha-Beta search baseline. They are
-analysed through trade logs, scripted offer probes and counterfactual rollouts.
+The thesis asks whether agents that are rewarded only for winning learn to cooperate through player-to-player
+trades in 4-player Catan, and how the threat of a leading opponent changes with whom, at what price and when
+they trade. Three learners are trained by self-play: **PPO**, **Double DQN** and an **AlphaZero-style MCTS agent**
+(Gumbel root, information-set search). They are compared with a random agent and a PIMC **Alpha-Beta** baseline,
+and their trading is analysed through trade logs, scripted offer probes and counterfactual rollouts.
 
-- **Simulator:** [fastCatan](https://github.com/s1nbo/fastcatan) 2.2.4 for the final evaluations, 2.2.3 for training (C++ with
-  Python bindings, `pip install fastcatan`; 2.2.4 only masks an accept the responder cannot pay).
-- **Weights:** every kept checkpoint of every run is on Hugging Face:
-  [huggingface.co/s1nbo/fastcatan-agents](https://huggingface.co/s1nbo/fastcatan-agents) (section "Weights").
-- **How the agents were trained**, in prose: [`results/training.md`](results/training.md).
-- **The final evaluations** (thesis chapter 4): [`EXPERIMENTS.md`](EXPERIMENTS.md); status, deviations and
-  results in [`results/final/`](results/final/).
+- **Simulator:** [fastCatan](https://github.com/s1nbo/fastcatan) (`pip install fastcatan`), version 2.2.3 for
+  training and 2.2.4 for the final evaluations. 2.2.4 only masks an accept that the responder cannot pay.
+- **Weights:** every kept checkpoint is on Hugging Face:
+  [huggingface.co/s1nbo/fastcatan-agents](https://huggingface.co/s1nbo/fastcatan-agents).
+- **Results:** every number in Chapter 5 comes from a row in `results/*.jsonl`. A readable summary of the final
+  evaluations is in [`results/final/RESULTS.md`](results/final/RESULTS.md), and everything that was run differently
+  from the plan is listed in [`results/final/DEVIATIONS.md`](results/final/DEVIATIONS.md).
 
 ## Final models
 
-Picked by the thesis rule (§3.4.2): crossplay over the checkpoints around the peak, then the top 3 against
-Alpha-Beta K=1 (4,000 games, player trades off). On a tie, the crossplay rating decides.
+Each learner was trained once with seed 1 and stopped by the rule of thesis Section 3.5.4. The final model is the
+best checkpoint, picked by a round robin around the peak and a match against Alpha-Beta (thesis Appendix D).
 
-| | checkpoint | net | training | vs Alpha-Beta K=8 (2v2, 1,000 games) | details |
+| Learner | Checkpoint | Training | Alone vs 3 random | vs 2 Alpha-Beta K=8, no trades | Selection |
 |---|---|---|---|---|---|
-| PPO | `runs/ppo_big_s1/ckpt_006000000000.pt` | 2048 × 3 | 6.0B env steps, 50.3 h | 0.144 [0.130, 0.158] | [`results/ppo_long/final.md`](results/ppo_long/final.md) |
-| DQN | `runs/dqn_long_s1/ckpt_019000000000.pt` | 2048 × 3 | 19.0B env steps, 144.6 h | 0.303 [0.288, 0.318] | [`results/dqn_long/final.md`](results/dqn_long/final.md) |
-| AlphaZero | `runs/az_boot_s1/ckpt_001200000000.pt` | 2048 × 3 | 1.2B env steps, 90.5 h | 0.053 [0.044, 0.063]¹ | [`results/az_long/final.md`](results/az_long/final.md) |
+| PPO | `runs/ppo_big_s1/ckpt_006000000000.pt` | 6.0·10⁹ steps, 50.3 h | 2,398 / 2,400 | 14.4% [13.0, 15.8] | [`results/ppo_long/final.md`](results/ppo_long/final.md) |
+| DQN | `runs/dqn_long_s1/ckpt_019000000000.pt` | 1.9·10¹⁰ steps, 144.6 h | 2,394 / 2,400 | 30.4% [28.8, 31.8] | [`results/dqn_long/final.md`](results/dqn_long/final.md) |
+| MCTS | `runs/az_boot_s1/ckpt_001200000000.pt` | 1.2·10⁹ steps, 90.5 h | 2,119 / 2,400 | 5.3% [4.4, 6.3] | [`results/az_long/final.md`](results/az_long/final.md) |
 
-Per-seat win rate of the learner with a Wilson 95% interval; 0.25 is an even match. From the full rerun of the final
-evaluations (2026-12-17, [`results/final/RESULTS.md`](results/final/RESULTS.md)). ¹ The final AZ model, picked on
-2026-12-17 over 600M to 1800M of `az_boot_s1` (value target the search's root value 4 turns later), replaced
-`runs/az_long2_s1/ckpt_000400000000.pt` (1024 × 5, 0.011 [0.008, 0.017] against K=8, searched with TOP_K 16), whose
-value head memorized its training games. AZ wins 0.883 alone against three random agents, below the 0.90 the spec
-requires, so the hypothesis tests cover PPO and DQN only (`results/final/DEVIATIONS.md` 17).
+All three use a 2048 × 3 network. Win rates against Alpha-Beta are per seat with a 95% Wilson interval, and 25% is an
+even match. The MCTS agent wins fewer than 90% of its games against random agents, so following the protocol of
+Section 4.4 only its results are described and the hypothesis tests cover PPO and DQN.
 
 ## Setup
 
@@ -42,20 +40,18 @@ Python 3.12 on Linux (x86-64, CUDA optional) or macOS (Apple silicon, CPU):
 
 ```bash
 git clone https://github.com/s1nbo/fastcatan-agents.git && cd fastcatan-agents
-uv venv --python 3.12                 # or: python3.12 -m venv .venv
-uv pip install -r requirements.txt    # or: .venv/bin/pip install -r requirements.txt
+python3.12 -m venv .venv
+.venv/bin/pip install -r requirements.txt
 .venv/bin/python -m pytest -q test_core.py
 ```
 
-The shell scripts under `results/` use `.venv/bin/python` if it exists. Set `PY=/path/to/python` for another interpreter.
-Training needs a CUDA GPU (12 GB were enough). Evaluating PPO and DQN runs fine on a laptop CPU. AlphaZero searches
-every move, so its evaluations need many cores.
+Training needs a CUDA GPU (12 GB were enough). Evaluating PPO and DQN runs on a laptop CPU. The MCTS agent searches
+every move, so its evaluations need many cores. The shell scripts under `results/` use `.venv/bin/python` if it
+exists. Set `PY=/path/to/python` for another interpreter.
 
-## Weights
+### Download the weights
 
-The Hugging Face repo mirrors `runs/`: one folder per run with its kept checkpoints `ckpt_<env steps>.pt`,
-`config.json` (every setting, seed, versions, commit), `metrics.jsonl` (training log) and `code.diff`
-(uncommitted changes the run trained with). Download into `runs/`, so every path in this repo works as written:
+The Hugging Face repository mirrors `runs/`. Download into `runs/` so every path in this repository works as written:
 
 ```bash
 # the three final models
@@ -63,115 +59,109 @@ The Hugging Face repo mirrors `runs/`: one folder per run with its kept checkpoi
   --include "ppo_big_s1/ckpt_006000000000.pt" --include "dqn_long_s1/ckpt_019000000000.pt" \
   --include "az_boot_s1/ckpt_001200000000.pt" --include "*/config.json"
 
-# what results/final/run_ppo_dqn.sh and run_b2_training.sh need (60 checkpoints, 3.3 GB)
-.venv/bin/hf download s1nbo/fastcatan-agents --local-dir runs \
-  --include "ppo_big_s1/ckpt_0??[05]00000000.pt" --include "ppo_big_s1/ckpt_000[12]00000000.pt" \
-  --include "dqn_long_s1/ckpt_0??[05]00000000.pt" --include "dqn_long_s1/ckpt_000[12]00000000.pt" \
-  --include "ppo_big_s1/*.json*" --include "dqn_long_s1/*.json*"
-
-# everything (74 runs, about 27 GB)
+# everything (about 27 GB)
 .venv/bin/hf download s1nbo/fastcatan-agents --local-dir runs
 ```
 
-Add `--dry-run` to see what a command would fetch. An AlphaZero checkpoint needs its run's `config.json` next to
-it: `AZAgent.load` takes the search settings from it. `results/hf/upload.sh` published the weights. Rerun it to add
-a run, e.g. `az_big_s1` once it has finished.
+An MCTS checkpoint needs its run's `config.json` next to it, because the search settings are read from it.
 
 ## Try it
 
 ```bash
-# the final PPO model alone against three random agents, 400 games
+# PPO alone against three random agents
 .venv/bin/python evaluate.py vs runs/ppo_big_s1/ckpt_006000000000.pt random --seats 1v3 --games 400
-# PPO against DQN, 2v2 with the seats swapped on the same boards, trades on
+# PPO against DQN, two seats each, seats swapped on the same boards, trading on
 .venv/bin/python evaluate.py vs runs/ppo_big_s1/ckpt_006000000000.pt runs/dqn_long_s1/ckpt_019000000000.pt --games 400
-# watch recorded games (drop a runs/<name>/games/*.jsonl.gz or results/ppo_long/*.jsonl.gz onto the viewer)
+# watch recorded games in the browser viewer
 .venv/bin/fastcatan view
 ```
 
-Every match appends one row to `results/eval.jsonl`: A's per-seat win rate with a Wilson 95% interval.
+Every match appends one row to `results/eval.jsonl`.
 
-## Reproducing the thesis, step by step
+## How the thesis maps to this repository
 
-The pipeline is the same for every algorithm. All runs used seed 1 on one workstation (RTX 4070 12 GB,
-24 threads). Training budgets are wall-clock hours (`--hours`), so equal hours means equal compute.
-Every long command is crash-safe: trainers write `resume.pt` every 10 minutes and `--resume` continues.
+| Thesis | What | Code | Results |
+|---|---|---|---|
+| 3.1 | Random and Alpha-Beta baselines | `common.py`, `alphabeta.py` | |
+| 3.2–3.4 | Observation, network, PPO, DQN, MCTS agent | `common.py`, `ppo.py`, `dqn.py`, `alphazero.py` | |
+| 3.5.2 | Self-play with an opponent pool (PFSP) | `league.py` | |
+| 3.5.3, App. B | Two-stage hyperparameter search | `hpsearch.py` | `results/hpsearch_<algo>_s1`, `_s2`, `results/hpsearch_<algo>_best.json` |
+| 3.5.4, App. D | Final runs, stop rule, model selection | `results/<algo>_long/run.sh`, `select*.sh` | `results/ppo_long`, `dqn_long`, `az_long` (logs, learning curves, `final.md`) |
+| 5.2 | Strength against random and Alpha-Beta, cross-play | `evaluate.py` | `results/eval.jsonl` |
+| 5.3 | Prerequisite: good against bad offers | `probe.py` | `results/probe.jsonl` |
+| 5.4 (H1) | Benefit: B2, B3, B_AB tables and single-trade rollouts | `evaluate.py`, `counterfactual.py` | `results/eval.jsonl`, `results/counterfactual.jsonl` |
+| 5.5 (H2) | Willingness to trade with the leader: logs, lead probes, robber | `metrics.py`, `probe.py`, `robber.py` | `results/metrics.jsonl`, `probe.jsonl`, `robber.jsonl` |
+| 5.6 (H3) | Terms of trade | `metrics.py`, `counterfactual.py` | `results/metrics.jsonl`, `counterfactual.jsonl` |
+| 5.7 (H4) | Cooperation near the end of the game | `metrics.py`, `probe.py` | `results/metrics.jsonl`, `probe.jsonl` |
+| 5.1, 5.8 (H5) | Verdicts with Holm correction, consistency across learners | `metrics.py --verdicts` | `results/verdicts.jsonl` |
+| 5.9 | Robustness (other rollout rule, neighbouring checkpoints) | `counterfactual.py --offers-after free`, `explain.py` | `results/counterfactual.jsonl`, `results/explain.jsonl` |
+| 5.10 | Why the learners differ (exploratory) | `explain.py` | `results/explain.jsonl` |
 
-**1. Hyperparameter search** (`hpsearch.py`). Stage 1: 16 trials of 1 h at 1024 × 5 (trial 00 = defaults, the
-rest random draws). Stage 2: the stage-1 winner at every width {1024, 2048} × depth {3, 5, 7}, 2 h each.
-Results: `results/hpsearch_<algo>_s{1,2}/` (report, figures, one row per trial) and the winner in
-`results/hpsearch_<algo>_best.json`.
+## Reproducing the thesis
+
+All runs used one workstation (RTX 4070 with 12 GB, 24 hardware threads). Training budgets are wall-clock hours
+(`--hours`). Trainers save their full state every 10 minutes and continue with `--resume` after a crash.
+
+**1. Hyperparameter search** (Section 3.5.3). Stage 1 trains the defaults and 15 random draws for 1 h each. Stage 2
+trains the stage-1 winner for 2 h at every width {1024, 2048} × depth {3, 5, 7}.
 
 ```bash
 until .venv/bin/python hpsearch.py ppo --search s1 --trials 16 --hours 1; do sleep 60; done   # also dqn, az
 until .venv/bin/python hpsearch.py ppo --search s2 --sizes --hours 2; do sleep 60; done
 ```
 
-**2. Long runs** (`results/ppo_long/run.sh NAME CONFIG EVERY`). Trains `runs/NAME` for at most 168 h in a restart
-loop and evaluates its checkpoints as they appear (against itself a day earlier, the 2 h search winner and
-Alpha-Beta K=1). It stops when two lag results in a row show no gain. Learning curves:
-`results/<algo>_long/figures/`.
+**2. Final runs** (Section 3.5.4). Each run trains for at most 168 h, evaluates its checkpoints as they appear and
+stops when two evaluations in a row show no progress.
 
 ```bash
-bash results/ppo_long/run.sh ppo_long_s1 results/hpsearch_ppo_best.json 1000000000   # 1024 x 3, pool 20
-bash results/ppo_long/run.sh ppo_big_s1  results/ppo_long/big.json 500000000         # 2048 x 3, pool 50 (final PPO)
-bash results/ppo_long/run.sh dqn_long_s1 results/dqn_long/long.json 500000000        # final DQN
-bash results/ppo_long/run.sh az_long2_s1 results/az_long/long.json 100000000         # earlier final AZ (until 2026-12-17)
-bash results/ppo_long/run.sh az_big_s1   results/az_long/big.json 100000000          # AZ at 2048 x 3
-bash results/ppo_long/run.sh az_boot_s1  results/az_long/boot.json 100000000         # final AZ (VALUE_TURNS 4)
+bash results/ppo_long/run.sh ppo_big_s1  results/ppo_long/big.json 500000000   # PPO
+bash results/ppo_long/run.sh dqn_long_s1 results/dqn_long/long.json 500000000  # DQN
+bash results/ppo_long/run.sh az_boot_s1  results/az_long/boot.json 100000000   # MCTS agent
 ```
 
-**3. Final-model selection**: `results/ppo_long/select_big.sh`, `results/dqn_long/select.sh` and
-`results/az_long/select.sh` write `crossplay*.log`, `select*.log` and the decision in `final.md`.
+The earlier MCTS runs of Appendix D.4 (`az_long2_s1` at 1024 × 5 and `az_big_s1` at 2048 × 3, whose value heads
+memorized their training games) have their configs and logs in `results/az_long/`.
 
-**4. Benefit of trading, first study** (Q1, before the final models): `results/benefit/run.sh`, report in
-`results/benefit/report.md`.
+**3. Model selection** (Appendix D): `results/ppo_long/select_big.sh`, `results/dqn_long/select.sh` and
+`results/az_long/select_boot.sh`. The decision is recorded in each folder's `final.md`.
 
-**5. Final evaluations** (`EXPERIMENTS.md`): every run of thesis Table 4.2 on the final models.
+**4. Evaluations** (Chapter 4, Table 4.2). The numbers in the thesis come from one full rerun of every evaluation
+for all three learners on the workstation, from a single commit:
 
 ```bash
-caffeinate -i bash results/final/run_ppo_dqn.sh    # PPO and DQN: tests, then 19 jobs (drop caffeinate on Linux)
-bash results/final/run_b2_training.sh              # P2: b2 over the training checkpoints
-OMP_NUM_THREADS=1 .venv/bin/python metrics.py --verdicts ppo=runs/ppo_big_s1/ckpt_006000000000.pt dqn=runs/dqn_long_s1/ckpt_019000000000.pt az=<AZ>
+AZ=runs/az_boot_s1/ckpt_001200000000.pt bash results/final/run_rerun.sh
 ```
 
-Run `metrics.py` with `OMP_NUM_THREADS=1`. Unlike the other scripts it doesn't set this itself, and with one BLAS
-thread per core its bootstrap is more than 100 times slower on a busy machine. The run scripts set it.
+It runs every evaluation of Table 4.2, the robustness checks of Section 5.9 and the analyses of Section 5.10, and
+ends with `metrics.py --verdicts` (one Holm family). It skips jobs that already finished, so after a crash it can
+simply be started again, and `DRY=1` lists the jobs without running them. Console logs go to
+`results/final/runlogs_ws/`, and every number goes to `results/*.jsonl`. `results/final/results_md.py` turns those
+rows into [`results/final/RESULTS.md`](results/final/RESULTS.md).
 
-The runs append to `results/eval.jsonl`, `metrics.jsonl`, `probe.jsonl`, `counterfactual.jsonl` and
-`verdicts.jsonl`. These files merge by keeping both sides' rows (`.gitattributes`), so several machines can run
-parts of the plan and push their results.
+Run `metrics.py` by hand only with `OMP_NUM_THREADS=1`. Its bootstrap is much slower with one BLAS thread per core.
 
-## What is where
+## Files
 
 | File | What it is |
 |---|---|
-| `common.py` | observation, trade rules (`TradeRules`), batched matches (`play`), random agent, Wilson CI, run folders and crash recovery, the network body `Trunk` |
-| `league.py` | the league of frozen past learners every trainer plays against (PFSP) |
-| `ppo.py`, `dqn.py`, `alphazero.py` | the three trainers. They take only `--name --seed --hours --no-trades --config --resume` |
+| `common.py` | observation, trade rules, batched matches, random agent, Wilson intervals, run folders, the network body |
+| `league.py` | the pool of frozen past learners every trainer plays against (PFSP sampling) |
+| `ppo.py`, `dqn.py`, `alphazero.py` | the three trainers |
 | `alphabeta.py` | the PIMC Alpha-Beta baseline (depth 2, K determinizations) |
-| `evaluate.py` | `vs` matches and `crossplay` ratings → `results/eval.jsonl` |
-| `metrics.py` | statistics from trade logs (H2, H3, H4) and `--verdicts` (H1-H4, Holm) |
-| `probe.py` | scripted offers at real states with an edited lead (H2, H3 in the probe) |
-| `counterfactual.py` | confirm vs cancel rollouts at real trades (H1) |
+| `evaluate.py` | `vs` matches and `crossplay` ratings |
+| `probe.py` | scripted offers at real states, with an edited lead of the proposer or of a third player |
+| `counterfactual.py` | confirm-or-cancel rollouts at real trades |
+| `metrics.py` | statistics from trade logs and the Holm-corrected verdicts |
 | `robber.py` | the robber's choice of victim and tile |
+| `explain.py` | the robustness checks and exploratory analyses of Sections 5.9 and 5.10 |
 | `hpsearch.py` | the two-stage hyperparameter search |
 | `test_core.py` | tests (`pytest -q test_core.py`) |
 | `ppo_demo.py` | a minimal standalone PPO example |
-| `EXPERIMENTS.md` | the frozen plan of the final evaluations |
-| `CLAUDE.md` (= `AGENTS.md`) | the project rules and conventions, the detailed file table, fastCatan notes |
+| `EXPERIMENTS.md` | the evaluation plan, fixed before the final evaluations were run |
+| `results/final/DEVIATIONS.md` | every point where the evaluations differ from that plan, with the reason |
 
-| Folder | What it holds |
-|---|---|
-| `results/hpsearch_<algo>_s1`, `_s2` | the searches: `plan.json`, `trials.jsonl`, `results.csv`, `report.md`, `figures/` |
-| `results/ppo_long`, `dqn_long`, `az_long` | long runs: driver and selection scripts, configs, logs, learning curves, `final.md` |
-| `results/benefit` | the first benefit-of-trading study (Q1) |
-| `results/final` | the final evaluations: `STATUS.md`, `DEVIATIONS.md`, run scripts, console logs |
-| `results/hf` | the Hugging Face model card and the upload script |
-| `results/*.jsonl` | every result row (`eval`, `metrics`, `probe`, `counterfactual`, `verdicts`, `robber`) |
-| `runs/<name>` (not in git) | a run's checkpoints, `config.json`, `metrics.jsonl`. From Hugging Face, or written by the trainers |
-
-Trade logs (`*.fcev`) and game recordings (`*.jsonl.gz`) are not in git. They are large, and the scripts
-regenerate them.
+Trade logs (`*.fcev`), game recordings (`*.jsonl.gz`) and checkpoints are not in git. The checkpoints are on
+Hugging Face, and the scripts regenerate the logs.
 
 ## License
 
