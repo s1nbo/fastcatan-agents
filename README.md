@@ -11,19 +11,18 @@ and their trading is analysed through trade logs, scripted offer probes and coun
 - **Weights:** every kept checkpoint is on Hugging Face:
   [huggingface.co/s1nbo/fastcatan-agents](https://huggingface.co/s1nbo/fastcatan-agents).
 - **Results:** every number in Chapter 5 comes from a row in `results/*.jsonl`. A readable summary of the final
-  evaluations is in [`results/final/RESULTS.md`](results/final/RESULTS.md), and everything that was run differently
-  from the plan is listed in [`results/final/DEVIATIONS.md`](results/final/DEVIATIONS.md).
+  evaluations is in [`results/final/RESULTS.md`](results/final/RESULTS.md).
 
 ## Final models
 
 Each learner was trained once with seed 1 and stopped by the rule of thesis Section 3.5.4. The final model is the
 best checkpoint, picked by a round robin around the peak and a match against Alpha-Beta (thesis Appendix D).
 
-| Learner | Checkpoint | Training | Alone vs 3 random | vs 2 Alpha-Beta K=8, no trades | Selection |
-|---|---|---|---|---|---|
-| PPO | `runs/ppo_big_s1/ckpt_006000000000.pt` | 6.0·10⁹ steps, 50.3 h | 2,398 / 2,400 | 14.4% [13.0, 15.8] | [`results/ppo_long/final.md`](results/ppo_long/final.md) |
-| DQN | `runs/dqn_long_s1/ckpt_019000000000.pt` | 1.9·10¹⁰ steps, 144.6 h | 2,394 / 2,400 | 30.4% [28.8, 31.8] | [`results/dqn_long/final.md`](results/dqn_long/final.md) |
-| MCTS | `runs/az_boot_s1/ckpt_001200000000.pt` | 1.2·10⁹ steps, 90.5 h | 2,119 / 2,400 | 5.3% [4.4, 6.3] | [`results/az_long/final.md`](results/az_long/final.md) |
+| Learner | Checkpoint | Training | Alone vs 3 random | vs 2 Alpha-Beta K=8, no trades |
+|---|---|---|---|---|
+| PPO | `runs/ppo_big_s1/ckpt_006000000000.pt` | 6.0·10⁹ steps, 50.3 h | 2,398 / 2,400 | 14.4% [13.0, 15.8] |
+| DQN | `runs/dqn_long_s1/ckpt_019000000000.pt` | 1.9·10¹⁰ steps, 144.6 h | 2,394 / 2,400 | 30.4% [28.8, 31.8] |
+| MCTS | `runs/az_boot_s1/ckpt_001200000000.pt` | 1.2·10⁹ steps, 90.5 h | 2,119 / 2,400 | 5.3% [4.4, 6.3] |
 
 All three use a 2048 × 3 network. Win rates against Alpha-Beta are per seat with a 95% Wilson interval, and 25% is an
 even match. The MCTS agent wins fewer than 90% of its games against random agents, so following the protocol of
@@ -81,7 +80,7 @@ Every match appends one row to `results/eval.jsonl`.
 | 3.2–3.4 | Observation, network, PPO, DQN, MCTS agent | `common.py`, `ppo.py`, `dqn.py`, `alphazero.py` | |
 | 3.5.2 | Self-play with an opponent pool (PFSP) | `league.py` | |
 | 3.5.3, App. B | Two-stage hyperparameter search | `hpsearch.py` | `results/hpsearch_<algo>_s1`, `_s2`, `results/hpsearch_<algo>_best.json` |
-| 3.5.4, App. D | Final runs, stop rule, model selection | `results/<algo>_long/run.sh`, `select*.sh` | `results/ppo_long`, `dqn_long`, `az_long` (logs, learning curves, `final.md`) |
+| 3.5.4, App. D | Final runs, stop rule, model selection | `results/<algo>_long/run.sh`, `select*.sh` | `results/ppo_long`, `dqn_long`, `az_long` (logs, learning curves) |
 | 5.2 | Strength against random and Alpha-Beta, cross-play | `evaluate.py` | `results/eval.jsonl` |
 | 5.3 | Prerequisite: good against bad offers | `probe.py` | `results/probe.jsonl` |
 | 5.4 (H1) | Benefit: B2, B3, B_AB tables and single-trade rollouts | `evaluate.py`, `counterfactual.py` | `results/eval.jsonl`, `results/counterfactual.jsonl` |
@@ -118,7 +117,7 @@ The earlier MCTS runs of Appendix D.4 (`az_long2_s1` at 1024 × 5 and `az_big_s1
 memorized their training games) have their configs and logs in `results/az_long/`.
 
 **3. Model selection** (Appendix D): `results/ppo_long/select_big.sh`, `results/dqn_long/select.sh` and
-`results/az_long/select_boot.sh`. The decision is recorded in each folder's `final.md`.
+`results/az_long/select_boot.sh`.
 
 **4. Evaluations** (Chapter 4, Table 4.2). The numbers in the thesis come from one full rerun of every evaluation
 for all three learners on the workstation, from a single commit:
@@ -152,8 +151,6 @@ Run `metrics.py` by hand only with `OMP_NUM_THREADS=1`. Its bootstrap is much sl
 | `hpsearch.py` | the two-stage hyperparameter search |
 | `test_core.py` | tests (`pytest -q test_core.py`) |
 | `ppo_demo.py` | a minimal standalone PPO example |
-| `EXPERIMENTS.md` | the evaluation plan, fixed before the final evaluations were run |
-| `results/final/DEVIATIONS.md` | every point where the evaluations differ from that plan, with the reason |
 
 Trade logs (`*.fcev`), game recordings (`*.jsonl.gz`) and checkpoints are not in git. The checkpoints are on
 Hugging Face, and the scripts regenerate the logs.
