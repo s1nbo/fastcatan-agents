@@ -157,7 +157,3 @@ Run `metrics.py` by hand only with `OMP_NUM_THREADS=1`. Its bootstrap is much sl
 
 Trade logs (`*.fcev`), game recordings (`*.jsonl.gz`) and checkpoints are not in git. The checkpoints are on
 Hugging Face, and the scripts regenerate the logs.
-
-## License
-
-MIT. The Alpha-Beta value function uses Catanatron's feature list and weights (ideas and numbers only, no code).
