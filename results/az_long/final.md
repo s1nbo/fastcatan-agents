@@ -15,14 +15,14 @@ tied against Alpha-Beta K=1, so the crossplay rating decided. Use 400M for every
 
 **Search setting at evaluation:** every evaluation here (the learning curve and the whole selection) used 64
 simulations (from the checkpoint) and `alphazero.py`'s default TOP_K = 16, not the TOP_K = 8 the run trained with
-(found by another session on 2026-12-10, see `CLAUDE.md`). It is the same for every checkpoint, so the ranking is
+(found on 2026-12-10). It is the same for every checkpoint, so the ranking is
 consistent, but later evaluations with TOP_K = 8 can give other numbers.
 
 ## The run (`az_long2_s1`)
 
 Started 2026-12-07 00:36 with `results/ppo_long/run.sh` (a checkpoint every 100M steps, each one played against
 itself 200M steps earlier, the 2 h search winner `runs/hp_az_s2_00/ckpt_000019787776.pt` and Alpha-Beta K=1, 1000
-games each). Stopped by hand at 14.5 h for the speed fix (`results/training.md` §5) and resumed at 15:41; no crash.
+games each). Stopped by hand at 14.5 h for the speed fix and resumed at 15:41; no crash.
 Speed after the fix: 585 to 640M simulations per hour (about 12M env steps, 7.5 to 8k games per hour) with 1 to 8 pool
 copies; matches running alongside roughly halved it.
 
@@ -139,7 +139,7 @@ al. 2016) reports the same overfitting for a value network trained on all positi
   set `NUM_ENVS` 64 → 128 (games per actor process; 36% faster in their one-process test), restarted with `--resume`
   again; the replay buffer and games in progress were lost. The user wants the whole week, past the 16 Dec start limit
   of `EXPERIMENTS.md`: if the plateau rule fires, training is resumed (`rm az_boot_s1.stopped`, rerun), and the rule's
-  result is noted. At 16.63 h (18:47) another session restarted it (`--resume`) with a faster tree search
+  result is noted. At 16.63 h (18:47) it was restarted (`--resume`) with a faster tree search
   (`alphazero.py` `Node.select`, `AZAgent.search`, `AZAgent.simulate`: plain Python lists instead of small NumPy
   arrays): the same action, policy target and root value on 5895 of 5895 searched decisions, about 2.2× per process. The
   code at that restart: `runs/az_boot_s1/code.2026-12-11_1847.diff`. The final AZ model is picked from it, or stays

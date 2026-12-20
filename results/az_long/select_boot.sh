@@ -21,7 +21,7 @@ OLD=runs/az_long2_s1/ckpt_000400000000.pt
 ck() { printf "runs/az_boot_s1/ckpt_%012d.pt" $(( $1 * 100000000 )); }
 C=""; for s in 6 9 12 15 18; do C="$C $(ck $s)"; done
 
-while [ ! -e $(ck 18) ] || pgrep -f '^/home/sinan/anaconda3/bin/python3 alphazero.py --name az_boot_s1' > /dev/null; do
+while [ ! -e $(ck 18) ] || pgrep -f 'alphazero.py --name az_boot_s1' > /dev/null; do
   sleep 60
 done
 sleep 60  # the checkpoint fully written

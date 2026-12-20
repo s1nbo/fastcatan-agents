@@ -1,6 +1,9 @@
 # EXPERIMENTS.md
 
-Evaluation runs on the final models for the thesis. Frozen on 10 Dec 2026. Lives in the repo root next to `CLAUDE.md`.
+Evaluation runs on the final models for the thesis. Frozen on 10 Dec 2026.
+
+> `CLAUDE.md`, `results/final/PLAN.md` and `results/final/STATUS.md`, which this plan refers to, were working notes and
+> are not part of the submitted repository.
 
 ## 0. Read this first
 

@@ -24,8 +24,6 @@
 #                Again at 1400M (2026-12-15 15:33, 109.3 h), 1500M (23:00, 116.7 h) and 1600M (12-16 06:22, 123.9 h),
 #                each time restarted the same way. 2026-12-16 17:55 stopped by hand after the 1800M checkpoint
 #                (135.4 h; user); final model picked by results/az_long/select_boot.sh
-#   ppo_vp_s1    results/ppo_long/vp.json (ppo_big_s1's settings + VP_REWARD 1: own final VP / 10, the H5 control),
-#                EVERY 0.5B, HOURS=60 (ppo_big_s1's final model came at 50.3 h, it stopped at 59.6 h)
 #
 # Trains runs/NAME (seed 1) for at most HOURS (env HOURS, default 168) in a restart loop (--resume) and meanwhile evaluates its
 # kept checkpoints as they appear: 0, 100M, 200M, 500M, then every EVERY env steps (and the final one),

@@ -46,6 +46,7 @@ into `runs/`. These are the runs that the thesis uses:
 | `hp_<algo>_s1_00` … `_15` | 3.5.3, App. B | hyperparameter search, stage 1: defaults (00) and 15 random draws, 1 h each |
 | `hp_<algo>_s2_00` … `_05` | 3.5.3, App. B | stage 2: the stage-1 winner at width {1024, 2048} × depth {3, 5, 7}, 2 h each |
 | `az_long_s1`, `az_long2_s1`, `az_big_s1` | App. D.4 | the three earlier MCTS runs that led to the pool and value-target changes |
+| `ppo_long_s1` | Ch. 3 | the first PPO run at the searched 1024 × 3, which stopped improving early, so all final runs use 2048 × 3 |
 
 Every run folder holds:
 

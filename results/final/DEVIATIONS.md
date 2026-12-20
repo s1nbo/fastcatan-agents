@@ -56,7 +56,7 @@ Whatever was run differently from `EXPERIMENTS.md`: what, why, the command used.
    can differ only through floating-point ties. Machine and versions: `runlogs/env.txt`.
 7. **Changes after the freeze, user-approved as an exception to C1-C4 (2026-12-10, before any final run).**
    (a) Hypothesis numbers follow the thesis: H4 = the stage slope (end of the game), H5 = consistency across learners
-   (`metrics.py` labels, `PREDICTED`, `--verdicts` rows, `CLAUDE.md`, `EXPERIMENTS.md`, `README.md`). Statistics
+   (`metrics.py` labels, `PREDICTED`, `--verdicts` rows, `EXPERIMENTS.md`, `README.md`). Statistics
    unchanged. (b) Choice sets are only those whose members differ in (clipped) lead, as the thesis defines them:
    `metrics.py` `choice_sets` / `choice_sets_true` (partner choice) and `robber.py` `choice_sets` (steals; `steals`
    keeps the count of all), and the 300-set "underpowered" mark uses them. Sets with equal leads add nothing to a

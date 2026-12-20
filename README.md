@@ -54,7 +54,7 @@ The Hugging Face repository mirrors `runs/`. Download into `runs/` so every path
   --include "ppo_big_s1/ckpt_006000000000.pt" --include "dqn_long_s1/ckpt_019000000000.pt" \
   --include "az_boot_s1/ckpt_001200000000.pt" --include "*/config.json"
 
-# everything (about 27 GB)
+# everything (about 28 GB)
 .venv/bin/hf download s1nbo/fastcatan-agents --local-dir runs
 ```
 
