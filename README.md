@@ -1,10 +1,5 @@
 # fastcatan-agents
 
-Code, results and trained agents for the master thesis
-
-> **Reinforcement Learning in Stochastic Multi-Agent Environments: Mastering Settlers of Catan**
-> Sinan Bove, Technische Universität Berlin, 2026
-
 The thesis asks whether agents that are rewarded only for winning learn to cooperate through player-to-player
 trades in 4-player Catan, and how the threat of a leading opponent changes with whom, at what price and when
 they trade. Three learners are trained by self-play: **PPO**, **Double DQN** and an **AlphaZero-style MCTS agent**
